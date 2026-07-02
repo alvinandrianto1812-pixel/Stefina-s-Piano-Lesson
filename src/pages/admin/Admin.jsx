@@ -7,6 +7,7 @@ import AdminMedia from "./sections/AdminMedia";
 import AdminPayments from "./sections/AdminPayments";
 import AdminTeachers from "./sections/AdminTeachers";
 import AdminEventRegistrations from "./sections/AdminEventRegistrations";
+import AdminStudents from "./sections/AdminStudents";
 import toast from "react-hot-toast";
 
 export default function Admin() {
@@ -328,6 +329,7 @@ export default function Admin() {
               { key: "teachers", label: "Teachers", icon: "👩‍🏫" },
               { key: "finance", label: "Finance", icon: "💰" },
               { key: "registrations", label: "Registrations", icon: "📋" },
+              { key: "students", label: "Murid", icon: "🎹" },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -378,6 +380,7 @@ export default function Admin() {
         {activeTab === "registrations" && (
           <AdminEventRegistrations onCountUpdate={setRegistrationCount} />
         )}
+        {activeTab === "students" && <AdminStudents />}
       </div>
     </div>
   );
