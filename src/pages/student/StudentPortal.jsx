@@ -39,21 +39,50 @@ export default function StudentPortal() {
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("students")
-      .select(
-        `
-        *,
-        teacher:teachers(id, name, instrument, photo_url)
-      `,
-      )
-      .eq("user_id", user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (error) console.error("fetch student error:", error);
-        setStudent(data);
+
+    const fetchStudent = async () => {
+      const { data: studentData, error: studentError } = await supabase
+        .from("students")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (studentError) console.error("fetch student error:", studentError);
+
+      if (!studentData) {
+        setStudent(null);
         setLoading(false);
+        return;
+      }
+
+      const { data: stData, error: stErr } = await supabase
+        .from("student_teachers")
+        .select("teacher_id")
+        .eq("student_id", studentData.id)
+        .eq("is_active", true);
+
+      if (stErr) console.error("fetch student_teachers error:", stErr);
+
+      const teacherIds = stData?.map((r) => r.teacher_id) ?? [];
+
+      let teachers = [];
+      if (teacherIds.length > 0) {
+        const { data: teacherData, error: tErr } = await supabase
+          .from("teachers")
+          .select("id, name, instrument, photo_url")
+          .in("id", teacherIds);
+        if (tErr) console.error("fetch teachers error:", tErr);
+        teachers = teacherData ?? [];
+      }
+
+      setStudent({
+        ...studentData,
+        teachers,
       });
+      setLoading(false);
+    };
+
+    fetchStudent();
   }, [user]);
 
   if (loading) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
 const BUCKET = "media-gallery";
@@ -329,275 +330,266 @@ export default function AdminTeachers() {
 
       {/* Modal Add/Edit Teacher */}
       {teacherModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setTeacherModal(false);
-          }}
-        >
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h3 className="text-lg font-semibold text-slate-800">
-                {teacherEditing ? "Edit Teacher" : "Tambah Teacher Baru"}
-              </h3>
-              <button
-                onClick={() => setTeacherModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-xl leading-none"
-              >
-                ✕
-              </button>
+        <Modal maxWidth={720} onClose={() => setTeacherModal(false)}>
+          <div style={{ marginBottom: "1.25rem" }}>
+            <h3
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                fontSize: "1rem",
+                color: "#272925",
+              }}
+            >
+              {teacherEditing ? "Edit Teacher" : "Tambah Teacher Baru"}
+            </h3>
+          </div>
+          <form
+            onSubmit={saveTeacher}
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            {/* Foto */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Foto Teacher
+              </label>
+              <div className="flex gap-4 items-start">
+                <div className="w-24 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0 flex items-center justify-center">
+                  {teacherPhotoPreview ? (
+                    <img
+                      src={teacherPhotoPreview}
+                      alt="preview"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <span className="text-slate-400 text-2xl">📷</span>
+                  )}
+                </div>
+                <div className="flex-1">
+                  <input
+                    ref={teacherPhotoRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      setTeacherPhotoFile(file);
+                      if (file)
+                        setTeacherPhotoPreview(URL.createObjectURL(file));
+                    }}
+                    className="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-[#272925] file:text-[#F8F6ED] hover:file:bg-[#50553C] cursor-pointer"
+                  />
+                  <p className="text-xs text-slate-400 mt-1.5">
+                    JPG, PNG, WebP. Disimpan ke folder{" "}
+                    <code className="bg-slate-100 px-1 rounded">teachers/</code>{" "}
+                    di Storage.
+                  </p>
+                  {teacherEditing?.photo_url && !teacherPhotoFile && (
+                    <p className="text-xs text-slate-400 mt-1">
+                      Biarkan kosong untuk mempertahankan foto lama.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <form
-              onSubmit={saveTeacher}
-              className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
-              {/* Foto */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Foto Teacher
-                </label>
-                <div className="flex gap-4 items-start">
-                  <div className="w-24 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0 flex items-center justify-center">
-                    {teacherPhotoPreview ? (
-                      <img
-                        src={teacherPhotoPreview}
-                        alt="preview"
-                        className="w-full h-full object-cover object-top"
-                      />
-                    ) : (
-                      <span className="text-slate-400 text-2xl">📷</span>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <input
-                      ref={teacherPhotoRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] || null;
-                        setTeacherPhotoFile(file);
-                        if (file)
-                          setTeacherPhotoPreview(URL.createObjectURL(file));
-                      }}
-                      className="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-[#272925] file:text-[#F8F6ED] hover:file:bg-[#50553C] cursor-pointer"
-                    />
-                    <p className="text-xs text-slate-400 mt-1.5">
-                      JPG, PNG, WebP. Disimpan ke folder{" "}
-                      <code className="bg-slate-100 px-1 rounded">
-                        teachers/
-                      </code>{" "}
-                      di Storage.
-                    </p>
-                    {teacherEditing?.photo_url && !teacherPhotoFile && (
-                      <p className="text-xs text-slate-400 mt-1">
-                        Biarkan kosong untuk mempertahankan foto lama.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
+            {/* Nama */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Nama *
+              </label>
+              <input
+                required
+                value={teacherForm.name}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({ ...s, name: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                placeholder="Contoh: Stefina Wibisono"
+              />
+            </div>
 
-              {/* Nama */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Nama *
-                </label>
-                <input
-                  required
-                  value={teacherForm.name}
-                  onChange={(e) =>
-                    setTeacherForm((s) => ({ ...s, name: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  placeholder="Contoh: Stefina Wibisono"
-                />
-              </div>
+            {/* Title */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Title / Jabatan
+              </label>
+              <input
+                value={teacherForm.title}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({ ...s, title: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                placeholder="Principal Teacher"
+              />
+            </div>
 
-              {/* Title */}
+            {/* Instrument */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Instrumen
+              </label>
+              <input
+                value={teacherForm.instrument}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({
+                    ...s,
+                    instrument: e.target.value,
+                  }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                placeholder="Piano, Violin & Cello"
+              />
+            </div>
+
+            {/* Credentials */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Credentials{" "}
+                <span className="text-slate-400 font-normal">
+                  (1 baris = 1 credential)
+                </span>
+              </label>
+              <textarea
+                rows={3}
+                value={teacherForm.credentials}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({
+                    ...s,
+                    credentials: e.target.value,
+                  }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
+                placeholder={
+                  "Master's in Classical Piano Performance\nCarnegie Mellon University"
+                }
+              />
+            </div>
+
+            {/* Quote */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Quote / Filosofi
+              </label>
+              <textarea
+                rows={3}
+                value={teacherForm.quote}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({ ...s, quote: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
+                placeholder="Kata-kata inspiratif dari teacher..."
+              />
+            </div>
+
+            {/* Tags */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Tags{" "}
+                <span className="text-slate-400 font-normal">
+                  (pisahkan dengan koma)
+                </span>
+              </label>
+              <input
+                value={teacherForm.tags}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({ ...s, tags: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                placeholder="Piano, Classical, Young Learners"
+              />
+            </div>
+
+            {/* Notes */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Notes{" "}
+                <span className="text-slate-400 font-normal">
+                  (1 baris = 1 note)
+                </span>
+              </label>
+              <textarea
+                rows={2}
+                value={teacherForm.notes}
+                onChange={(e) =>
+                  setTeacherForm((s) => ({ ...s, notes: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
+                placeholder={"Limited slots only\nUnavailable for home visit"}
+              />
+            </div>
+
+            {/* Sort Order + Published */}
+            <div className="flex flex-col gap-3">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Title / Jabatan
+                  Urutan Tampil
+                  {!teacherEditing && (
+                    <span className="ml-1 text-xs text-green-600 font-normal">
+                      (otomatis)
+                    </span>
+                  )}
                 </label>
                 <input
-                  value={teacherForm.title}
-                  onChange={(e) =>
-                    setTeacherForm((s) => ({ ...s, title: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  placeholder="Principal Teacher"
-                />
-              </div>
-
-              {/* Instrument */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Instrumen
-                </label>
-                <input
-                  value={teacherForm.instrument}
+                  type="number"
+                  min={1}
+                  value={teacherForm.sort_order}
+                  readOnly={!teacherEditing}
                   onChange={(e) =>
                     setTeacherForm((s) => ({
                       ...s,
-                      instrument: e.target.value,
+                      sort_order: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  placeholder="Piano, Violin & Cello"
+                  className={`w-full px-3 py-2 border-2 rounded-xl text-sm transition ${
+                    teacherEditing
+                      ? "border-slate-200 focus:outline-none focus:border-[#272925]"
+                      : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
+                  }`}
                 />
+                <p className="text-xs text-slate-400 mt-1">
+                  {teacherEditing
+                    ? "Ubah angka untuk mengatur urutan tampil. Angka kecil = tampil lebih awal."
+                    : "Otomatis dilanjutkan dari teacher terakhir. Edit setelah disimpan jika perlu."}
+                </p>
               </div>
-
-              {/* Credentials */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Credentials{" "}
-                  <span className="text-slate-400 font-normal">
-                    (1 baris = 1 credential)
-                  </span>
-                </label>
-                <textarea
-                  rows={3}
-                  value={teacherForm.credentials}
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={teacherForm.is_published}
                   onChange={(e) =>
                     setTeacherForm((s) => ({
                       ...s,
-                      credentials: e.target.value,
+                      is_published: e.target.checked,
                     }))
                   }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
-                  placeholder={
-                    "Master's in Classical Piano Performance\nCarnegie Mellon University"
-                  }
+                  className="rounded"
                 />
-              </div>
+                Published (tampil di website)
+              </label>
+            </div>
 
-              {/* Quote */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Quote / Filosofi
-                </label>
-                <textarea
-                  rows={3}
-                  value={teacherForm.quote}
-                  onChange={(e) =>
-                    setTeacherForm((s) => ({ ...s, quote: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
-                  placeholder="Kata-kata inspiratif dari teacher..."
-                />
-              </div>
-
-              {/* Tags */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Tags{" "}
-                  <span className="text-slate-400 font-normal">
-                    (pisahkan dengan koma)
-                  </span>
-                </label>
-                <input
-                  value={teacherForm.tags}
-                  onChange={(e) =>
-                    setTeacherForm((s) => ({ ...s, tags: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  placeholder="Piano, Classical, Young Learners"
-                />
-              </div>
-
-              {/* Notes */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Notes{" "}
-                  <span className="text-slate-400 font-normal">
-                    (1 baris = 1 note)
-                  </span>
-                </label>
-                <textarea
-                  rows={2}
-                  value={teacherForm.notes}
-                  onChange={(e) =>
-                    setTeacherForm((s) => ({ ...s, notes: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
-                  placeholder={"Limited slots only\nUnavailable for home visit"}
-                />
-              </div>
-
-              {/* Sort Order + Published */}
-              <div className="flex flex-col gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Urutan Tampil
-                    {!teacherEditing && (
-                      <span className="ml-1 text-xs text-green-600 font-normal">
-                        (otomatis)
-                      </span>
-                    )}
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={teacherForm.sort_order}
-                    readOnly={!teacherEditing}
-                    onChange={(e) =>
-                      setTeacherForm((s) => ({
-                        ...s,
-                        sort_order: e.target.value,
-                      }))
-                    }
-                    className={`w-full px-3 py-2 border-2 rounded-xl text-sm transition ${
-                      teacherEditing
-                        ? "border-slate-200 focus:outline-none focus:border-[#272925]"
-                        : "border-slate-100 bg-slate-50 text-slate-500 cursor-not-allowed"
-                    }`}
-                  />
-                  <p className="text-xs text-slate-400 mt-1">
-                    {teacherEditing
-                      ? "Ubah angka untuk mengatur urutan tampil. Angka kecil = tampil lebih awal."
-                      : "Otomatis dilanjutkan dari teacher terakhir. Edit setelah disimpan jika perlu."}
-                  </p>
-                </div>
-                <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={teacherForm.is_published}
-                    onChange={(e) =>
-                      setTeacherForm((s) => ({
-                        ...s,
-                        is_published: e.target.checked,
-                      }))
-                    }
-                    className="rounded"
-                  />
-                  Published (tampil di website)
-                </label>
-              </div>
-
-              {/* Buttons */}
-              <div className="md:col-span-2 flex justify-end gap-3 pt-2 border-t">
-                <button
-                  type="button"
-                  onClick={() => setTeacherModal(false)}
-                  className="px-5 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={teacherUploading}
-                  className="px-6 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold hover:bg-[#50553C] transition disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {teacherUploading
-                    ? "Menyimpan…"
-                    : teacherEditing
-                      ? "Simpan Perubahan"
-                      : "Tambah Teacher"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            {/* Buttons */}
+            <div className="md:col-span-2 flex justify-end gap-3 pt-2 border-t">
+              <button
+                type="button"
+                onClick={() => setTeacherModal(false)}
+                className="px-5 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={teacherUploading}
+                className="px-6 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold hover:bg-[#50553C] transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {teacherUploading
+                  ? "Menyimpan…"
+                  : teacherEditing
+                    ? "Simpan Perubahan"
+                    : "Tambah Teacher"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </section>
   );
