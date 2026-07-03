@@ -1,6 +1,7 @@
 // src/pages/admin/sections/AdminEventRegistrations.jsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
 const STATUS_STYLES = {
@@ -393,62 +394,92 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
 
       {/* Modal bukti bayar */}
       {proofModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setProofModal(null)}
-        >
+        <Modal maxWidth={520} onClose={() => setProofModal(null)}>
           <div
-            className="bg-white rounded-2xl overflow-hidden shadow-2xl max-w-lg w-full"
-            onClick={(e) => e.stopPropagation()}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "1rem",
+            }}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b">
-              <h3 className="font-semibold text-slate-800">Bukti Pembayaran</h3>
-              <button
-                onClick={() => setProofModal(null)}
-                className="text-slate-400 hover:text-slate-600 text-xl"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="p-4">
-              {proofModal.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                <img
-                  src={proofModal}
-                  alt="Bukti pembayaran"
-                  className="w-full rounded-xl"
-                  style={{ maxHeight: "70vh", objectFit: "contain" }}
-                />
-              ) : (
-                <div className="text-center py-8">
-                  <p className="text-4xl mb-3">📄</p>
-                  <p className="text-slate-600 text-sm mb-4">
-                    File PDF tidak bisa dipreview langsung.
-                  </p>
-                  <a
-                    href={proofModal}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold"
-                  >
-                    Buka PDF →
-                  </a>
-                </div>
-              )}
-            </div>
-
-            <div className="px-4 pb-4 flex justify-end">
-              <a
-                href={proofModal}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
-              >
-                Buka di tab baru ↗
-              </a>
-            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                fontSize: "0.95rem",
+                color: "#272925",
+              }}
+            >
+              Bukti Pembayaran
+            </h3>
           </div>
-        </div>
+          <div>
+            {proofModal.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+              <img
+                src={proofModal}
+                alt="Bukti pembayaran"
+                style={{
+                  width: "100%",
+                  borderRadius: 12,
+                  maxHeight: "65vh",
+                  objectFit: "contain",
+                }}
+              />
+            ) : (
+              <div style={{ textAlign: "center", padding: "2rem 0" }}>
+                <p style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
+                  📄
+                </p>
+                <p
+                  style={{
+                    color: "#64748B",
+                    fontSize: "0.85rem",
+                    marginBottom: "1rem",
+                  }}
+                >
+                  File tidak bisa dipreview langsung.
+                </p>
+                <a
+                  href={proofModal}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    padding: "0.5rem 1.25rem",
+                    borderRadius: 999,
+                    background: "#272925",
+                    color: "#F8F6ED",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  Buka File →
+                </a>
+              </div>
+            )}
+          </div>
+          <div
+            style={{
+              marginTop: "1rem",
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+          >
+            <a
+              href={proofModal}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: "0.8rem",
+                color: "#64748B",
+                textDecoration: "none",
+              }}
+            >
+              Buka di tab baru ↗
+            </a>
+          </div>
+        </Modal>
       )}
     </section>
   );

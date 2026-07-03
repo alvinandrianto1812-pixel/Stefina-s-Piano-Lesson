@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
 const EMPTY_EV = {
@@ -290,270 +291,271 @@ export default function AdminEvents({ onCountUpdate }) {
       )}
 
       {evModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setEvModal(false);
-          }}
-        >
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h3 className="text-lg font-semibold text-slate-800">
-                {evEditing ? "Edit Event" : "Tambah Event Baru"}
-              </h3>
-              <button
-                onClick={() => setEvModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-xl leading-none"
-              >
-                ✕
-              </button>
-            </div>
-            <form
-              onSubmit={saveEvent}
-              className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4"
+        <Modal maxWidth={720} onClose={() => setEvModal(false)}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "1.25rem",
+            }}
+          >
+            <h3
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                fontSize: "1rem",
+                color: "#272925",
+              }}
             >
-              <div className="md:col-span-2">
+              {evEditing ? "Edit Event" : "Tambah Event Baru"}
+            </h3>
+          </div>
+          <form
+            onSubmit={saveEvent}
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Judul *
+              </label>
+              <input
+                required
+                value={evForm.title}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, title: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                placeholder="Nama event"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Subtitle
+              </label>
+              <input
+                value={evForm.subtitle}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, subtitle: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                placeholder="An Evening of Young Pianists"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Tanggal
+              </label>
+              <input
+                type="date"
+                value={evForm.event_date}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, event_date: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+              />
+            </div>
+            <div className="flex gap-2">
+              <div className="flex-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Judul *
+                  Mulai
                 </label>
                 <input
-                  required
-                  value={evForm.title}
+                  value={evForm.time_start}
                   onChange={(e) =>
-                    setEvForm((s) => ({ ...s, title: e.target.value }))
+                    setEvForm((s) => ({ ...s, time_start: e.target.value }))
                   }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  placeholder="Nama event"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Subtitle
-                </label>
-                <input
-                  value={evForm.subtitle}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, subtitle: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  placeholder="An Evening of Young Pianists"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Tanggal
-                </label>
-                <input
-                  type="date"
-                  value={evForm.event_date}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, event_date: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                />
-              </div>
-              <div className="flex gap-2">
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Mulai
-                  </label>
-                  <input
-                    value={evForm.time_start}
-                    onChange={(e) =>
-                      setEvForm((s) => ({ ...s, time_start: e.target.value }))
-                    }
-                    placeholder="7:00 PM"
-                    className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  />
-                </div>
-                <div className="flex-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Selesai
-                  </label>
-                  <input
-                    value={evForm.time_end}
-                    onChange={(e) =>
-                      setEvForm((s) => ({ ...s, time_end: e.target.value }))
-                    }
-                    placeholder="9:30 PM"
-                    className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Lokasi
-                </label>
-                <input
-                  value={evForm.location}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, location: e.target.value }))
-                  }
-                  placeholder="Jakarta Music Hall"
+                  placeholder="7:00 PM"
                   className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
                 />
               </div>
-              <div>
+              <div className="flex-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Detail Lokasi
+                  Selesai
                 </label>
                 <input
-                  value={evForm.location_detail}
+                  value={evForm.time_end}
+                  onChange={(e) =>
+                    setEvForm((s) => ({ ...s, time_end: e.target.value }))
+                  }
+                  placeholder="9:30 PM"
+                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Lokasi
+              </label>
+              <input
+                value={evForm.location}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, location: e.target.value }))
+                }
+                placeholder="Jakarta Music Hall"
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Detail Lokasi
+              </label>
+              <input
+                value={evForm.location_detail}
+                onChange={(e) =>
+                  setEvForm((s) => ({
+                    ...s,
+                    location_detail: e.target.value,
+                  }))
+                }
+                placeholder="Ballroom A, 3rd Floor"
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Kota
+              </label>
+              <input
+                value={evForm.city}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, city: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Deskripsi
+              </label>
+              <textarea
+                rows={3}
+                value={evForm.description}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, description: e.target.value }))
+                }
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
+                placeholder="Deskripsi singkat event"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Tags{" "}
+                <span className="text-slate-400 font-normal">
+                  (pisahkan dengan koma)
+                </span>
+              </label>
+              <input
+                value={evForm.tags}
+                onChange={(e) =>
+                  setEvForm((s) => ({ ...s, tags: e.target.value }))
+                }
+                placeholder="Recital, All Levels, Free Entry"
+                className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+              />
+            </div>
+            {/* Paid event toggle + price + capacity */}
+            <div className="md:col-span-2 p-4 rounded-xl border-2 border-slate-100 bg-slate-50 space-y-3">
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={evForm.is_paid}
                   onChange={(e) =>
                     setEvForm((s) => ({
                       ...s,
-                      location_detail: e.target.value,
+                      is_paid: e.target.checked,
+                      price: e.target.checked ? s.price : "",
                     }))
                   }
-                  placeholder="Ballroom A, 3rd Floor"
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                  className="rounded"
                 />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Kota
-                </label>
-                <input
-                  value={evForm.city}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, city: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Deskripsi
-                </label>
-                <textarea
-                  rows={3}
-                  value={evForm.description}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, description: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
-                  placeholder="Deskripsi singkat event"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Tags{" "}
-                  <span className="text-slate-400 font-normal">
-                    (pisahkan dengan koma)
-                  </span>
-                </label>
-                <input
-                  value={evForm.tags}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, tags: e.target.value }))
-                  }
-                  placeholder="Recital, All Levels, Free Entry"
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                />
-              </div>
-              {/* Paid event toggle + price + capacity */}
-              <div className="md:col-span-2 p-4 rounded-xl border-2 border-slate-100 bg-slate-50 space-y-3">
-                <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={evForm.is_paid}
-                    onChange={(e) =>
-                      setEvForm((s) => ({
-                        ...s,
-                        is_paid: e.target.checked,
-                        price: e.target.checked ? s.price : "",
-                      }))
-                    }
-                    className="rounded"
-                  />
-                  Event Berbayar
-                </label>
+                Event Berbayar
+              </label>
 
-                {evForm.is_paid && (
-                  <div className="flex gap-3 pt-1">
-                    <div className="flex-1">
-                      <label className="block text-xs font-medium text-slate-600 mb-1">
-                        Harga (Rp)
-                      </label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={evForm.price}
-                        onChange={(e) =>
-                          setEvForm((s) => ({ ...s, price: e.target.value }))
-                        }
-                        placeholder="150000"
-                        className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <label className="block text-xs font-medium text-slate-600 mb-1">
-                        Kapasitas Maks
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={evForm.max_capacity}
-                        onChange={(e) =>
-                          setEvForm((s) => ({
-                            ...s,
-                            max_capacity: e.target.value,
-                          }))
-                        }
-                        placeholder="50"
-                        className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                      />
-                    </div>
+              {evForm.is_paid && (
+                <div className="flex gap-3 pt-1">
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                      Harga (Rp)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={evForm.price}
+                      onChange={(e) =>
+                        setEvForm((s) => ({ ...s, price: e.target.value }))
+                      }
+                      placeholder="150000"
+                      className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                    />
                   </div>
-                )}
-              </div>
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-slate-600 mb-1">
+                      Kapasitas Maks
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={evForm.max_capacity}
+                      onChange={(e) =>
+                        setEvForm((s) => ({
+                          ...s,
+                          max_capacity: e.target.value,
+                        }))
+                      }
+                      placeholder="50"
+                      className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
 
-              {/* Checkboxes Published & Featured — tidak berubah */}
-              <div className="flex items-center gap-6">
-                <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={evForm.is_published}
-                    onChange={(e) =>
-                      setEvForm((s) => ({
-                        ...s,
-                        is_published: e.target.checked,
-                      }))
-                    }
-                    className="rounded"
-                  />
-                  Published
-                </label>
-                <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={evForm.highlight}
-                    onChange={(e) =>
-                      setEvForm((s) => ({ ...s, highlight: e.target.checked }))
-                    }
-                    className="rounded"
-                  />
-                  ★ Featured
-                </label>
-              </div>
-              <div className="md:col-span-2 flex justify-end gap-3 pt-2 border-t">
-                <button
-                  type="button"
-                  onClick={() => setEvModal(false)}
-                  className="px-5 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold hover:bg-[#50553C] transition"
-                >
-                  {evEditing ? "Simpan Perubahan" : "Tambah Event"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            {/* Checkboxes Published & Featured — tidak berubah */}
+            <div className="flex items-center gap-6">
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={evForm.is_published}
+                  onChange={(e) =>
+                    setEvForm((s) => ({
+                      ...s,
+                      is_published: e.target.checked,
+                    }))
+                  }
+                  className="rounded"
+                />
+                Published
+              </label>
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={evForm.highlight}
+                  onChange={(e) =>
+                    setEvForm((s) => ({ ...s, highlight: e.target.checked }))
+                  }
+                  className="rounded"
+                />
+                ★ Featured
+              </label>
+            </div>
+            <div className="md:col-span-2 flex justify-end gap-3 pt-2 border-t">
+              <button
+                type="button"
+                onClick={() => setEvModal(false)}
+                className="px-5 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-6 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold hover:bg-[#50553C] transition"
+              >
+                {evEditing ? "Simpan Perubahan" : "Tambah Event"}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </section>
   );

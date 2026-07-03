@@ -2,6 +2,7 @@
 // Fase 7 — Admin: (1) Approval calon murid, (2) List murid aktif + assign teacher
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
 // ─────────────────────────────────────────────────────────────
@@ -63,10 +64,20 @@ export default function AdminStudents() {
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [sLoading, setSLoading] = useState(false);
-  const [assignModal, setAssignModal] = useState(null); // student row
+  const [assignModal, setAssignModal] = useState(null);
   const [assignTeacherId, setAssignTeacherId] = useState("");
   const [assignBusy, setAssignBusy] = useState(false);
-  const [studentTeachers, setStudentTeachers] = useState([]); // semua koneksi aktif
+  const [studentTeachers, setStudentTeachers] = useState([]);
+
+  // Edit student
+  const [editModal, setEditModal] = useState(null); // student row
+  const [editForm, setEditForm] = useState({});
+  const [editBusy, setEditBusy] = useState(false);
+
+  // Link akun
+  const [linkModal, setLinkModal] = useState(null); // student row
+  const [linkEmail, setLinkEmail] = useState("");
+  const [linkBusy, setLinkBusy] = useState(false);
 
   // ── fetch on mount ────────────────────────────────────────
   useEffect(() => {
@@ -143,31 +154,35 @@ export default function AdminStudents() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      // Cek apakah user_id sudah ada di students
-      const { data: existing } = await supabase
-        .from("students")
-        .select("id")
-        .eq("user_id", q.user_id)
-        .maybeSingle();
+      // 1. Cek existing student (hanya kalau user_id tidak null)
+      let skipInsert = false;
+      if (q.user_id) {
+        const { data: existing } = await supabase
+          .from("students")
+          .select("id")
+          .eq("user_id", q.user_id)
+          .maybeSingle();
+        if (existing) skipInsert = true;
+      }
 
-      if (!existing) {
-        // Belum ada — insert baru
+      if (!skipInsert) {
         const { error: insertErr } = await supabase
           .from("students")
           .insert([mapQuestionnaireToStudent(q)]);
         if (insertErr)
           throw new Error("Insert students gagal: " + insertErr.message);
       }
-      // Kalau sudah ada → skip insert, lanjut update role & questionnaire
 
-      // Update role jadi student
-      const { error: roleErr } = await supabase
-        .from("users")
-        .update({ role: "student" })
-        .eq("id", q.user_id);
-      if (roleErr) throw new Error("Update role gagal: " + roleErr.message);
+      // 2. Update role (skip kalau user_id null)
+      if (q.user_id) {
+        const { error: roleErr } = await supabase
+          .from("users")
+          .update({ role: "student" })
+          .eq("id", q.user_id);
+        if (roleErr) throw new Error("Update role gagal: " + roleErr.message);
+      }
 
-      // Update questionnaire status
+      // 3. Update questionnaire status
       const { error: qErr } = await supabase
         .from("questionnaire")
         .update({
@@ -179,8 +194,8 @@ export default function AdminStudents() {
       if (qErr) throw new Error("Update questionnaire gagal: " + qErr.message);
 
       toast.success(
-        existing
-          ? `${q.student_full_name} sudah terdaftar sebelumnya — status questionnaire diperbarui. ✅`
+        skipInsert
+          ? `${q.student_full_name} sudah terdaftar — status diperbarui. ✅`
           : `${q.student_full_name} berhasil dijadikan murid! 🎉`,
       );
       setDetailModal(null);
@@ -269,6 +284,114 @@ export default function AdminStudents() {
       await fetchStudents();
     } catch (err) {
       toast.error("Gagal unassign: " + err.message);
+    }
+  }
+
+  // ── Open edit modal ──────────────────────────────────────
+  function openEdit(s) {
+    setEditForm({
+      full_name: s.full_name || "",
+      email: s.email || "",
+      phone: s.phone || "",
+      parent_name: s.parent_name || "",
+      parent_phone: s.parent_phone || "",
+      instrument: s.instrument || "",
+      level: s.level || "",
+      billing_date: s.billing_date ?? "",
+      monthly_fee: s.monthly_fee ?? "",
+      is_active: s.is_active ?? true,
+      joined_at: s.joined_at || "",
+      notes: s.notes || "",
+    });
+    setEditModal(s);
+  }
+
+  // ── Save edit student ─────────────────────────────────────
+  async function handleEditSave() {
+    if (!editForm.full_name.trim()) {
+      toast.error("Nama lengkap wajib diisi.");
+      return;
+    }
+    setEditBusy(true);
+    try {
+      const payload = {
+        full_name: editForm.full_name.trim(),
+        email: editForm.email.trim() || null,
+        phone: editForm.phone.trim() || null,
+        parent_name: editForm.parent_name.trim() || null,
+        parent_phone: editForm.parent_phone.trim() || null,
+        instrument: editForm.instrument.trim() || null,
+        level: editForm.level || null,
+        billing_date:
+          editForm.billing_date !== "" ? Number(editForm.billing_date) : null,
+        monthly_fee:
+          editForm.monthly_fee !== "" ? Number(editForm.monthly_fee) : null,
+        is_active: editForm.is_active,
+        joined_at: editForm.joined_at || null,
+        notes: editForm.notes.trim() || null,
+        updated_at: new Date().toISOString(),
+      };
+      const { error } = await supabase
+        .from("students")
+        .update(payload)
+        .eq("id", editModal.id);
+      if (error) throw error;
+      toast.success("Data murid berhasil diperbarui. ✅");
+      setEditModal(null);
+      await fetchStudents();
+    } catch (err) {
+      toast.error("Gagal update: " + err.message);
+    } finally {
+      setEditBusy(false);
+    }
+  }
+
+  // ── Link akun user ke student ─────────────────────────────
+  async function handleLinkAkun() {
+    if (!linkEmail.trim()) {
+      toast.error("Masukkan email akun.");
+      return;
+    }
+    setLinkBusy(true);
+    try {
+      // Cari user by email di public.users
+      const { data: userData, error: userErr } = await supabase
+        .from("users")
+        .select("id, role")
+        .eq("email", linkEmail.trim().toLowerCase())
+        .maybeSingle();
+      if (userErr) throw userErr;
+      if (!userData)
+        throw new Error(
+          `Akun dengan email "${linkEmail}" tidak ditemukan. Pastikan mereka sudah daftar.`,
+        );
+
+      // Update students.user_id
+      const { error: sErr } = await supabase
+        .from("students")
+        .update({ user_id: userData.id, updated_at: new Date().toISOString() })
+        .eq("id", linkModal.id);
+      if (sErr) throw sErr;
+
+      // Update users.role jadi student (kalau belum)
+      if (userData.role !== "student") {
+        const { error: rErr } = await supabase
+          .from("users")
+          .update({ role: "student" })
+          .eq("id", userData.id);
+        if (rErr) throw rErr;
+      }
+
+      toast.success(
+        `Akun ${linkEmail} berhasil di-link & role diset ke student. ✅`,
+      );
+      setLinkModal(null);
+      setLinkEmail("");
+      await fetchStudents();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setLinkBusy(false);
     }
   }
 
@@ -773,25 +896,71 @@ export default function AdminStudents() {
                             textAlign: "center",
                           }}
                         >
-                          <button
-                            onClick={() => {
-                              setAssignModal(s);
-                              setAssignTeacherId("");
-                            }}
+                          <div
                             style={{
-                              padding: "0.3rem 0.75rem",
-                              borderRadius: 7,
-                              fontSize: "0.75rem",
-                              fontWeight: 700,
-                              border: "none",
-                              cursor: "pointer",
-                              background: "rgba(80,85,60,0.08)",
-                              color: "#272925",
-                              fontFamily: "inherit",
+                              display: "flex",
+                              gap: "0.35rem",
+                              justifyContent: "center",
+                              flexWrap: "wrap",
                             }}
                           >
-                            + Assign Teacher
-                          </button>
+                            <button
+                              onClick={() => openEdit(s)}
+                              style={{
+                                padding: "0.3rem 0.65rem",
+                                borderRadius: 7,
+                                fontSize: "0.75rem",
+                                fontWeight: 700,
+                                border: "none",
+                                cursor: "pointer",
+                                background: "rgba(59,130,246,0.08)",
+                                color: "#1d4ed8",
+                                fontFamily: "inherit",
+                              }}
+                            >
+                              ✏️ Edit
+                            </button>
+                            <button
+                              onClick={() => {
+                                setAssignModal(s);
+                                setAssignTeacherId("");
+                              }}
+                              style={{
+                                padding: "0.3rem 0.65rem",
+                                borderRadius: 7,
+                                fontSize: "0.75rem",
+                                fontWeight: 700,
+                                border: "none",
+                                cursor: "pointer",
+                                background: "rgba(80,85,60,0.08)",
+                                color: "#272925",
+                                fontFamily: "inherit",
+                              }}
+                            >
+                              + Teacher
+                            </button>
+                            {!s.user_id && (
+                              <button
+                                onClick={() => {
+                                  setLinkModal(s);
+                                  setLinkEmail("");
+                                }}
+                                style={{
+                                  padding: "0.3rem 0.65rem",
+                                  borderRadius: 7,
+                                  fontSize: "0.75rem",
+                                  fontWeight: 700,
+                                  border: "none",
+                                  cursor: "pointer",
+                                  background: "rgba(234,179,8,0.1)",
+                                  color: "#92400e",
+                                  fontFamily: "inherit",
+                                }}
+                              >
+                                🔗 Link Akun
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -807,433 +976,175 @@ export default function AdminStudents() {
       {/* MODAL: Detail Questionnaire + Approve/Reject        */}
       {/* ════════════════════════════════════════════════════ */}
       {detailModal && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 50,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "rgba(0,0,0,0.5)",
-            padding: "1rem",
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setDetailModal(null);
-          }}
-        >
+        <Modal maxWidth={560} onClose={() => setDetailModal(null)}>
+          {/* Header */}
           <div
             style={{
-              background: "#fff",
-              borderRadius: 20,
-              boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
-              width: "100%",
-              maxWidth: 560,
-              maxHeight: "90vh",
-              overflowY: "auto",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "1.25rem 1.5rem",
+              borderBottom: "1px solid rgba(39,41,37,0.1)",
             }}
           >
-            {/* Header */}
-            <div
+            <h3
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "1.25rem 1.5rem",
-                borderBottom: "1px solid rgba(39,41,37,0.1)",
+                margin: 0,
+                fontSize: "1rem",
+                fontWeight: 700,
+                color: "#272925",
               }}
             >
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: "1rem",
-                  fontWeight: 700,
-                  color: "#272925",
-                }}
-              >
-                Detail Pendaftaran
-              </h3>
-              <button
-                onClick={() => setDetailModal(null)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: "1.2rem",
-                  color: "#94A3B8",
-                }}
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Body */}
-            <div
+              Detail Pendaftaran
+            </h3>
+            <button
+              onClick={() => setDetailModal(null)}
               style={{
-                padding: "1.5rem",
-                display: "flex",
-                flexDirection: "column",
-                gap: "1rem",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                color: "#94A3B8",
               }}
             >
-              {/* Status badge */}
-              <div>
-                {(() => {
-                  const sq = STATUS_Q[detailModal.status] || STATUS_Q.pending;
-                  return (
-                    <span
-                      style={{
-                        padding: "0.3rem 0.85rem",
-                        borderRadius: 999,
-                        fontSize: "0.75rem",
-                        fontWeight: 700,
-                        background: sq.bg,
-                        color: sq.color,
-                      }}
-                    >
-                      {sq.label}
-                    </span>
-                  );
-                })()}
-              </div>
-
-              {/* Data sections */}
-              {[
-                {
-                  label: "Data Murid",
-                  rows: [
-                    ["Nama Lengkap", detailModal.student_full_name],
-                    ["Email", detailModal.student_email],
-                    ["No. HP", detailModal.student_phone],
-                    ["Tanggal Lahir", fmtTgl(detailModal.student_dob)],
-                    ["Instrumen", detailModal.instrument],
-                    [
-                      "Biaya/Bulan",
-                      detailModal.amount
-                        ? "Rp " +
-                          Number(detailModal.amount).toLocaleString("id-ID")
-                        : null,
-                    ],
-                  ],
-                },
-                {
-                  label: "Preferensi Belajar",
-                  rows: [
-                    ["Hari", detailModal.preferred_day],
-                    ["Waktu", detailModal.preferred_time],
-                    ["Ujian", detailModal.exam_interest ? "Ya" : "Tidak"],
-                    ["Pengalaman", detailModal.experience_level],
-                  ],
-                },
-                {
-                  label: "Data Orang Tua",
-                  rows: [
-                    ["Nama Ayah", detailModal.father_name],
-                    ["HP Ayah", detailModal.father_phone],
-                    ["Nama Ibu", detailModal.mother_name],
-                    ["HP Ibu", detailModal.mother_phone],
-                  ],
-                },
-              ].map((section) => (
-                <div key={section.label}>
-                  <p
-                    style={{
-                      margin: "0 0 0.5rem",
-                      fontSize: "0.72rem",
-                      fontWeight: 800,
-                      color: "#94A3B8",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.08em",
-                    }}
-                  >
-                    {section.label}
-                  </p>
-                  <div
-                    style={{
-                      background: "#F8F9FA",
-                      borderRadius: 12,
-                      overflow: "hidden",
-                    }}
-                  >
-                    {section.rows
-                      .filter(([, v]) => v != null && v !== "")
-                      .map(([label, val], i) => (
-                        <div
-                          key={label}
-                          style={{
-                            display: "flex",
-                            gap: "1rem",
-                            padding: "0.55rem 0.9rem",
-                            borderTop:
-                              i === 0
-                                ? "none"
-                                : "1px solid rgba(39,41,37,0.06)",
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: "0.78rem",
-                              color: "#94A3B8",
-                              minWidth: 130,
-                            }}
-                          >
-                            {label}
-                          </span>
-                          <span
-                            style={{
-                              fontSize: "0.78rem",
-                              color: "#272925",
-                              fontWeight: 500,
-                            }}
-                          >
-                            {val || "—"}
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              ))}
-
-              {detailModal.reviewed_at && (
-                <p style={{ margin: 0, fontSize: "0.72rem", color: "#94A3B8" }}>
-                  Reviewed {fmtTgl(detailModal.reviewed_at)}
-                </p>
-              )}
-            </div>
-
-            {/* Footer actions — hanya tampil kalau masih pending */}
-            {detailModal.status === "pending" && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "0.75rem",
-                  padding: "1rem 1.5rem",
-                  borderTop: "1px solid rgba(39,41,37,0.1)",
-                }}
-              >
-                <button
-                  onClick={() => handleReject(detailModal)}
-                  disabled={approveBusy}
-                  style={{
-                    padding: "0.55rem 1.25rem",
-                    borderRadius: 999,
-                    fontSize: "0.82rem",
-                    fontWeight: 700,
-                    border: "1px solid rgba(220,38,38,0.25)",
-                    background: "rgba(220,38,38,0.06)",
-                    color: "#b91c1c",
-                    cursor: approveBusy ? "not-allowed" : "pointer",
-                    fontFamily: "inherit",
-                    opacity: approveBusy ? 0.6 : 1,
-                  }}
-                >
-                  ✕ Tolak
-                </button>
-                <button
-                  onClick={() => handleApprove(detailModal)}
-                  disabled={approveBusy}
-                  style={{
-                    padding: "0.55rem 1.25rem",
-                    borderRadius: 999,
-                    fontSize: "0.82rem",
-                    fontWeight: 700,
-                    border: "none",
-                    background: approveBusy
-                      ? "#94A3B8"
-                      : "linear-gradient(135deg, #272925, #50553C)",
-                    color: "#F8F6ED",
-                    cursor: approveBusy ? "not-allowed" : "pointer",
-                    fontFamily: "inherit",
-                  }}
-                >
-                  {approveBusy ? "Memproses…" : "✅ Jadikan Murid"}
-                </button>
-              </div>
-            )}
+              ✕
+            </button>
           </div>
-        </div>
-      )}
 
-      {/* ════════════════════════════════════════════════════ */}
-      {/* MODAL: Assign Teacher                               */}
-      {/* ════════════════════════════════════════════════════ */}
-      {assignModal && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 50,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "rgba(0,0,0,0.5)",
-            padding: "1rem",
-          }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setAssignModal(null);
-              setAssignTeacherId("");
-            }
-          }}
-        >
+          {/* Body */}
           <div
             style={{
-              background: "#fff",
-              borderRadius: 20,
-              boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
-              width: "100%",
-              maxWidth: 420,
+              padding: "1.5rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: "1rem",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "1.25rem 1.5rem",
-                borderBottom: "1px solid rgba(39,41,37,0.1)",
-              }}
-            >
-              <div>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: "1rem",
-                    fontWeight: 700,
-                    color: "#272925",
-                  }}
-                >
-                  Assign Teacher
-                </h3>
-                <p
-                  style={{
-                    margin: "0.2rem 0 0",
-                    fontSize: "0.78rem",
-                    color: "#94A3B8",
-                  }}
-                >
-                  {assignModal.full_name}
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  setAssignModal(null);
-                  setAssignTeacherId("");
-                }}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: "1.2rem",
-                  color: "#94A3B8",
-                }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div
-              style={{
-                padding: "1.5rem",
-                display: "flex",
-                flexDirection: "column",
-                gap: "1rem",
-              }}
-            >
-              {/* Teacher(s) aktif saat ini */}
+            {/* Status badge */}
+            <div>
               {(() => {
-                const linked = teachersByStudent.get(assignModal.id) || [];
-                return linked.length > 0 ? (
-                  <div>
-                    <p
-                      style={{
-                        margin: "0 0 0.5rem",
-                        fontSize: "0.72rem",
-                        fontWeight: 700,
-                        color: "#94A3B8",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
-                      }}
-                    >
-                      Teacher Aktif Saat Ini
-                    </p>
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "0.35rem",
-                      }}
-                    >
-                      {linked.map((t) => (
-                        <span
-                          key={t.id}
-                          style={{
-                            padding: "0.25rem 0.7rem",
-                            borderRadius: 999,
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            background: "rgba(80,85,60,0.08)",
-                            color: "#50553C",
-                          }}
-                        >
-                          {t.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p
+                const sq = STATUS_Q[detailModal.status] || STATUS_Q.pending;
+                return (
+                  <span
                     style={{
-                      margin: 0,
-                      fontSize: "0.82rem",
-                      color: "#f59e0b",
-                      fontWeight: 600,
+                      padding: "0.3rem 0.85rem",
+                      borderRadius: 999,
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                      background: sq.bg,
+                      color: sq.color,
                     }}
                   >
-                    ⚠ Belum ada teacher yang di-assign.
-                  </p>
+                    {sq.label}
+                  </span>
                 );
               })()}
-
-              {/* Dropdown pilih teacher baru */}
-              <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: "0.82rem",
-                    fontWeight: 600,
-                    color: "#475569",
-                    marginBottom: "0.4rem",
-                  }}
-                >
-                  Tambah Teacher
-                </label>
-                <select
-                  value={assignTeacherId}
-                  onChange={(e) => setAssignTeacherId(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "0.6rem 0.9rem",
-                    borderRadius: 10,
-                    border: "2px solid rgba(39,41,37,0.15)",
-                    fontSize: "0.82rem",
-                    fontFamily: "inherit",
-                    background: "#fff",
-                    color: "#272925",
-                    outline: "none",
-                  }}
-                >
-                  <option value="">— Pilih Teacher —</option>
-                  {teachers.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
             </div>
 
+            {/* Data sections */}
+            {[
+              {
+                label: "Data Murid",
+                rows: [
+                  ["Nama Lengkap", detailModal.student_full_name],
+                  ["Email", detailModal.student_email],
+                  ["No. HP", detailModal.student_phone],
+                  ["Tanggal Lahir", fmtTgl(detailModal.student_dob)],
+                  ["Instrumen", detailModal.instrument],
+                  [
+                    "Biaya/Bulan",
+                    detailModal.amount
+                      ? "Rp " +
+                        Number(detailModal.amount).toLocaleString("id-ID")
+                      : null,
+                  ],
+                ],
+              },
+              {
+                label: "Preferensi Belajar",
+                rows: [
+                  ["Hari", detailModal.preferred_day],
+                  ["Waktu", detailModal.preferred_time],
+                  ["Ujian", detailModal.exam_interest ? "Ya" : "Tidak"],
+                  ["Pengalaman", detailModal.experience_level],
+                ],
+              },
+              {
+                label: "Data Orang Tua",
+                rows: [
+                  ["Nama Ayah", detailModal.father_name],
+                  ["HP Ayah", detailModal.father_phone],
+                  ["Nama Ibu", detailModal.mother_name],
+                  ["HP Ibu", detailModal.mother_phone],
+                ],
+              },
+            ].map((section) => (
+              <div key={section.label}>
+                <p
+                  style={{
+                    margin: "0 0 0.5rem",
+                    fontSize: "0.72rem",
+                    fontWeight: 800,
+                    color: "#94A3B8",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  {section.label}
+                </p>
+                <div
+                  style={{
+                    background: "#F8F9FA",
+                    borderRadius: 12,
+                    overflow: "hidden",
+                  }}
+                >
+                  {section.rows
+                    .filter(([, v]) => v != null && v !== "")
+                    .map(([label, val], i) => (
+                      <div
+                        key={label}
+                        style={{
+                          display: "flex",
+                          gap: "1rem",
+                          padding: "0.55rem 0.9rem",
+                          borderTop:
+                            i === 0 ? "none" : "1px solid rgba(39,41,37,0.06)",
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.78rem",
+                            color: "#94A3B8",
+                            minWidth: 130,
+                          }}
+                        >
+                          {label}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: "0.78rem",
+                            color: "#272925",
+                            fontWeight: 500,
+                          }}
+                        >
+                          {val || "—"}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            ))}
+
+            {detailModal.reviewed_at && (
+              <p style={{ margin: 0, fontSize: "0.72rem", color: "#94A3B8" }}>
+                Reviewed {fmtTgl(detailModal.reviewed_at)}
+              </p>
+            )}
+          </div>
+
+          {/* Footer actions — hanya tampil kalau masih pending */}
+          {detailModal.status === "pending" && (
             <div
               style={{
                 display: "flex",
@@ -1244,48 +1155,722 @@ export default function AdminStudents() {
               }}
             >
               <button
-                onClick={() => {
-                  setAssignModal(null);
-                  setAssignTeacherId("");
-                }}
+                onClick={() => handleReject(detailModal)}
+                disabled={approveBusy}
                 style={{
                   padding: "0.55rem 1.25rem",
                   borderRadius: 999,
                   fontSize: "0.82rem",
                   fontWeight: 700,
-                  border: "1px solid rgba(39,41,37,0.15)",
-                  background: "transparent",
-                  color: "#475569",
-                  cursor: "pointer",
+                  border: "1px solid rgba(220,38,38,0.25)",
+                  background: "rgba(220,38,38,0.06)",
+                  color: "#b91c1c",
+                  cursor: approveBusy ? "not-allowed" : "pointer",
                   fontFamily: "inherit",
+                  opacity: approveBusy ? 0.6 : 1,
                 }}
               >
-                Batal
+                ✕ Tolak
               </button>
               <button
-                onClick={handleAssign}
-                disabled={assignBusy || !assignTeacherId}
+                onClick={() => handleApprove(detailModal)}
+                disabled={approveBusy}
                 style={{
                   padding: "0.55rem 1.25rem",
                   borderRadius: 999,
                   fontSize: "0.82rem",
                   fontWeight: 700,
                   border: "none",
-                  background:
-                    assignBusy || !assignTeacherId
-                      ? "#94A3B8"
-                      : "linear-gradient(135deg, #272925, #50553C)",
+                  background: approveBusy
+                    ? "#94A3B8"
+                    : "linear-gradient(135deg, #272925, #50553C)",
                   color: "#F8F6ED",
-                  cursor:
-                    assignBusy || !assignTeacherId ? "not-allowed" : "pointer",
+                  cursor: approveBusy ? "not-allowed" : "pointer",
                   fontFamily: "inherit",
                 }}
               >
-                {assignBusy ? "Menyimpan…" : "Assign"}
+                {approveBusy ? "Memproses…" : "✅ Jadikan Murid"}
               </button>
             </div>
+          )}
+        </Modal>
+      )}
+
+      {/* ════════════════════════════════════════════════════ */}
+      {/* MODAL: Assign Teacher                               */}
+      {/* ════════════════════════════════════════════════════ */}
+      {assignModal && (
+        <Modal maxWidth={420} onClose={() => setDetailModal(null)}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "1.25rem 1.5rem",
+              borderBottom: "1px solid rgba(39,41,37,0.1)",
+            }}
+          >
+            <div>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  color: "#272925",
+                }}
+              >
+                Assign Teacher
+              </h3>
+              <p
+                style={{
+                  margin: "0.2rem 0 0",
+                  fontSize: "0.78rem",
+                  color: "#94A3B8",
+                }}
+              >
+                {assignModal.full_name}
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                setAssignModal(null);
+                setAssignTeacherId("");
+              }}
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                color: "#94A3B8",
+              }}
+            >
+              ✕
+            </button>
           </div>
-        </div>
+
+          <div
+            style={{
+              padding: "1.5rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: "1rem",
+            }}
+          >
+            {/* Teacher(s) aktif saat ini */}
+            {(() => {
+              const linked = teachersByStudent.get(assignModal.id) || [];
+              return linked.length > 0 ? (
+                <div>
+                  <p
+                    style={{
+                      margin: "0 0 0.5rem",
+                      fontSize: "0.72rem",
+                      fontWeight: 700,
+                      color: "#94A3B8",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    Teacher Aktif Saat Ini
+                  </p>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "0.35rem",
+                    }}
+                  >
+                    {linked.map((t) => (
+                      <span
+                        key={t.id}
+                        style={{
+                          padding: "0.25rem 0.7rem",
+                          borderRadius: 999,
+                          fontSize: "0.75rem",
+                          fontWeight: 600,
+                          background: "rgba(80,85,60,0.08)",
+                          color: "#50553C",
+                        }}
+                      >
+                        {t.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.82rem",
+                    color: "#f59e0b",
+                    fontWeight: 600,
+                  }}
+                >
+                  ⚠ Belum ada teacher yang di-assign.
+                </p>
+              );
+            })()}
+
+            {/* Dropdown pilih teacher baru */}
+            <div>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "0.82rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  marginBottom: "0.4rem",
+                }}
+              >
+                Tambah Teacher
+              </label>
+              <select
+                value={assignTeacherId}
+                onChange={(e) => setAssignTeacherId(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "0.6rem 0.9rem",
+                  borderRadius: 10,
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "0.82rem",
+                  fontFamily: "inherit",
+                  background: "#fff",
+                  color: "#272925",
+                  outline: "none",
+                }}
+              >
+                <option value="">— Pilih Teacher —</option>
+                {teachers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "0.75rem",
+              padding: "1rem 1.5rem",
+              borderTop: "1px solid rgba(39,41,37,0.1)",
+            }}
+          >
+            <button
+              onClick={() => {
+                setAssignModal(null);
+                setAssignTeacherId("");
+              }}
+              style={{
+                padding: "0.55rem 1.25rem",
+                borderRadius: 999,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                border: "1px solid rgba(39,41,37,0.15)",
+                background: "transparent",
+                color: "#475569",
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              Batal
+            </button>
+            <button
+              onClick={handleAssign}
+              disabled={assignBusy || !assignTeacherId}
+              style={{
+                padding: "0.55rem 1.25rem",
+                borderRadius: 999,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                border: "none",
+                background:
+                  assignBusy || !assignTeacherId
+                    ? "#94A3B8"
+                    : "linear-gradient(135deg, #272925, #50553C)",
+                color: "#F8F6ED",
+                cursor:
+                  assignBusy || !assignTeacherId ? "not-allowed" : "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              {assignBusy ? "Menyimpan…" : "Assign"}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {/* ════════════════════════════════════════════════════ */}
+      {/* MODAL: Edit Student                                 */}
+      {/* ════════════════════════════════════════════════════ */}
+      {editModal && (
+        <Modal maxWidth={560} onClose={() => setDetailModal(null)}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "1.25rem 1.5rem",
+              borderBottom: "1px solid rgba(39,41,37,0.1)",
+            }}
+          >
+            <div>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  color: "#272925",
+                }}
+              >
+                Edit Data Murid
+              </h3>
+              <p
+                style={{
+                  margin: "0.2rem 0 0",
+                  fontSize: "0.78rem",
+                  color: "#94A3B8",
+                }}
+              >
+                {editModal.full_name}
+              </p>
+            </div>
+            <button
+              onClick={() => setEditModal(null)}
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                color: "#94A3B8",
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div
+            style={{
+              padding: "1.5rem",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "1rem",
+            }}
+          >
+            {/* Helper inline input style */}
+            {[
+              { label: "Nama Lengkap *", key: "full_name", span: 2 },
+              { label: "Email", key: "email" },
+              { label: "No. HP", key: "phone" },
+              { label: "Nama Orang Tua", key: "parent_name" },
+              { label: "HP Orang Tua", key: "parent_phone" },
+              { label: "Instrumen", key: "instrument" },
+              { label: "Tanggal Bergabung", key: "joined_at", type: "date" },
+            ].map(({ label, key, span, type }) => (
+              <div
+                key={key}
+                style={{ gridColumn: span ? `span ${span}` : undefined }}
+              >
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "0.78rem",
+                    fontWeight: 600,
+                    color: "#475569",
+                    marginBottom: "0.3rem",
+                  }}
+                >
+                  {label}
+                </label>
+                <input
+                  type={type || "text"}
+                  value={editForm[key]}
+                  onChange={(e) =>
+                    setEditForm((f) => ({ ...f, [key]: e.target.value }))
+                  }
+                  style={{
+                    width: "100%",
+                    padding: "0.55rem 0.8rem",
+                    borderRadius: 10,
+                    border: "2px solid rgba(39,41,37,0.15)",
+                    fontSize: "0.82rem",
+                    fontFamily: "inherit",
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+            ))}
+
+            {/* Level */}
+            <div>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  marginBottom: "0.3rem",
+                }}
+              >
+                Level
+              </label>
+              <select
+                value={editForm.level}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, level: e.target.value }))
+                }
+                style={{
+                  width: "100%",
+                  padding: "0.55rem 0.8rem",
+                  borderRadius: 10,
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "0.82rem",
+                  fontFamily: "inherit",
+                  background: "#fff",
+                  outline: "none",
+                }}
+              >
+                <option value="">— Pilih Level —</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+
+            {/* Biaya/bulan */}
+            <div>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  marginBottom: "0.3rem",
+                }}
+              >
+                Biaya/Bulan (Rp)
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={editForm.monthly_fee}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, monthly_fee: e.target.value }))
+                }
+                style={{
+                  width: "100%",
+                  padding: "0.55rem 0.8rem",
+                  borderRadius: 10,
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "0.82rem",
+                  fontFamily: "inherit",
+                  outline: "none",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+
+            {/* Billing date */}
+            <div>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  marginBottom: "0.3rem",
+                }}
+              >
+                Tgl Tagihan (1–28)
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="28"
+                value={editForm.billing_date}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, billing_date: e.target.value }))
+                }
+                style={{
+                  width: "100%",
+                  padding: "0.55rem 0.8rem",
+                  borderRadius: 10,
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "0.82rem",
+                  fontFamily: "inherit",
+                  outline: "none",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+
+            {/* Status aktif */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+                paddingTop: "1.5rem",
+              }}
+            >
+              <input
+                type="checkbox"
+                id="is_active"
+                checked={editForm.is_active}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, is_active: e.target.checked }))
+                }
+              />
+              <label
+                htmlFor="is_active"
+                style={{
+                  fontSize: "0.82rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  cursor: "pointer",
+                }}
+              >
+                Murid Aktif
+              </label>
+            </div>
+
+            {/* Notes */}
+            <div style={{ gridColumn: "span 2" }}>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  marginBottom: "0.3rem",
+                }}
+              >
+                Catatan
+              </label>
+              <textarea
+                rows={3}
+                value={editForm.notes}
+                onChange={(e) =>
+                  setEditForm((f) => ({ ...f, notes: e.target.value }))
+                }
+                style={{
+                  width: "100%",
+                  padding: "0.55rem 0.8rem",
+                  borderRadius: 10,
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "0.82rem",
+                  fontFamily: "inherit",
+                  outline: "none",
+                  resize: "none",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "0.75rem",
+              padding: "1rem 1.5rem",
+              borderTop: "1px solid rgba(39,41,37,0.1)",
+            }}
+          >
+            <button
+              onClick={() => setEditModal(null)}
+              style={{
+                padding: "0.55rem 1.25rem",
+                borderRadius: 999,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                border: "1px solid rgba(39,41,37,0.15)",
+                background: "transparent",
+                color: "#475569",
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              Batal
+            </button>
+            <button
+              onClick={handleEditSave}
+              disabled={editBusy}
+              style={{
+                padding: "0.55rem 1.25rem",
+                borderRadius: 999,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                border: "none",
+                background: editBusy
+                  ? "#94A3B8"
+                  : "linear-gradient(135deg, #272925, #50553C)",
+                color: "#F8F6ED",
+                cursor: editBusy ? "not-allowed" : "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              {editBusy ? "Menyimpan…" : "Simpan"}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* ════════════════════════════════════════════════════ */}
+      {/* MODAL: Link Akun                                    */}
+      {/* ════════════════════════════════════════════════════ */}
+      {linkModal && (
+        <Modal maxWidth={420} onClose={() => setDetailModal(null)}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "1.25rem 1.5rem",
+              borderBottom: "1px solid rgba(39,41,37,0.1)",
+            }}
+          >
+            <div>
+              <h3
+                style={{
+                  margin: 0,
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  color: "#272925",
+                }}
+              >
+                🔗 Link Akun
+              </h3>
+              <p
+                style={{
+                  margin: "0.2rem 0 0",
+                  fontSize: "0.78rem",
+                  color: "#94A3B8",
+                }}
+              >
+                {linkModal.full_name}
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                setLinkModal(null);
+                setLinkEmail("");
+              }}
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                color: "#94A3B8",
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div
+            style={{
+              padding: "1.5rem",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem",
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontSize: "0.82rem",
+                color: "#475569",
+                lineHeight: 1.5,
+              }}
+            >
+              Masukkan email akun yang sudah didaftarkan murid ini. Sistem akan
+              otomatis set role-nya jadi <strong>student</strong>.
+            </p>
+            <div>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  color: "#475569",
+                  marginBottom: "0.3rem",
+                }}
+              >
+                Email Akun
+              </label>
+              <input
+                type="email"
+                value={linkEmail}
+                onChange={(e) => setLinkEmail(e.target.value)}
+                placeholder="email@contoh.com"
+                style={{
+                  width: "100%",
+                  padding: "0.6rem 0.9rem",
+                  borderRadius: 10,
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "0.82rem",
+                  fontFamily: "inherit",
+                  outline: "none",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "0.75rem",
+              padding: "1rem 1.5rem",
+              borderTop: "1px solid rgba(39,41,37,0.1)",
+            }}
+          >
+            <button
+              onClick={() => {
+                setLinkModal(null);
+                setLinkEmail("");
+              }}
+              style={{
+                padding: "0.55rem 1.25rem",
+                borderRadius: 999,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                border: "1px solid rgba(39,41,37,0.15)",
+                background: "transparent",
+                color: "#475569",
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              Batal
+            </button>
+            <button
+              onClick={handleLinkAkun}
+              disabled={linkBusy || !linkEmail.trim()}
+              style={{
+                padding: "0.55rem 1.25rem",
+                borderRadius: 999,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                border: "none",
+                background:
+                  linkBusy || !linkEmail.trim()
+                    ? "#94A3B8"
+                    : "linear-gradient(135deg, #272925, #50553C)",
+                color: "#F8F6ED",
+                cursor:
+                  linkBusy || !linkEmail.trim() ? "not-allowed" : "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              {linkBusy ? "Memproses…" : "Link Akun"}
+            </button>
+          </div>
+        </Modal>
       )}
     </section>
   );
