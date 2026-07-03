@@ -19,7 +19,7 @@ import PendingApproval from "./pages/user/PendingApproval";
 import EventRSVP from "./pages/user/EventRSVP";
 import StudentPortal from "./pages/student/StudentPortal";
 import TeacherPortal from "./pages/teacher/TeacherPortal";
-import OwnerReport from "./pages/owner/OwnerReport";
+import OwnerPortal from "./pages/owner/OwnerPortal";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -96,7 +96,7 @@ export default function App() {
             path="/owner"
             element={
               <OwnerRoute>
-                <OwnerReport />
+                <OwnerPortal />
               </OwnerRoute>
             }
           />
