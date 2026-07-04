@@ -102,7 +102,7 @@ export default function TeacherAttendance({ teacher, students }) {
     const { error: upsertErr } = await supabase
       .from("student_attendance")
       .upsert(payload, {
-        onConflict: "student_id,lesson_date",
+        onConflict: "student_id,teacher_id,lesson_date",
       });
 
     if (upsertErr) {
