@@ -2,17 +2,32 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import toast from "react-hot-toast";
 
-const MONTH_NAMES = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
 
 const fmtRupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const fmtDate = (d) =>
   new Date(d).toLocaleDateString("id-ID", {
-    day: "numeric", month: "short", year: "numeric",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 
 export default function OwnerFinance() {
-  const [filterBulan, setFilterBulan] = useState(
-    () => new Date().toISOString().slice(0, 7),
+  const [filterBulan, setFilterBulan] = useState(() =>
+    new Date().toISOString().slice(0, 7),
   );
   const [loading, setLoading] = useState(false);
   const [reportData, setReportData] = useState({
@@ -49,11 +64,29 @@ export default function OwnerFinance() {
       // 2. Invoices paid (SPP bulanan)
       const { data: invoices, error: errInv } = await supabase
         .from("invoices")
-        .select("id, amount, paid_at, period_month, period_year, description")
+        .select(
+          "id, student_id, amount, paid_at, period_month, period_year, description",
+        )
         .eq("status", "paid")
         .gte("paid_at", dateFrom)
         .lt("paid_at", dateTo);
       if (errInv) throw errInv;
+
+      // 2b. Fetch nama murid buat invoice di atas (query terpisah, bukan nested select)
+      const studentIds = [
+        ...new Set((invoices || []).map((inv) => inv.student_id)),
+      ];
+      let studentNameMap = {};
+      if (studentIds.length > 0) {
+        const { data: studentsData, error: errStudents } = await supabase
+          .from("students")
+          .select("id, full_name")
+          .in("id", studentIds);
+        if (errStudents) throw errStudents;
+        studentNameMap = Object.fromEntries(
+          (studentsData || []).map((s) => [s.id, s.full_name]),
+        );
+      }
 
       // 3. Finance records
       const { data: records, error: errRec } = await supabase
@@ -91,11 +124,13 @@ export default function OwnerFinance() {
       for (const inv of invoices || []) {
         const amt = parseFloat(inv.amount || 0);
         sumOmset += amt;
+        const namaMurid =
+          studentNameMap[inv.student_id] || "Murid tidak ditemukan";
         combinedTrans.push({
           id: `inv-${inv.id}`,
           date: new Date(inv.paid_at),
           type: "income",
-          description: `SPP ${MONTH_NAMES[inv.period_month - 1]} ${inv.period_year}${inv.description ? ` — ${inv.description}` : ""}`,
+          description: `SPP ${MONTH_NAMES[inv.period_month - 1]} ${inv.period_year} — ${namaMurid}${inv.description ? ` (${inv.description})` : ""}`,
           amount: amt,
         });
       }
@@ -196,7 +231,9 @@ export default function OwnerFinance() {
               <p className="text-sm font-medium text-[#D1A799] uppercase tracking-wider mb-2">
                 Keuntungan Bersih
               </p>
-              <h2 className={`text-3xl font-bold tracking-tight ${reportData.keuntunganBersih < 0 ? "text-red-300" : "text-[#F8F6ED]"}`}>
+              <h2
+                className={`text-3xl font-bold tracking-tight ${reportData.keuntunganBersih < 0 ? "text-red-300" : "text-[#F8F6ED]"}`}
+              >
                 {fmtRupiah(reportData.keuntunganBersih)}
               </h2>
             </div>
@@ -205,23 +242,41 @@ export default function OwnerFinance() {
           {/* Buku besar */}
           <div className="bg-white rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
             <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
-              <h2 className="text-base font-semibold text-slate-800">Buku Besar Transaksi</h2>
+              <h2 className="text-base font-semibold text-slate-800">
+                Buku Besar Transaksi
+              </h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left" style={{ minWidth: 560 }}>
+              <table
+                className="w-full text-sm text-left"
+                style={{ minWidth: 560 }}
+              >
                 <thead className="bg-[#F8F6ED] text-slate-600 border-b border-slate-200">
                   <tr>
-                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide">Tanggal</th>
-                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide">Tipe</th>
-                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide">Deskripsi</th>
-                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide text-right">Debit (Masuk)</th>
-                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide text-right">Kredit (Keluar)</th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide">
+                      Tanggal
+                    </th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide">
+                      Tipe
+                    </th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide">
+                      Deskripsi
+                    </th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide text-right">
+                      Debit (Masuk)
+                    </th>
+                    <th className="px-6 py-3.5 font-semibold text-xs uppercase tracking-wide text-right">
+                      Kredit (Keluar)
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {reportData.transactions.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-slate-400">
+                      <td
+                        colSpan={5}
+                        className="py-12 text-center text-slate-400"
+                      >
                         Tidak ada transaksi di bulan ini.
                       </td>
                     </tr>
@@ -229,22 +284,29 @@ export default function OwnerFinance() {
                     reportData.transactions.map((t, idx) => {
                       const isIncome = t.type === "income";
                       return (
-                        <tr key={`${t.id}-${idx}`} className="hover:bg-slate-50/80 transition-colors">
+                        <tr
+                          key={`${t.id}-${idx}`}
+                          className="hover:bg-slate-50/80 transition-colors"
+                        >
                           <td className="px-6 py-3 whitespace-nowrap text-slate-500 font-medium">
                             {fmtDate(t.date)}
                           </td>
                           <td className="px-6 py-3">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                              isIncome
-                                ? "bg-green-50 text-green-600 border border-green-100"
-                                : t.type === "salary"
-                                  ? "bg-blue-50 text-blue-600 border border-blue-100"
-                                  : "bg-red-50 text-red-600 border border-red-100"
-                            }`}>
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                isIncome
+                                  ? "bg-green-50 text-green-600 border border-green-100"
+                                  : t.type === "salary"
+                                    ? "bg-blue-50 text-blue-600 border border-blue-100"
+                                    : "bg-red-50 text-red-600 border border-red-100"
+                              }`}
+                            >
                               {t.type}
                             </span>
                           </td>
-                          <td className="px-6 py-3 text-slate-800">{t.description}</td>
+                          <td className="px-6 py-3 text-slate-800">
+                            {t.description}
+                          </td>
                           <td className="px-6 py-3 text-right font-semibold text-green-600 whitespace-nowrap">
                             {isIncome ? fmtRupiah(t.amount) : "—"}
                           </td>
