@@ -52,14 +52,7 @@ export default function App() {
           <Route path="/pending-approval" element={<PendingApproval />} />
 
           {/* ── Protected: semua user login ── */}
-          <Route
-            path="/questionnaire"
-            element={
-              <ProtectedRoute>
-                <Questionnaire />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/questionnaire" element={<Questionnaire />} />
 
           {/* ── Student portal ── */}
           <Route
