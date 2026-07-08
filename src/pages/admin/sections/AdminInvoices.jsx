@@ -93,7 +93,9 @@ export default function AdminInvoices() {
   async function fetchStudents() {
     const { data, error } = await supabase
       .from("students")
-      .select("id, full_name, monthly_fee, billing_date, is_active")
+      .select(
+        "id, full_name, email, parents_email, monthly_fee, billing_date, is_active",
+      )
       .order("full_name");
     if (error) toast.error("Gagal fetch students: " + error.message);
     setStudents(data || []);
@@ -136,6 +138,42 @@ export default function AdminInvoices() {
     () => students.filter((s) => s.is_active),
     [students],
   );
+
+  // ── Email notif (item 35 & 37) — non-blocking, gagal kirim email gak boleh gagalin invoice ──
+  async function sendInvoiceEmail({ to, subject, html }) {
+    if (!to) return;
+    try {
+      const { error } = await supabase.functions.invoke("send-email", {
+        body: { to, subject, html },
+      });
+      if (error)
+        console.error("Gagal kirim email notif ke", to, ":", error.message);
+    } catch (err) {
+      console.error("Gagal kirim email notif ke", to, ":", err.message);
+    }
+  }
+
+  function invoiceEmailHtml({
+    studentName,
+    month,
+    year,
+    amount,
+    isConfirmation,
+    isReject,
+    reason,
+  }) {
+    const title = isReject
+      ? "Bukti Pembayaran Belum Bisa Diverifikasi"
+      : isConfirmation
+        ? "Pembayaran Anda Telah Diverifikasi"
+        : "Invoice Baru — Gurunada";
+    const body = isReject
+      ? `Mohon maaf, bukti pembayaran SPP <strong>${studentName}</strong> periode <strong>${month} ${year}</strong> sebesar <strong>${fmtRp(amount)}</strong> belum bisa kami verifikasi.<br/><br/><strong>Alasan:</strong> ${reason}<br/><br/>Silakan upload ulang bukti pembayaran yang sesuai melalui portal murid: <a href="https://gurunada.vercel.app/student/invoices">https://gurunada.vercel.app/student/invoices</a>`
+      : isConfirmation
+        ? `Pembayaran SPP <strong>${studentName}</strong> periode <strong>${month} ${year}</strong> sebesar <strong>${fmtRp(amount)}</strong> sudah kami verifikasi dan berstatus <strong>Lunas</strong>. Terima kasih!`
+        : `Invoice SPP baru untuk <strong>${studentName}</strong> periode <strong>${month} ${year}</strong> sebesar <strong>${fmtRp(amount)}</strong> telah diterbitkan. Silakan lakukan pembayaran sebelum jatuh tempo.`;
+    return `<div style="font-family:sans-serif;font-size:14px;color:#272925;"><h2>${title}</h2><p>${body}</p><p style="color:#94A3B8;font-size:12px;">Email otomatis dari Gurunada.</p></div>`;
+  }
 
   // ── Bulk generate ──────────────────────────────────────────
   async function handleBulkGenerate() {
@@ -184,6 +222,29 @@ export default function AdminInvoices() {
         .from("invoices")
         .insert(toInsert);
       if (insErr) throw insErr;
+
+      // Item 35 — notif invoice baru (per murid, skip null email)
+      toInsert.forEach((row) => {
+        const s = studentMap.get(row.student_id);
+        if (!s) return;
+        const html = invoiceEmailHtml({
+          studentName: s.full_name,
+          month: MONTHS[bulkMonth - 1],
+          year: bulkYear,
+          amount: row.amount,
+          isConfirmation: false,
+        });
+        sendInvoiceEmail({
+          to: s.email,
+          subject: "Invoice Baru — Gurunada",
+          html,
+        });
+        sendInvoiceEmail({
+          to: s.parents_email,
+          subject: "Invoice Baru — Gurunada",
+          html,
+        });
+      });
 
       toast.success(
         `${toInsert.length} invoice berhasil digenerate untuk ${MONTHS[bulkMonth - 1]} ${bulkYear}.` +
@@ -243,6 +304,29 @@ export default function AdminInvoices() {
         },
       ]);
       if (error) throw error;
+
+      // Item 35 — notif invoice baru
+      const s = studentMap.get(manualForm.student_id);
+      if (s) {
+        const html = invoiceEmailHtml({
+          studentName: s.full_name,
+          month: MONTHS[manualForm.period_month - 1],
+          year: manualForm.period_year,
+          amount: manualForm.amount,
+          isConfirmation: false,
+        });
+        sendInvoiceEmail({
+          to: s.email,
+          subject: "Invoice Baru — Gurunada",
+          html,
+        });
+        sendInvoiceEmail({
+          to: s.parents_email,
+          subject: "Invoice Baru — Gurunada",
+          html,
+        });
+      }
+
       toast.success("Invoice manual berhasil dibuat. ✅");
       setManualModal(false);
       await fetchInvoices();
@@ -272,6 +356,29 @@ export default function AdminInvoices() {
         })
         .eq("id", verifyModal.id);
       if (error) throw error;
+
+      // Item 37 — notif konfirmasi verifikasi
+      const s = studentMap.get(verifyModal.student_id);
+      if (s) {
+        const html = invoiceEmailHtml({
+          studentName: s.full_name,
+          month: MONTHS[verifyModal.period_month - 1],
+          year: verifyModal.period_year,
+          amount: verifyModal.amount,
+          isConfirmation: true,
+        });
+        sendInvoiceEmail({
+          to: s.email,
+          subject: "Pembayaran Terverifikasi — Gurunada",
+          html,
+        });
+        sendInvoiceEmail({
+          to: s.parents_email,
+          subject: "Pembayaran Terverifikasi — Gurunada",
+          html,
+        });
+      }
+
       toast.success("Pembayaran diverifikasi & invoice lunas. ✅");
       setVerifyModal(null);
       setVerifyNotes("");
@@ -302,6 +409,30 @@ export default function AdminInvoices() {
         })
         .eq("id", verifyModal.id);
       if (error) throw error;
+
+      // Item reject notif — non-blocking, same pattern kayak item 35/37
+      const s = studentMap.get(verifyModal.student_id);
+      if (s) {
+        const html = invoiceEmailHtml({
+          studentName: s.full_name,
+          month: MONTHS[verifyModal.period_month - 1],
+          year: verifyModal.period_year,
+          amount: verifyModal.amount,
+          isReject: true,
+          reason: verifyNotes.trim(),
+        });
+        sendInvoiceEmail({
+          to: s.email,
+          subject: "Bukti Pembayaran Ditolak — Gurunada",
+          html,
+        });
+        sendInvoiceEmail({
+          to: s.parents_email,
+          subject: "Bukti Pembayaran Ditolak — Gurunada",
+          html,
+        });
+      }
+
       toast.success("Bukti bayar ditolak — murid diminta upload ulang.");
       setVerifyModal(null);
       setVerifyNotes("");
