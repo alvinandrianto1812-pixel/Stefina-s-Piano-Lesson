@@ -38,6 +38,7 @@ function mapQuestionnaireToStudent(q) {
     email: q.student_email || null,
     phone: q.student_phone || null,
     instrument: q.instrument || null,
+    parents_email: q.parents_email || null,
     parent_name: parentName,
     parent_phone: parentPhone,
     monthly_fee: q.amount || null,
@@ -293,6 +294,7 @@ export default function AdminStudents() {
       full_name: s.full_name || "",
       email: s.email || "",
       phone: s.phone || "",
+      parents_email: s.parents_email || "",
       parent_name: s.parent_name || "",
       parent_phone: s.parent_phone || "",
       instrument: s.instrument || "",
@@ -318,6 +320,7 @@ export default function AdminStudents() {
         full_name: editForm.full_name.trim(),
         email: editForm.email.trim() || null,
         phone: editForm.phone.trim() || null,
+        parents_email: editForm.parents_email || null,
         parent_name: editForm.parent_name.trim() || null,
         parent_phone: editForm.parent_phone.trim() || null,
         instrument: editForm.instrument.trim() || null,
@@ -1072,6 +1075,7 @@ export default function AdminStudents() {
               {
                 label: "Data Orang Tua",
                 rows: [
+                  ["Email Ortu", detailModal.parents_email],
                   ["Nama Ayah", detailModal.father_name],
                   ["HP Ayah", detailModal.father_phone],
                   ["Nama Ibu", detailModal.mother_name],
@@ -1200,7 +1204,7 @@ export default function AdminStudents() {
       {/* MODAL: Assign Teacher                               */}
       {/* ════════════════════════════════════════════════════ */}
       {assignModal && (
-        <Modal maxWidth={420} onClose={() => setDetailModal(null)}>
+        <Modal maxWidth={420} onClose={() => setAssignModal(null)}>
           <div
             style={{
               display: "flex",
@@ -1405,7 +1409,7 @@ export default function AdminStudents() {
       {/* MODAL: Edit Student                                 */}
       {/* ════════════════════════════════════════════════════ */}
       {editModal && (
-        <Modal maxWidth={560} onClose={() => setDetailModal(null)}>
+        <Modal maxWidth={560} onClose={() => setEditModal(null)}>
           <div
             style={{
               display: "flex",
@@ -1463,6 +1467,7 @@ export default function AdminStudents() {
               { label: "Nama Lengkap *", key: "full_name", span: 2 },
               { label: "Email", key: "email" },
               { label: "No. HP", key: "phone" },
+              { label: "Email Orang Tua", key: "parents_email" },
               { label: "Nama Orang Tua", key: "parent_name" },
               { label: "HP Orang Tua", key: "parent_phone" },
               { label: "Instrumen", key: "instrument" },
@@ -1722,7 +1727,7 @@ export default function AdminStudents() {
       {/* MODAL: Link Akun                                    */}
       {/* ════════════════════════════════════════════════════ */}
       {linkModal && (
-        <Modal maxWidth={420} onClose={() => setDetailModal(null)}>
+        <Modal maxWidth={420} onClose={() => setLinkModal(null)}>
           <div
             style={{
               display: "flex",

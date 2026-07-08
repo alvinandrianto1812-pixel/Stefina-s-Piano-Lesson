@@ -124,8 +124,7 @@ export default function Questionnaire() {
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getUser();
-      if (!data?.user) return navigate("/auth");
-      setUser(data.user);
+      setUser(data?.user || null); // null kalau tidak login, tidak redirect
 
       if (sessionStorage.getItem(POLICY_KEY) !== "true") {
         navigate("/our-policy", { replace: true });
@@ -237,21 +236,20 @@ export default function Questionnaire() {
 
   async function uploadProof(userId) {
     const ext = file?.name?.split(".").pop() || "dat";
-    const path = `${userId}/${Date.now()}.${ext}`;
+    const folder = userId || "anonymous"; // ← tambah ini
+    const path = `${folder}/${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
       cacheControl: "3600",
       contentType: file?.type || "application/octet-stream",
       upsert: false,
     });
     if (error) throw error;
-    // Simpan path saja (bukan public URL) — bucket proofs bersifat private
     return path;
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (submitting) return;
-    if (!user) return navigate("/auth");
     if (!isValid)
       return toast.error(
         "Please complete all required fields and upload the proof of payment.",
@@ -260,13 +258,13 @@ export default function Questionnaire() {
 
     setSubmitting(true);
     try {
-      const proofUrl = await uploadProof(user.id);
+      const proofUrl = await uploadProof(user?.id);
 
       const learnedYes = form.learned_before === "yes";
       const examYes = form.took_exam_before === "yes";
 
       const payload = {
-        user_id: user.id,
+        user_id: user?.id || null,
 
         // Student
         student_full_name: form.student_full_name,
@@ -315,7 +313,7 @@ export default function Questionnaire() {
 
       const { error: pErr } = await supabase.from("payments").insert([
         {
-          user_id: user.id,
+          user_id: user?.id || null,
           questionnaire_id: q.id,
           amount: 500000,
           proof_url: proofUrl,

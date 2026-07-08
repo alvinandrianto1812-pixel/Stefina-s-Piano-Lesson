@@ -1,6 +1,15 @@
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
 export default function Modal({ children, maxWidth = 480, onClose }) {
+  useEffect(() => {
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }, []);
+
   return createPortal(
     <div
       style={{
@@ -10,11 +19,10 @@ export default function Modal({ children, maxWidth = 480, onClose }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        zIndex: 1000, // di atas sticky header (z-40) & navbar manapun
+        zIndex: 1000,
         padding: "1rem",
       }}
       onClick={(e) => {
-        // klik di area overlay (bukan box) → close
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
@@ -33,6 +41,6 @@ export default function Modal({ children, maxWidth = 480, onClose }) {
         {children}
       </div>
     </div>,
-    document.body, // ← inti fix: escape dari containing block & stacking context ancestor
+    document.body,
   );
 }

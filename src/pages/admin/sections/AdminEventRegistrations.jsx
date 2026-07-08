@@ -96,13 +96,6 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
           : "❌ Pendaftaran ditolak.",
       );
     }
-    // Tambah setelah: const reg = registrations.find((r) => r.id === id);
-    console.log("reg data:", reg);
-    console.log("email:", reg?.email);
-    console.log(
-      "API key:",
-      import.meta.env.VITE_RESEND_API_KEY ? "ADA" : "TIDAK ADA",
-    );
 
     fetchRegistrations();
   };
@@ -173,29 +166,11 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
     `;
 
     try {
-      // ✅ Panggil Edge Function, bukan Resend langsung
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const res = await fetch(
-        `https://grgkfcgvzawoyyztagbz.supabase.co/functions/v1/send-email`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session?.access_token}`,
-            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-          },
-          body: JSON.stringify({ to: reg.email, subject, html }),
-        },
-      );
-
-      const result = await res.json();
-      if (!res.ok) {
-        console.warn("Edge Function error:", result);
-      } else {
-        console.log("Email terkirim:", result);
+      const { error } = await supabase.functions.invoke("send-email", {
+        body: { to: reg.email, subject, html },
+      });
+      if (error) {
+        console.warn("Email gagal terkirim:", error.message);
       }
     } catch (err) {
       console.warn("Email gagal terkirim:", err);
