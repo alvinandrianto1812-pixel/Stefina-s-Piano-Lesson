@@ -29,7 +29,7 @@ const DROPDOWN_GROUPS = [
         desc: "Meet the educators",
       },
       {
-        to: "/programs",
+        to: "/music-course",
         label: "Music Course",
         desc: "Packages, instruments & pricing",
       },
