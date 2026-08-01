@@ -14,7 +14,7 @@ import ContactUs from "./pages/user/ContactUs";
 import OurPolicy from "./pages/user/OurPolicy";
 import OurServices from "./pages/user/OurServices";
 import Media from "./pages/user/Media";
-import Programs from "./pages/user/Programs";
+import MusicCourse from "./pages/user/MusicCourse";
 import PendingApproval from "./pages/user/PendingApproval";
 import EventRSVP from "./pages/user/EventRSVP";
 import StudentPortal from "./pages/student/StudentPortal";
@@ -46,7 +46,7 @@ export default function App() {
           <Route path="/contact-us" element={<ContactUs />} />
           <Route path="/our-policy" element={<OurPolicy />} />
           <Route path="/our-services" element={<OurServices />} />
-          <Route path="/programs" element={<Programs />} />
+          <Route path="/music-course" element={<MusicCourse />} />
 
           {/* ── Pending approval ── */}
           <Route path="/pending-approval" element={<PendingApproval />} />
