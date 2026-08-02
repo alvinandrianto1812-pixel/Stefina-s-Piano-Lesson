@@ -318,6 +318,7 @@ export default function AboutUs() {
 
   return (
     <div
+      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{
         fontFamily: '"Creato Display", sans-serif',
         background: "var(--cream)",

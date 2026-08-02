@@ -564,6 +564,7 @@ export default function Media() {
 
   return (
     <div
+      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{
         fontFamily:
           '"Creato Display", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial',
