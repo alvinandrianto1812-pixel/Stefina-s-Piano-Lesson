@@ -328,7 +328,7 @@ export default function AboutUs() {
       <PageHero
         eyebrow="About GuruNada"
         title="Our Story, Our Mission"
-        subtitle="Music is beyond recognizing notes or playing an instrument - it is a heartfelt journey of commitment and dedication that builds invaluable life skills and shapes one's character."
+        subtitle="Music is more than notes and technique — it's a heartfelt journey of commitment that builds lasting life skills and shapes character."
         stats={STATS}
       />
 

@@ -4,7 +4,7 @@
   position: relative;
   overflow: hidden;
   background: var(--charcoal);
-  min-height: 460px;
+  min-height: 560px;
 }
 
 /* ── Layer 1: Ambient radial gradients ── */
@@ -249,6 +249,9 @@
 }
 
 @media (max-width: 768px) {
+  .page-hero {
+    min-height: 420px;
+  }
   .page-hero__content {
     padding: 2.5rem 1.25rem 3rem;
   }
