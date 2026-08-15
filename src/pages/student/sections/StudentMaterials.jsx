@@ -1,34 +1,42 @@
-// src/pages/student/sections/StudentMaterials.jsx
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import {
+  FiFileText,
+  FiVideo,
+  FiMusic,
+  FiLink,
+  FiImage,
+  FiUser,
+  FiBook,
+} from "react-icons/fi";
 
 const TYPE_CONFIG = {
   document: {
-    icon: "📄",
+    Icon: FiFileText,
     label: "Document",
     color: "#1e40af",
     bg: "rgba(59,130,246,0.08)",
   },
   video: {
-    icon: "🎬",
+    Icon: FiVideo,
     label: "Video",
     color: "#7c3aed",
     bg: "rgba(124,58,237,0.08)",
   },
   audio: {
-    icon: "🎵",
+    Icon: FiMusic,
     label: "Audio",
     color: "#15803d",
     bg: "rgba(22,163,74,0.08)",
   },
   link: {
-    icon: "🔗",
+    Icon: FiLink,
     label: "Link",
     color: "#92400e",
     bg: "rgba(234,179,8,0.08)",
   },
   image: {
-    icon: "🖼️",
+    Icon: FiImage,
     label: "Image",
     color: "#DC2626",
     bg: "rgba(220,38,38,0.08)",
@@ -43,13 +51,11 @@ export default function StudentMaterials({ student }) {
 
   useEffect(() => {
     fetchMaterials();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchMaterials = async () => {
     setLoading(true);
 
-    // Step 1: ambil SEMUA teacher_id aktif
     const { data: stData, error: stError } = await supabase
       .from("student_teachers")
       .select("teacher_id")
@@ -60,17 +66,12 @@ export default function StudentMaterials({ student }) {
 
     const teacherIds = stData?.map((r) => r.teacher_id) ?? [];
 
-    // Step 2: build query
-    // Tampilkan materi yang:
-    // - assigned khusus ke student ini (student_id = student.id), ATAU
-    // - publik dari salah satu teacher aktif (is_public = true AND teacher_id IN [...])
     let query = supabase
       .from("learning_materials")
       .select("*, teacher:teachers(id, name, photo_url)")
       .order("created_at", { ascending: false });
 
     if (teacherIds.length > 0) {
-      // pakai filter manual karena .or() dengan IN agak tricky di postgrest
       query = query.or(
         `student_id.eq.${student.id},and(is_public.eq.true,teacher_id.in.(${teacherIds.join(",")}))`,
       );
@@ -84,7 +85,6 @@ export default function StudentMaterials({ student }) {
     setLoading(false);
   };
 
-  // Extract unique teachers dari materials
   const teachers = useMemo(() => {
     const map = new Map();
     materials.forEach((m) => {
@@ -93,7 +93,6 @@ export default function StudentMaterials({ student }) {
     return Array.from(map.values());
   }, [materials]);
 
-  // Filter by guru dulu, baru by type
   const filtered = useMemo(() => {
     let result = materials;
     if (selectedTeacherId !== "all")
@@ -103,7 +102,6 @@ export default function StudentMaterials({ student }) {
     return result;
   }, [materials, selectedTeacherId, filterType]);
 
-  // Count per type (dari filtered by guru, sebelum filter type)
   const typeCounts = useMemo(() => {
     const base =
       selectedTeacherId === "all"
@@ -142,11 +140,10 @@ export default function StudentMaterials({ student }) {
             color: "#94A3B8",
           }}
         >
-          Materi Belajar
+          Learning Materials
         </p>
         <p style={{ margin: 0, fontSize: "0.85rem", color: "#64748B" }}>
-          Materi yang diberikan teacher untukmu. Klik untuk membuka atau
-          mengunduh.
+          Materials shared by your teacher. Click to open or download.
         </p>
       </div>
 
@@ -169,9 +166,9 @@ export default function StudentMaterials({ student }) {
               color: "#94A3B8",
             }}
           >
-            Guru:
+            Teacher:
           </span>
-          {[{ id: "all", name: "Semua" }, ...teachers].map((t) => (
+          {[{ id: "all", name: "All" }, ...teachers].map((t) => (
             <button
               key={t.id}
               onClick={() => {
@@ -214,7 +211,7 @@ export default function StudentMaterials({ student }) {
             transition: "all 0.2s",
           }}
         >
-          Semua (
+          All (
           {selectedTeacherId === "all"
             ? materials.length
             : materials.filter((m) => m.teacher?.id === selectedTeacherId)
@@ -241,7 +238,14 @@ export default function StudentMaterials({ student }) {
                 transition: "all 0.2s",
               }}
             >
-              {cfg.icon} {cfg.label} ({count})
+              <cfg.Icon
+                style={{
+                  fontSize: "0.85rem",
+                  verticalAlign: "-2px",
+                  marginRight: "4px",
+                }}
+              />
+              {cfg.label} ({count})
             </button>
           );
         })}
@@ -250,7 +254,7 @@ export default function StudentMaterials({ student }) {
       {/* Materials grid */}
       {loading ? (
         <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
-          Memuat materi…
+          Loading materials…
         </div>
       ) : filtered.length === 0 ? (
         <div
@@ -262,11 +266,19 @@ export default function StudentMaterials({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📚</p>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginBottom: "0.5rem",
+            }}
+          >
+            <FiBook style={{ fontSize: "1.8rem", color: "#CBD5E1" }} />
+          </div>
           <p style={{ color: "#94A3B8", margin: 0 }}>
             {materials.length === 0
-              ? "Belum ada materi dari teacher."
-              : "Tidak ada materi dengan filter ini."}
+              ? "No materials from your teacher yet."
+              : "No materials match this filter."}
           </p>
         </div>
       ) : (
@@ -324,7 +336,7 @@ export default function StudentMaterials({ student }) {
                       color: "#50553C",
                     }}
                   >
-                    Semua Murid
+                    All students
                   </span>
                 )}
 
@@ -341,7 +353,7 @@ export default function StudentMaterials({ student }) {
                     marginBottom: "0.85rem",
                   }}
                 >
-                  {cfg.icon}
+                  <cfg.Icon style={{ color: cfg.color }} />
                 </div>
 
                 <p
@@ -413,7 +425,7 @@ export default function StudentMaterials({ student }) {
                           fontSize: "0.6rem",
                         }}
                       >
-                        👩‍🏫
+                        <FiUser style={{ fontSize: "0.6rem", color: "#fff" }} />
                       </div>
                     )}
                     <span style={{ fontSize: "0.72rem", color: "#94A3B8" }}>
@@ -446,7 +458,7 @@ export default function StudentMaterials({ student }) {
                       fontWeight: 600,
                     }}
                   >
-                    <span>Buka materi</span>
+                    <span>Open material</span>
                     <span>↗</span>
                   </div>
                 )}

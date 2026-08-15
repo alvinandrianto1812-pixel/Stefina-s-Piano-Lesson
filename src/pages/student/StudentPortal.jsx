@@ -3,6 +3,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthProvider";
 import Footer from "../../components/Footer";
+import {
+  FiHome,
+  FiCalendar,
+  FiEdit3,
+  FiBook,
+  FiCreditCard,
+  FiMusic,
+} from "react-icons/fi";
 
 // ── Sub-sections ──
 import StudentDashboard from "./sections/StudentDashboard";
@@ -12,11 +20,11 @@ import StudentMaterials from "./sections/StudentMaterials";
 import StudentInvoices from "./sections/StudentInvoices";
 
 const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: "🏠" },
-  { key: "attendance", label: "Absensi", icon: "📅" },
-  { key: "notes", label: "Notes", icon: "📝" },
-  { key: "materials", label: "Materi", icon: "📚" },
-  { key: "invoices", label: "Invoice", icon: "💳" },
+  { key: "dashboard", label: "Dashboard", Icon: FiHome },
+  { key: "attendance", label: "Attendance", Icon: FiCalendar },
+  { key: "notes", label: "Notes", Icon: FiEdit3 },
+  { key: "materials", label: "Materials", Icon: FiBook },
+  { key: "invoices", label: "Invoices", Icon: FiCreditCard },
 ];
 
 export default function StudentPortal() {
@@ -97,8 +105,10 @@ export default function StudentPortal() {
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>🎵</div>
-          <p style={{ color: "#50553C", fontWeight: 600 }}>Memuat portal…</p>
+          <FiMusic
+            style={{ fontSize: "2rem", color: "#50553C", marginBottom: "1rem" }}
+          />
+          <p style={{ color: "#50553C", fontWeight: 600 }}>Loading portal…</p>
         </div>
       </div>
     );
@@ -117,11 +127,13 @@ export default function StudentPortal() {
           gap: "1rem",
         }}
       >
-        <p style={{ fontSize: "3rem" }}>🎵</p>
-        <h2 style={{ color: "#272925", margin: 0 }}>Akun Belum Terdaftar</h2>
+        <FiMusic style={{ fontSize: "2.5rem", color: "#D1A799" }} />
+        <h2 style={{ color: "#272925", margin: 0 }}>
+          Student account not found
+        </h2>
         <p style={{ color: "#64748B", textAlign: "center", maxWidth: "380px" }}>
-          Data student kamu belum terdaftar di sistem. Hubungi admin Gurunada
-          untuk bantuan.
+          Your student profile hasn't been set up yet. Please contact the Guru
+          Nada admin for help.
         </p>
       </div>
     );
@@ -139,7 +151,7 @@ export default function StudentPortal() {
         .student-tabs::-webkit-scrollbar { display: none; }
         .student-tabs { -ms-overflow-style: none; scrollbar-width: none; }
         @keyframes studentFadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-        .student-fade-up { animation: studentFadeUp 0.35s ease foward; }
+        .student-fade-up { animation: studentFadeUp 0.35s ease forwards; }
         .stab-btn { transition: all 0.2s ease; }
         .stab-btn:hover:not(.stab-active) { background: rgba(80,85,60,0.07) !important; color: #50553C !important; }
       `}</style>
@@ -187,7 +199,7 @@ export default function StudentPortal() {
               flexShrink: 0,
             }}
           >
-            🎵
+            <FiMusic style={{ color: "#272925", fontSize: "0.85rem" }} />
           </div>
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}
@@ -223,7 +235,7 @@ export default function StudentPortal() {
             letterSpacing: "0.04em",
           }}
         >
-          Halo, {student.full_name} 👋
+          Hi, {student.full_name}
         </span>
       </div>
 
@@ -267,7 +279,7 @@ export default function StudentPortal() {
                   borderRadius: 10,
                   display: "flex",
                   alignItems: "center",
-                  gap: "0.3rem",
+                  gap: "0.4rem",
                   fontFamily: "inherit",
                   background:
                     activeTab === tab.key
@@ -280,7 +292,8 @@ export default function StudentPortal() {
                       : "none",
                 }}
               >
-                <span>{tab.icon}</span> {tab.label}
+                <tab.Icon style={{ fontSize: "0.95rem" }} />
+                {tab.label}
               </button>
             ))}
           </div>

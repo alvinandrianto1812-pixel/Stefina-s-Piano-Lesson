@@ -1,6 +1,6 @@
-// src/pages/student/sections/StudentNotes.jsx
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { FiEdit3, FiUser } from "react-icons/fi";
 
 export default function StudentNotes({ student }) {
   const [notes, setNotes] = useState([]);
@@ -13,7 +13,6 @@ export default function StudentNotes({ student }) {
     fetchNotes();
     setExpanded(null);
     setSelectedTeacherId("all");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
   const fetchNotes = async () => {
@@ -43,7 +42,6 @@ export default function StudentNotes({ student }) {
     setLoading(false);
   };
 
-  // Extract unique teachers dari notes yang ada
   const teachers = useMemo(() => {
     const map = new Map();
     notes.forEach((n) => {
@@ -52,22 +50,21 @@ export default function StudentNotes({ student }) {
     return Array.from(map.values());
   }, [notes]);
 
-  // Filter notes by selected teacher
   const filteredNotes = useMemo(() => {
     if (selectedTeacherId === "all") return notes;
     return notes.filter((n) => n.teacher?.id === selectedTeacherId);
   }, [notes, selectedTeacherId]);
 
   const MOOD_CONFIG = {
-    great: { label: "Great! 🔥", color: "#15803d", bg: "rgba(22,163,74,0.08)" },
-    good: { label: "Good 😊", color: "#1e40af", bg: "rgba(59,130,246,0.08)" },
+    great: { label: "Great", color: "#15803d", bg: "rgba(22,163,74,0.08)" },
+    good: { label: "Good", color: "#1e40af", bg: "rgba(59,130,246,0.08)" },
     neutral: {
-      label: "Neutral 😐",
+      label: "Neutral",
       color: "#92400e",
       bg: "rgba(234,179,8,0.08)",
     },
     struggling: {
-      label: "Struggling 💪",
+      label: "Struggling",
       color: "#DC2626",
       bg: "rgba(220,38,38,0.08)",
     },
@@ -95,11 +92,11 @@ export default function StudentNotes({ student }) {
             color: "#94A3B8",
           }}
         >
-          Catatan dari Teacher
+          Notes from Teacher
         </p>
         <p style={{ margin: 0, fontSize: "0.85rem", color: "#64748B" }}>
-          Baca catatan perkembangan dan rekap sesi belajar kamu. Catatan
-          bersifat read-only.
+          Read your progress notes and lesson session recaps. Notes are
+          read-only.
         </p>
       </div>
 
@@ -116,8 +113,8 @@ export default function StudentNotes({ student }) {
         }}
       >
         {[
-          { key: "teacher", label: "📌 General Notes" },
-          { key: "lesson", label: "📖 Lesson Notes" },
+          { key: "teacher", label: "General Notes" },
+          { key: "lesson", label: "Lesson Notes" },
         ].map((t) => (
           <button
             key={t.key}
@@ -168,7 +165,7 @@ export default function StudentNotes({ student }) {
           >
             Filter:
           </span>
-          {[{ id: "all", name: "Semua Guru" }, ...teachers].map((t) => (
+          {[{ id: "all", name: "All Teachers" }, ...teachers].map((t) => (
             <button
               key={t.id}
               onClick={() => {
@@ -197,7 +194,7 @@ export default function StudentNotes({ student }) {
       {/* Content */}
       {loading ? (
         <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
-          Memuat catatan…
+          Loading notes…
         </div>
       ) : filteredNotes.length === 0 ? (
         <div
@@ -209,11 +206,12 @@ export default function StudentNotes({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📝</p>
+          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>
+            <FiEdit3 style={{ display: "inline" }} />
+          </p>
           <p style={{ color: "#94A3B8", margin: 0 }}>
-            Belum ada{" "}
-            {activeTab === "teacher" ? "catatan umum" : "catatan sesi"} dari
-            teacher.
+            No {activeTab === "teacher" ? "general notes" : "lesson notes"} from
+            your teacher yet.
           </p>
         </div>
       ) : (
@@ -290,7 +288,7 @@ export default function StudentNotes({ student }) {
                           flexShrink: 0,
                         }}
                       >
-                        👩‍🏫
+                        <FiUser />
                       </div>
                     )}
 
@@ -307,7 +305,7 @@ export default function StudentNotes({ student }) {
                             whiteSpace: "nowrap",
                           }}
                         >
-                          {note.title || "Catatan dari Teacher"}
+                          {note.title || "Notes from Teacher"}
                         </p>
                       ) : (
                         <p
@@ -320,7 +318,7 @@ export default function StudentNotes({ student }) {
                         >
                           {new Date(
                             note.lesson_date + "T00:00:00",
-                          ).toLocaleDateString("id-ID", {
+                          ).toLocaleDateString("en-GB", {
                             weekday: "long",
                             day: "numeric",
                             month: "long",
@@ -338,7 +336,7 @@ export default function StudentNotes({ student }) {
                         {note.teacher?.name || "Teacher"}
                         {activeTab === "lesson" &&
                           note.duration_minutes &&
-                          ` · ${note.duration_minutes} menit`}
+                          ` · ${note.duration_minutes} minutes`}
                         {activeTab === "lesson" &&
                           note.instrument &&
                           ` · ${note.instrument}`}
@@ -414,7 +412,7 @@ export default function StudentNotes({ student }) {
                                 color: "#94A3B8",
                               }}
                             >
-                              Materi
+                              Material Covered
                             </p>
                             <p
                               style={{
@@ -447,7 +445,7 @@ export default function StudentNotes({ student }) {
                                 color: "#92400e",
                               }}
                             >
-                              📌 PR / Latihan
+                              Homework / Practice
                             </p>
                             <p
                               style={{
@@ -480,7 +478,7 @@ export default function StudentNotes({ student }) {
                                 color: "#94A3B8",
                               }}
                             >
-                              Catatan Tambahan
+                              Additional Notes
                             </p>
                             <p
                               style={{
@@ -503,7 +501,7 @@ export default function StudentNotes({ student }) {
                         color: "#CBD5E1",
                       }}
                     >
-                      {new Date(note.created_at).toLocaleDateString("id-ID", {
+                      {new Date(note.created_at).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",

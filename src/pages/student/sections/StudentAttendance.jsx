@@ -1,31 +1,41 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import toast from "react-hot-toast";
+import {
+  FiCheckCircle,
+  FiFileText,
+  FiThermometer,
+  FiXCircle,
+  FiCalendar,
+  FiClock,
+  FiLock,
+  FiMusic,
+} from "react-icons/fi";
 
 const STATUS_CONFIG = {
   hadir: {
-    label: "Hadir",
+    label: "Present",
     color: "#15803d",
     bg: "rgba(22,163,74,0.08)",
-    icon: "✅",
+    Icon: FiCheckCircle,
   },
   izin: {
-    label: "Izin",
+    label: "Excused",
     color: "#1e40af",
     bg: "rgba(59,130,246,0.08)",
-    icon: "📋",
+    Icon: FiFileText,
   },
   sakit: {
-    label: "Sakit",
+    label: "Sick",
     color: "#92400e",
     bg: "rgba(234,179,8,0.08)",
-    icon: "🤒",
+    Icon: FiThermometer,
   },
   alpha: {
-    label: "Alpha",
+    label: "Absent",
     color: "#DC2626",
     bg: "rgba(220,38,38,0.08)",
-    icon: "❌",
+    Icon: FiXCircle,
   },
 };
 
@@ -48,7 +58,36 @@ const WEEKDAYS = [
 ];
 
 function dayLabel(d) {
-  return d ? d.charAt(0).toUpperCase() + d.slice(1) : "belum diatur";
+  return d ? d.charAt(0).toUpperCase() + d.slice(1) : "not set";
+}
+
+function scheduleTimeToDateToday(scheduleTime) {
+  if (!scheduleTime) return null;
+  const [h, m] = scheduleTime.split(":").map(Number);
+  const d = new Date();
+  d.setHours(h, m || 0, 0, 0);
+  return d;
+}
+
+function getCheckInWindowOpen(scheduleTime) {
+  const scheduled = scheduleTimeToDateToday(scheduleTime);
+  if (!scheduled) return null;
+  return new Date(scheduled.getTime() - 60 * 60 * 1000);
+}
+
+function getLatenessMinutes(checkInDate, scheduleTime) {
+  if (!scheduleTime || !checkInDate) return 0;
+  const [h, m] = scheduleTime.split(":").map(Number);
+  const scheduled = new Date(checkInDate);
+  scheduled.setHours(h, m || 0, 0, 0);
+  const diffMs = checkInDate - scheduled;
+  return diffMs > 0 ? Math.round(diffMs / 60000) : 0;
+}
+
+function fmtTime(d) {
+  return d
+    ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+    : "-";
 }
 
 function getExpectedDatesInMonth(year, month, scheduleDay) {
@@ -68,7 +107,7 @@ function getExpectedDatesInMonth(year, month, scheduleDay) {
 }
 
 export default function StudentAttendance({ student }) {
-  const [teachers, setTeachers] = useState([]); 
+  const [teachers, setTeachers] = useState([]);
   const [selectedTeacherId, setSelectedTeacherId] = useState(null);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -105,7 +144,7 @@ export default function StudentAttendance({ student }) {
       }
 
       setTeachers(tData || []);
-      setSelectedTeacherId(tData?.[0]?.id ?? null); 
+      setSelectedTeacherId(tData?.[0]?.id ?? null);
     };
 
     fetchTeachers();
@@ -143,20 +182,26 @@ export default function StudentAttendance({ student }) {
 
     if (student.schedule_day !== todayDayName) {
       toast.error(
-        `Hari ini bukan jadwal les kamu. Jadwal kamu: ${dayLabel(student.schedule_day)}.`,
+        `Today isn't your lesson day. Your schedule: ${dayLabel(student.schedule_day)}.`,
       );
+      return;
+    }
+
+    const windowOpen = getCheckInWindowOpen(student.schedule_time);
+    if (windowOpen && new Date() < windowOpen) {
+      toast.error(`Check-in isn't open yet. Opens at ${fmtTime(windowOpen)}.`);
       return;
     }
 
     const alreadyIn = records.find((r) => r.lesson_date === today);
 
     if (alreadyIn) {
-      toast.error("Kamu sudah check-in untuk guru ini hari ini!");
+      toast.error("You've already checked in with this teacher today!");
       return;
     }
 
     if (!selectedTeacherId) {
-      toast.error("Pilih guru dulu sebelum check-in.");
+      toast.error("Please select a teacher before checking in.");
       return;
     }
 
@@ -173,9 +218,9 @@ export default function StudentAttendance({ student }) {
     ]);
 
     if (error) {
-      toast.error("Gagal check-in: " + error.message);
+      toast.error("Check-in failed: " + error.message);
     } else {
-      toast.success("✅ Check-in berhasil! Selamat belajar!");
+      toast.success("Check-in successful! Enjoy your lesson.");
       fetchAttendance();
     }
     setCheckingIn(false);
@@ -190,6 +235,17 @@ export default function StudentAttendance({ student }) {
 
   const today = new Date().toISOString().split("T")[0];
   const todayRecord = records.find((r) => r.lesson_date === today);
+
+  const checkInWindowOpen = getCheckInWindowOpen(student.schedule_time);
+  const isBeforeWindow = checkInWindowOpen ? now < checkInWindowOpen : false;
+
+  const todayLateMinutes =
+    todayRecord && todayRecord.checked_in_by === "student"
+      ? getLatenessMinutes(
+          new Date(todayRecord.created_at),
+          student.schedule_time,
+        )
+      : 0;
 
   const [selYear, selMonth] = selectedMonth.split("-").map(Number);
   const expectedDates = student.schedule_day
@@ -221,7 +277,7 @@ export default function StudentAttendance({ student }) {
     const d = new Date();
     d.setMonth(d.getMonth() - i);
     const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const label = d.toLocaleDateString("id-ID", {
+    const label = d.toLocaleDateString("en-GB", {
       month: "long",
       year: "numeric",
     });
@@ -232,7 +288,7 @@ export default function StudentAttendance({ student }) {
 
   return (
     <div className="space-y-6">
-      {/* Tab per guru */}
+      {/* Teacher tabs */}
       {teachers.length > 1 && (
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           {teachers.map((t) => (
@@ -258,12 +314,14 @@ export default function StudentAttendance({ student }) {
         </div>
       )}
 
-      {/* Check-in card — cuma tampil saat lihat bulan berjalan, bukan histori bulan lalu */}
+      {/* Check-in card — only shown when viewing the current month, not past history */}
       {isViewingCurrentMonth ? (
         <div
           style={{
             background: todayRecord
-              ? "linear-gradient(135deg, #14532d, #15803d)"
+              ? todayLateMinutes > 0
+                ? "linear-gradient(135deg, #92400e, #b45309)"
+                : "linear-gradient(135deg, #14532d, #15803d)"
               : "linear-gradient(135deg, #272925, #50553C)",
             borderRadius: 20,
             padding: "2rem",
@@ -293,7 +351,7 @@ export default function StudentAttendance({ student }) {
                 color: "rgba(248,246,237,0.5)",
               }}
             >
-              {new Date().toLocaleDateString("id-ID", {
+              {new Date().toLocaleDateString("en-GB", {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
@@ -304,8 +362,20 @@ export default function StudentAttendance({ student }) {
 
             {todayRecord ? (
               <>
-                <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>
-                  ✅
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  {todayLateMinutes > 0 ? (
+                    <FiClock style={{ fontSize: "2.5rem", color: "#FDE68A" }} />
+                  ) : (
+                    <FiCheckCircle
+                      style={{ fontSize: "2.5rem", color: "#F8F6ED" }}
+                    />
+                  )}
                 </div>
                 <h2
                   style={{
@@ -315,7 +385,7 @@ export default function StudentAttendance({ student }) {
                     fontSize: "1.5rem",
                   }}
                 >
-                  Sudah Check-in!
+                  Checked in
                 </h2>
                 <p
                   style={{
@@ -324,16 +394,40 @@ export default function StudentAttendance({ student }) {
                     fontSize: "0.85rem",
                   }}
                 >
-                  Check-in oleh:{" "}
-                  {todayRecord.checked_in_by === "student"
-                    ? "Kamu sendiri"
-                    : "Teacher"}
+                  Checked in by:{" "}
+                  {todayRecord.checked_in_by === "student" ? "You" : "Teacher"}
+                  {" · "}
+                  {fmtTime(new Date(todayRecord.created_at))}
                 </p>
+                {todayLateMinutes > 0 && (
+                  <span
+                    style={{
+                      display: "inline-block",
+                      marginTop: "0.75rem",
+                      padding: "0.3rem 0.85rem",
+                      borderRadius: 999,
+                      fontSize: "0.75rem",
+                      fontWeight: 700,
+                      background: "rgba(255,255,255,0.15)",
+                      color: "#FDE68A",
+                    }}
+                  >
+                    {todayLateMinutes} minutes late
+                  </span>
+                )}
               </>
             ) : !isScheduledToday ? (
               <>
-                <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>
-                  📆
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <FiCalendar
+                    style={{ fontSize: "2.5rem", color: "#F8F6ED" }}
+                  />
                 </div>
                 <h2
                   style={{
@@ -343,7 +437,7 @@ export default function StudentAttendance({ student }) {
                     fontSize: "1.5rem",
                   }}
                 >
-                  Bukan Jadwal Les Kamu
+                  Not your lesson day
                 </h2>
                 <p
                   style={{
@@ -352,14 +446,52 @@ export default function StudentAttendance({ student }) {
                     fontSize: "0.85rem",
                   }}
                 >
-                  Jadwal les kamu: {dayLabel(student.schedule_day)}. Check-in
-                  cuma aktif di hari itu.
+                  Your schedule: {dayLabel(student.schedule_day)}. Check-in is
+                  only available on that day.
+                </p>
+              </>
+            ) : isBeforeWindow ? (
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <FiClock style={{ fontSize: "2.5rem", color: "#F8F6ED" }} />
+                </div>
+                <h2
+                  style={{
+                    margin: "0 0 0.5rem",
+                    color: "#F8F6ED",
+                    fontFamily: '"Rockdale FREE", serif',
+                    fontSize: "1.5rem",
+                  }}
+                >
+                  Check-in not open yet
+                </h2>
+                <p
+                  style={{
+                    margin: 0,
+                    color: "rgba(248,246,237,0.6)",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  Opens at {fmtTime(checkInWindowOpen)} (1 hour before your
+                  lesson at {student.schedule_time}).
                 </p>
               </>
             ) : (
               <>
-                <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>
-                  🎵
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <FiMusic style={{ fontSize: "2.5rem", color: "#F8F6ED" }} />
                 </div>
                 <h2
                   style={{
@@ -369,7 +501,7 @@ export default function StudentAttendance({ student }) {
                     fontSize: "1.5rem",
                   }}
                 >
-                  Belum Check-in
+                  Not checked in yet
                 </h2>
                 <p
                   style={{
@@ -378,7 +510,7 @@ export default function StudentAttendance({ student }) {
                     fontSize: "0.85rem",
                   }}
                 >
-                  Klik tombol di bawah saat kamu tiba di studio
+                  Tap the button below when you arrive at the studio
                 </p>
                 <button
                   onClick={handleCheckIn}
@@ -409,7 +541,7 @@ export default function StudentAttendance({ student }) {
                     e.currentTarget.style.transform = "";
                   }}
                 >
-                  {checkingIn ? "Memproses…" : "✋ Check-in Sekarang"}
+                  {checkingIn ? "Checking in…" : "Check in now"}
                 </button>
               </>
             )}
@@ -424,14 +556,18 @@ export default function StudentAttendance({ student }) {
             padding: "1.25rem 1.5rem",
             fontSize: "0.82rem",
             color: "#7a7a60",
+            display: "flex",
+            alignItems: "center",
+            gap: "0.6rem",
           }}
         >
-          📅 Kamu sedang melihat histori bulan lalu. Check-in cuma berlaku untuk
-          hari ini — pilih bulan berjalan untuk check-in.
+          <FiCalendar style={{ fontSize: "1rem", flexShrink: 0 }} />
+          You're viewing past history. Check-in is only available for today —
+          switch back to the current month to check in.
         </div>
       )}
 
-      {/* Statistik bulan ini */}
+      {/* This month's stats */}
       <div
         style={{
           display: "grid",
@@ -439,48 +575,62 @@ export default function StudentAttendance({ student }) {
           gap: "0.75rem",
         }}
       >
-        {Object.entries(stats).map(([key, val]) => (
-          <div
-            key={key}
-            style={{
-              background: "#fff",
-              borderRadius: 14,
-              padding: "1rem",
-              textAlign: "center",
-              border: `1px solid ${STATUS_CONFIG[key].bg}`,
-              boxShadow: "0 2px 8px rgba(39,41,37,0.05)",
-            }}
-          >
-            <p style={{ margin: "0 0 0.25rem", fontSize: "1.5rem" }}>
-              {STATUS_CONFIG[key].icon}
-            </p>
-            <p
+        {Object.entries(stats).map(([key, val]) => {
+          const StatIcon = STATUS_CONFIG[key].Icon;
+          return (
+            <div
+              key={key}
               style={{
-                margin: 0,
-                fontSize: "1.4rem",
-                fontWeight: 800,
-                color: STATUS_CONFIG[key].color,
+                background: "#fff",
+                borderRadius: 14,
+                padding: "1rem",
+                textAlign: "center",
+                border: `1px solid ${STATUS_CONFIG[key].bg}`,
+                boxShadow: "0 2px 8px rgba(39,41,37,0.05)",
               }}
             >
-              {val}
-            </p>
-            <p
-              style={{
-                margin: "0.1rem 0 0",
-                fontSize: "0.65rem",
-                fontWeight: 700,
-                color: "#94A3B8",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-              }}
-            >
-              {STATUS_CONFIG[key].label}
-            </p>
-          </div>
-        ))}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  marginBottom: "0.25rem",
+                }}
+              >
+                <StatIcon
+                  style={{
+                    fontSize: "1.4rem",
+                    color: STATUS_CONFIG[key].color,
+                  }}
+                />
+              </div>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "1.4rem",
+                  fontWeight: 800,
+                  color: STATUS_CONFIG[key].color,
+                }}
+              >
+                {val}
+              </p>
+              <p
+                style={{
+                  margin: "0.1rem 0 0",
+                  fontSize: "0.65rem",
+                  fontWeight: 700,
+                  color: "#94A3B8",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
+                }}
+              >
+                {STATUS_CONFIG[key].label}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Filter bulan */}
+      {/* Month filter */}
       <div
         style={{
           display: "flex",
@@ -500,7 +650,8 @@ export default function StudentAttendance({ student }) {
             color: "#94A3B8",
           }}
         >
-          Histori Absensi {selectedTeacher ? `· ${selectedTeacher.name}` : ""}
+          Attendance history{" "}
+          {selectedTeacher ? `· ${selectedTeacher.name}` : ""}
         </p>
         <select
           value={selectedMonth}
@@ -523,10 +674,10 @@ export default function StudentAttendance({ student }) {
         </select>
       </div>
 
-      {/* Histori list */}
+      {/* History list */}
       {loading ? (
         <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
-          Memuat absensi…
+          Loading attendance…
         </div>
       ) : displayRecords.length === 0 ? (
         <div
@@ -538,9 +689,17 @@ export default function StudentAttendance({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📅</p>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginBottom: "0.5rem",
+            }}
+          >
+            <FiCalendar style={{ fontSize: "1.8rem", color: "#CBD5E1" }} />
+          </div>
           <p style={{ color: "#94A3B8", margin: 0 }}>
-            Belum ada data absensi bulan ini.
+            No attendance records for this month yet.
           </p>
         </div>
       ) : (
@@ -556,6 +715,16 @@ export default function StudentAttendance({ student }) {
           {displayRecords.map((rec, i) => {
             const locked = !rec.isVirtual && isLocked(rec.lesson_date);
             const cfg = STATUS_CONFIG[rec.status] || STATUS_CONFIG.hadir;
+            const RowIcon = cfg.Icon;
+            const recLateMinutes =
+              !rec.isVirtual &&
+              rec.checked_in_by === "student" &&
+              rec.status === "hadir"
+                ? getLatenessMinutes(
+                    new Date(rec.created_at),
+                    student.schedule_time,
+                  )
+                : 0;
             return (
               <div
                 key={rec.id}
@@ -578,7 +747,7 @@ export default function StudentAttendance({ student }) {
                     gap: "0.75rem",
                   }}
                 >
-                  <span style={{ fontSize: "1.2rem" }}>{cfg.icon}</span>
+                  <RowIcon style={{ fontSize: "1.15rem", color: cfg.color }} />
                   <div>
                     <p
                       style={{
@@ -590,7 +759,7 @@ export default function StudentAttendance({ student }) {
                     >
                       {new Date(
                         rec.lesson_date + "T00:00:00",
-                      ).toLocaleDateString("id-ID", {
+                      ).toLocaleDateString("en-GB", {
                         weekday: "long",
                         day: "numeric",
                         month: "long",
@@ -601,30 +770,60 @@ export default function StudentAttendance({ student }) {
                         margin: "0.1rem 0 0",
                         fontSize: "0.72rem",
                         color: "#94A3B8",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.3rem",
                       }}
                     >
                       {rec.isVirtual
-                        ? "Tidak ada check-in tercatat"
+                        ? "No check-in recorded"
                         : rec.checked_in_by === "teacher"
-                          ? "Diinput teacher"
+                          ? "Entered by teacher"
                           : "Self check-in"}
-                      {!rec.isVirtual &&
-                        (locked ? " · 🔒 Terkunci" : " · Bisa diubah teacher")}
+                      {!rec.isVirtual && locked && (
+                        <>
+                          <FiLock style={{ fontSize: "0.7rem" }} />
+                          Locked
+                        </>
+                      )}
+                      {!rec.isVirtual && !locked && " · Editable by teacher"}
                     </p>
                   </div>
                 </div>
-                <span
+                <div
                   style={{
-                    padding: "4px 12px",
-                    borderRadius: "999px",
-                    fontSize: "0.72rem",
-                    fontWeight: 700,
-                    background: cfg.bg,
-                    color: cfg.color,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
                   }}
                 >
-                  {cfg.label}
-                </span>
+                  {recLateMinutes > 0 && (
+                    <span
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: "999px",
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        background: "rgba(217,119,6,0.1)",
+                        color: "#b45309",
+                      }}
+                    >
+                      {recLateMinutes}m late
+                    </span>
+                  )}
+                  <span
+                    style={{
+                      padding: "4px 12px",
+                      borderRadius: "999px",
+                      fontSize: "0.72rem",
+                      fontWeight: 700,
+                      background: cfg.bg,
+                      color: cfg.color,
+                    }}
+                  >
+                    {cfg.label}
+                  </span>
+                </div>
               </div>
             );
           })}

@@ -1,5 +1,11 @@
-// src/pages/student/sections/StudentDashboard.jsx
-import { useAuth } from "../../../contexts/AuthProvider";
+ import {
+  FiMusic,
+  FiBarChart2,
+  FiCreditCard,
+  FiCalendar,
+  FiUser,
+  FiBookmark,
+} from "react-icons/fi";
 
 const LEVEL_LABEL = {
   beginner: { label: "Beginner", color: "#15803d", bg: "rgba(22,163,74,0.08)" },
@@ -40,6 +46,7 @@ function InfoCard({ icon, label, value, accent = "#272925" }) {
           alignItems: "center",
           justifyContent: "center",
           fontSize: "1.3rem",
+          color: accent,
         }}
       >
         {icon}
@@ -74,16 +81,15 @@ function InfoCard({ icon, label, value, accent = "#272925" }) {
 }
 
 export default function StudentDashboard({ student }) {
-  const { signOut } = useAuth();
   const level = LEVEL_LABEL[student.level] || LEVEL_LABEL.beginner;
 
   const billingText = student.billing_date
-    ? `Setiap tanggal ${student.billing_date}`
-    : "Belum diset";
+    ? `Every ${student.billing_date}${dayOrdinalSuffix(student.billing_date)} of the month`
+    : "Not set";
 
   const feeText = student.monthly_fee
-    ? `Rp ${Number(student.monthly_fee).toLocaleString("id-ID")}/bulan`
-    : "Belum diset";
+    ? `Rp ${Number(student.monthly_fee).toLocaleString("id-ID")}/month`
+    : "Not set";
 
   return (
     <div className="space-y-6">
@@ -119,7 +125,7 @@ export default function StudentDashboard({ student }) {
               color: "rgba(209,167,153,0.6)",
             }}
           >
-            Selamat Datang
+            Welcome back
           </p>
           <h1
             style={{
@@ -156,9 +162,16 @@ export default function StudentDashboard({ student }) {
             </span>
             {student.instrument && (
               <span
-                style={{ fontSize: "0.8rem", color: "rgba(248,246,237,0.6)" }}
+                style={{
+                  fontSize: "0.8rem",
+                  color: "rgba(248,246,237,0.6)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.3rem",
+                }}
               >
-                🎹 {student.instrument}
+                <FiMusic style={{ fontSize: "0.85rem" }} />
+                {student.instrument}
               </span>
             )}
             {student.is_active ? (
@@ -195,26 +208,26 @@ export default function StudentDashboard({ student }) {
         }}
       >
         <InfoCard
-          icon="🎹"
-          label="Instrumen"
+          icon={<FiMusic />}
+          label="Instrument"
           value={student.instrument}
           accent="#272925"
         />
         <InfoCard
-          icon="📊"
+          icon={<FiBarChart2 />}
           label="Level"
           value={level.label}
           accent={level.color}
         />
         <InfoCard
-          icon="💳"
-          label="Tagihan Bulanan"
+          icon={<FiCreditCard />}
+          label="Monthly Fee"
           value={feeText}
           accent="#1e40af"
         />
         <InfoCard
-          icon="📅"
-          label="Tanggal Billing"
+          icon={<FiCalendar />}
+          label="Billing Date"
           value={billingText}
           accent="#7c3aed"
         />
@@ -276,9 +289,10 @@ export default function StudentDashboard({ student }) {
                       justifyContent: "center",
                       fontSize: "1.4rem",
                       flexShrink: 0,
+                      color: "#F8F6ED",
                     }}
                   >
-                    👩‍🏫
+                    <FiUser />
                   </div>
                 )}
                 <div>
@@ -298,9 +312,13 @@ export default function StudentDashboard({ student }) {
                         margin: "0.2rem 0 0",
                         fontSize: "0.8rem",
                         color: "#64748B",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.3rem",
                       }}
                     >
-                      🎵 {t.instrument}
+                      <FiMusic style={{ fontSize: "0.75rem" }} />
+                      {t.instrument}
                     </p>
                   )}
                 </div>
@@ -318,8 +336,8 @@ export default function StudentDashboard({ student }) {
             }}
           >
             <p style={{ margin: 0, color: "#94A3B8", fontSize: "0.85rem" }}>
-              Belum ada teacher yang di-assign. Hubungi admin untuk informasi
-              lebih lanjut.
+              No teacher assigned yet. Please contact the admin for more
+              information.
             </p>
           </div>
         )}
@@ -345,7 +363,7 @@ export default function StudentDashboard({ student }) {
             color: "#94A3B8",
           }}
         >
-          Data Profil
+          Profile Details
         </p>
         <div
           style={{
@@ -356,13 +374,13 @@ export default function StudentDashboard({ student }) {
         >
           {[
             { label: "Email", value: student.email },
-            { label: "No. WhatsApp", value: student.phone },
-            { label: "Nama Orang Tua", value: student.parent_name },
-            { label: "No. WA Orang Tua", value: student.parent_phone },
+            { label: "WhatsApp Number", value: student.phone },
+            { label: "Parent's Name", value: student.parent_name },
+            { label: "Parent's WhatsApp", value: student.parent_phone },
             {
-              label: "Bergabung",
+              label: "Joined",
               value: student.joined_at
-                ? new Date(student.joined_at).toLocaleDateString("id-ID", {
+                ? new Date(student.joined_at).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "long",
                     year: "numeric",
@@ -389,14 +407,14 @@ export default function StudentDashboard({ student }) {
                   fontWeight: item.value ? 500 : 400,
                 }}
               >
-                {item.value || "Belum diisi"}
+                {item.value || "Not filled in"}
               </p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Notes dari admin */}
+      {/* Admin notes */}
       {student.notes && (
         <div
           style={{
@@ -412,9 +430,13 @@ export default function StudentDashboard({ student }) {
               fontSize: "0.72rem",
               fontWeight: 700,
               color: "#92400e",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem",
             }}
           >
-            📌 Catatan dari Admin
+            <FiBookmark style={{ fontSize: "0.8rem" }} />
+            Note from Admin
           </p>
           <p
             style={{
@@ -430,4 +452,19 @@ export default function StudentDashboard({ student }) {
       )}
     </div>
   );
+}
+
+function dayOrdinalSuffix(day) {
+  const d = Number(day);
+  if (d > 3 && d < 21) return "th";
+  switch (d % 10) {
+    case 1:
+      return "st";
+    case 2:
+      return "nd";
+    case 3:
+      return "rd";
+    default:
+      return "th";
+  }
 }

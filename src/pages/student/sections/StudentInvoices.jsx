@@ -1,62 +1,69 @@
-// src/pages/student/sections/StudentInvoices.jsx
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import {
+  FiClock,
+  FiSearch,
+  FiCheckCircle,
+  FiAlertTriangle,
+  FiCreditCard,
+  FiFileText,
+  FiMessageSquare,
+} from "react-icons/fi";
 
 const STATUS_CONFIG = {
   unpaid: {
-    label: "Belum Bayar",
+    label: "Unpaid",
     color: "#DC2626",
     bg: "rgba(220,38,38,0.08)",
-    icon: "⏳",
+    Icon: FiClock,
   },
   pending_verification: {
-    label: "Menunggu Verifikasi",
+    label: "Pending Verification",
     color: "#92400e",
     bg: "rgba(234,179,8,0.08)",
-    icon: "🔍",
+    Icon: FiSearch,
   },
   paid: {
-    label: "Lunas",
+    label: "Paid",
     color: "#15803d",
     bg: "rgba(22,163,74,0.08)",
-    icon: "✅",
+    Icon: FiCheckCircle,
   },
   overdue: {
-    label: "Terlambat",
+    label: "Overdue",
     color: "#7c3aed",
     bg: "rgba(124,58,237,0.08)",
-    icon: "⚠️",
+    Icon: FiAlertTriangle,
   },
 };
 
 const MONTH_NAMES = [
-  "Januari",
-  "Februari",
-  "Maret",
+  "January",
+  "February",
+  "March",
   "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
+  "May",
+  "June",
+  "July",
+  "August",
   "September",
-  "Oktober",
+  "October",
   "November",
-  "Desember",
+  "December",
 ];
 
 export default function StudentInvoices({ student }) {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(null); // invoice id yang sedang diupload
+  const [uploading, setUploading] = useState(null); 
   const [proofModal, setProofModal] = useState(null);
   const fileInputRef = useRef(null);
   const [activeUploadId, setActiveUploadId] = useState(null);
 
   useEffect(() => {
     fetchInvoices();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchInvoices = async () => {
@@ -83,14 +90,13 @@ export default function StudentInvoices({ student }) {
     if (!file || !activeUploadId) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Ukuran file maksimal 5MB.");
+      toast.error("Max file size is 5MB.");
       return;
     }
 
     setUploading(activeUploadId);
 
     try {
-      // Upload file ke storage
       const ALLOWED_TYPES = [
         "image/jpeg",
         "image/png",
@@ -100,12 +106,12 @@ export default function StudentInvoices({ student }) {
       const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
       if (!ALLOWED_TYPES.includes(file.type)) {
-        toast.error("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.");
+        toast.error("Unsupported format. Use JPG, PNG, WEBP, or PDF.");
         setUploading(null);
         return;
       }
       if (file.size > MAX_SIZE) {
-        toast.error("Ukuran file maksimal 5MB.");
+        toast.error("Max file size is 5MB.");
         setUploading(null);
         return;
       }
@@ -115,13 +121,12 @@ export default function StudentInvoices({ student }) {
         .from("payment-proofs")
         .upload(fileName, file, { upsert: false });
 
-      if (upErr) throw new Error("Gagal upload: " + upErr.message);
+      if (upErr) throw new Error("Upload failed: " + upErr.message);
 
       const { data: urlData } = supabase.storage
         .from("payment-proofs")
         .getPublicUrl(fileName);
 
-      // Update invoice dengan proof URL & ubah status
       const { error: updateErr } = await supabase
         .from("invoices")
         .update({
@@ -133,7 +138,7 @@ export default function StudentInvoices({ student }) {
 
       if (updateErr) throw new Error(updateErr.message);
 
-      toast.success("✅ Bukti pembayaran berhasil diupload!");
+      toast.success("Payment proof uploaded successfully!");
       fetchInvoices();
     } catch (err) {
       toast.error(err.message);
@@ -145,7 +150,6 @@ export default function StudentInvoices({ student }) {
     }
   };
 
-  // Hitung summary
   const totalUnpaid = invoices
     .filter((i) => i.status === "unpaid" || i.status === "overdue")
     .reduce((sum, i) => sum + Number(i.amount), 0);
@@ -173,7 +177,6 @@ export default function StudentInvoices({ student }) {
       {!loading &&
         invoices.length > 0 &&
         (unpaidCount > 0 ? (
-          // Banner merah — existing code, tidak berubah
           <div
             style={{
               background: "linear-gradient(135deg, #7f1d1d, #DC2626)",
@@ -198,7 +201,7 @@ export default function StudentInvoices({ student }) {
                   color: "rgba(248,246,237,0.6)",
                 }}
               >
-                Tagihan Belum Lunas
+                Outstanding Balance
               </p>
               <p
                 style={{
@@ -209,7 +212,7 @@ export default function StudentInvoices({ student }) {
                   lineHeight: 1.2,
                 }}
               >
-                Rp {totalUnpaid.toLocaleString("id-ID")}
+                Rp {totalUnpaid.toLocaleString("en-GB")}
               </p>
               <p
                 style={{
@@ -218,13 +221,12 @@ export default function StudentInvoices({ student }) {
                   color: "rgba(248,246,237,0.6)",
                 }}
               >
-                {unpaidCount} tagihan menunggu pembayaran
+                {unpaidCount} invoice(s) awaiting payment
               </p>
             </div>
-            <div style={{ fontSize: "3rem" }}>💳</div>
+            <FiCreditCard style={{ fontSize: "3rem", color: "#F8F6ED" }} />
           </div>
         ) : pendingCount > 0 ? (
-          // Banner kuning — menunggu konfirmasi
           <div
             style={{
               background: "linear-gradient(135deg, #78350f, #d97706)",
@@ -249,7 +251,7 @@ export default function StudentInvoices({ student }) {
                   color: "rgba(248,246,237,0.6)",
                 }}
               >
-                Menunggu Konfirmasi
+                Awaiting Confirmation
               </p>
               <p
                 style={{
@@ -259,7 +261,7 @@ export default function StudentInvoices({ student }) {
                   color: "#F8F6ED",
                 }}
               >
-                Bukti pembayaran sedang diverifikasi 🔍
+                Payment proof is being verified
               </p>
               <p
                 style={{
@@ -268,10 +270,10 @@ export default function StudentInvoices({ student }) {
                   color: "rgba(248,246,237,0.6)",
                 }}
               >
-                {pendingCount} tagihan menunggu konfirmasi admin
+                {pendingCount} invoice(s) awaiting admin confirmation
               </p>
             </div>
-            <div style={{ fontSize: "3rem" }}>⏳</div>
+            <FiClock style={{ fontSize: "3rem", color: "#F8F6ED" }} />
           </div>
         ) : (
           // Banner hijau — semua lunas
@@ -297,7 +299,7 @@ export default function StudentInvoices({ student }) {
                   color: "rgba(248,246,237,0.6)",
                 }}
               >
-                Status Pembayaran
+                Payment Status
               </p>
               <p
                 style={{
@@ -307,17 +309,17 @@ export default function StudentInvoices({ student }) {
                   color: "#F8F6ED",
                 }}
               >
-                Semua tagihan lunas! 🎉
+                All invoices are paid!
               </p>
             </div>
-            <div style={{ fontSize: "3rem" }}>✅</div>
+            <FiCheckCircle style={{ fontSize: "3rem", color: "#F8F6ED" }} />
           </div>
         ))}
 
       {/* Invoice list */}
       {loading ? (
         <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
-          Memuat tagihan…
+          Loading invoices…
         </div>
       ) : invoices.length === 0 ? (
         <div
@@ -329,8 +331,16 @@ export default function StudentInvoices({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🧾</p>
-          <p style={{ color: "#94A3B8", margin: 0 }}>Belum ada tagihan.</p>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginBottom: "0.5rem",
+            }}
+          >
+            <FiFileText style={{ fontSize: "1.8rem", color: "#CBD5E1" }} />
+          </div>
+          <p style={{ color: "#94A3B8", margin: 0 }}>No invoices yet.</p>
         </div>
       ) : (
         <div
@@ -397,13 +407,13 @@ export default function StudentInvoices({ student }) {
                         color: isOverdue ? "#DC2626" : "#94A3B8",
                       }}
                     >
-                      Jatuh tempo:{" "}
-                      {dueDate.toLocaleDateString("id-ID", {
+                      Due:{" "}
+                      {dueDate.toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",
                       })}
-                      {isOverdue && " · Terlambat!"}
+                      {isOverdue && " · Overdue!"}
                     </p>
                   </div>
 
@@ -416,7 +426,7 @@ export default function StudentInvoices({ student }) {
                         color: "#272925",
                       }}
                     >
-                      Rp {Number(invoice.amount).toLocaleString("id-ID")}
+                      Rp {Number(invoice.amount).toLocaleString("en-GB")}
                     </p>
                     <span
                       style={{
@@ -428,7 +438,14 @@ export default function StudentInvoices({ student }) {
                         color: cfg.color,
                       }}
                     >
-                      {cfg.icon} {cfg.label}
+                      <cfg.Icon
+                        style={{
+                          fontSize: "0.75rem",
+                          verticalAlign: "-1px",
+                          marginRight: "3px",
+                        }}
+                      />
+                      {cfg.label}
                     </span>
                   </div>
                 </div>
@@ -457,7 +474,10 @@ export default function StudentInvoices({ student }) {
                           flex: 1,
                         }}
                       >
-                        💬 {invoice.notes}
+                        <FiMessageSquare
+                          style={{ fontSize: "0.75rem", marginRight: "4px" }}
+                        />
+                        {invoice.notes}
                       </p>
                     )}
 
@@ -483,7 +503,7 @@ export default function StudentInvoices({ student }) {
                             cursor: "pointer",
                           }}
                         >
-                          Lihat Bukti
+                          View Proof
                         </button>
                       )}
 
@@ -505,10 +525,10 @@ export default function StudentInvoices({ student }) {
                           }}
                         >
                           {isUploading
-                            ? "Mengupload…"
+                            ? "Uploading…"
                             : invoice.proof_url
-                              ? "Ganti Bukti"
-                              : "Upload Bukti Bayar"}
+                              ? "Replace Proof"
+                              : "Upload Payment Proof"}
                         </button>
                       )}
                     </div>
@@ -539,14 +559,14 @@ export default function StudentInvoices({ student }) {
                 color: "#272925",
               }}
             >
-              Bukti Pembayaran
+              Payment Proof
             </h3>
           </div>
           <div>
             {proofModal.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
               <img
                 src={proofModal}
-                alt="Bukti pembayaran"
+                alt="Payment proof"
                 style={{
                   width: "100%",
                   borderRadius: 12,
@@ -556,9 +576,17 @@ export default function StudentInvoices({ student }) {
               />
             ) : (
               <div style={{ textAlign: "center", padding: "2rem 0" }}>
-                <p style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-                  📄
-                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  <FiFileText
+                    style={{ fontSize: "2.2rem", color: "#94A3B8" }}
+                  />
+                </div>
                 <p
                   style={{
                     color: "#64748B",
@@ -566,7 +594,7 @@ export default function StudentInvoices({ student }) {
                     marginBottom: "1rem",
                   }}
                 >
-                  File tidak bisa dipreview langsung.
+                  This file can't be previewed directly.
                 </p>
                 <a
                   href={proofModal}
@@ -582,7 +610,7 @@ export default function StudentInvoices({ student }) {
                     textDecoration: "none",
                   }}
                 >
-                  Buka File →
+                  Open File →
                 </a>
               </div>
             )}
@@ -604,7 +632,7 @@ export default function StudentInvoices({ student }) {
                 textDecoration: "none",
               }}
             >
-              Buka di tab baru ↗
+              Open in new tab ↗
             </a>
           </div>
         </Modal>
