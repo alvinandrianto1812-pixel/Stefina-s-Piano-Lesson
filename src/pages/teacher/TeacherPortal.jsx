@@ -1,4 +1,3 @@
-// src/pages/teacher/TeacherPortal.jsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthProvider";
@@ -26,7 +25,6 @@ export default function TeacherPortal() {
   const [loading, setLoading] = useState(true);
   const [navH, setNavH] = useState(64);
 
-  // Sync navbar height (sama persis dengan StudentPortal)
   useEffect(() => {
     const nav = document.querySelector("nav");
     if (!nav) return;
@@ -38,13 +36,11 @@ export default function TeacherPortal() {
     return () => ro.disconnect();
   }, []);
 
-  // Fetch teacher profile + students dalam 1 useEffect
   useEffect(() => {
     if (!user) return;
 
     async function fetchTeacherData() {
       try {
-        // 1. Ambil profil teacher berdasarkan auth.uid()
         const { data: teacherData, error: teacherErr } = await supabase
           .from("teachers")
           .select("*")
@@ -59,7 +55,6 @@ export default function TeacherPortal() {
 
         setTeacher(teacherData);
 
-        // 2. Ambil student_id list dari junction table
         const { data: stData, error: stDataErr } = await supabase
           .from("student_teachers")
           .select("student_id")
@@ -75,11 +70,10 @@ export default function TeacherPortal() {
           return;
         }
 
-        // 3. Fetch students by id list
         const { data: studentData, error: studentErr } = await supabase
           .from("students")
           .select(
-            "id, full_name, email, instrument, level, is_active, billing_date, monthly_fee",
+            "id, full_name, email, instrument, level, is_active, billing_date, monthly_fee, schedule_day, schedule_time",
           )
           .in("id", studentIds)
           .eq("is_active", true);

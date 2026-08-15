@@ -187,7 +187,7 @@ The application uses **Supabase** (PostgreSQL) with Row Level Security (RLS). Mi
 - `events` — Studio events (published/draft)
 - `media` — Gallery items (photos/videos)
 - `teachers` — Teacher profiles
-- `presensi_guru` — Teacher attendance tracking
+- `teacher_attendance` — Teacher attendance tracking
 - `finance_records` — Income/outcome/salary records
 
 ### Storage Buckets

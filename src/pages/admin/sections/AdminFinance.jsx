@@ -1,26 +1,18 @@
-// src/pages/admin/AdminFinance.jsx
-// Tab keuangan: presensi_guru + pengeluaran (via finance_records).
-// Controller insert hanya return { message: "success" } - tanpa data kalkulasi.
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 
-// ─────────────────────────────────────────────────────────────
-// Controllers - return HANYA { message: "success" }
-// ─────────────────────────────────────────────────────────────
-
 async function insertPresensi(payload) {
-  const { error } = await supabase.from("presensi_guru").insert([payload]);
+  const { error } = await supabase.from("teacher_attendance").insert([payload]);
   if (error) throw error;
   return { message: "success" };
 }
 
 async function deletePresensi(id) {
-  const { error } = await supabase.from("presensi_guru").delete().eq("id", id);
+  const { error } = await supabase.from("teacher_attendance").delete().eq("id", id);
   if (error) throw error;
   return { message: "success" };
 }
 
-// finance_records: type IN ('income','outcome','salary')
 async function insertFinanceRecord(payload) {
   const { error } = await supabase.from("finance_records").insert([payload]);
   if (error) throw error;
@@ -36,14 +28,10 @@ async function deleteFinanceRecord(id) {
   return { message: "success" };
 }
 
-// ─────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────
 const fmtRupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 const fmtTgl = (d) =>
   d ? new Date(d).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-";
 
-// Kategori pengeluaran → tipe finance_records
 const PENGELUARAN_TYPES = [
   { value: "outcome", label: "💸 Pengeluaran Umum" },
   { value: "salary", label: "💰 Gaji Guru" },
@@ -62,23 +50,18 @@ const EMPTY_PENGELUARAN = {
   amount: "",
 };
 
-// ─────────────────────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────────────────────
 export default function AdminFinance() {
   const [teachers, setTeachers] = useState([]);
   const [filterBulan, setFilterBulan] = useState(
-    () => new Date().toISOString().slice(0, 7), // "YYYY-MM"
+    () => new Date().toISOString().slice(0, 7),
   );
 
-  // Presensi
   const [presensiList, setPresensiList] = useState([]);
   const [presensiLoading, setPresensiLoading] = useState(false);
   const [presensiForm, setPresensiForm] = useState(EMPTY_PRESENSI);
   const [presensiBusy, setPresensiBusy] = useState(false);
-  const [presensiMsg, setPresensiMsg] = useState(null); // {ok, text}
+  const [presensiMsg, setPresensiMsg] = useState(null);
 
-  // Pengeluaran (finance_records type outcome/salary)
   const [pengeluaranList, setPengeluaranList] = useState([]);
   const [pengeluaranLoading, setPengeluaranLoading] = useState(false);
   const [pengeluaranForm, setPengeluaranForm] = useState(EMPTY_PENGELUARAN);
@@ -87,14 +70,12 @@ export default function AdminFinance() {
 
   const timers = useRef({});
 
-  // ── fetch on mount & bulan change ─────────────────────────
   useEffect(() => {
     fetchTeachers();
     fetchPresensi();
     fetchPengeluaran();
-  }, [filterBulan]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filterBulan]);
 
-  // Only compute dates if exact YYYY-MM
   const isBulanValid = /^\d{4}-\d{2}$/.test(filterBulan);
   const [year, month] = isBulanValid ? filterBulan.split("-") : ["", ""];
   const dateFrom = isBulanValid ? `${year}-${month}-01` : "";
@@ -114,7 +95,7 @@ export default function AdminFinance() {
     if (!isBulanValid) return;
     setPresensiLoading(true);
     const { data, error } = await supabase
-      .from("presensi_guru")
+      .from("teacher_attendance")
       .select("*, teachers(name)")
       .gte("tanggal", dateFrom)
       .lte("tanggal", dateTo)
@@ -146,7 +127,6 @@ export default function AdminFinance() {
     timers.current[key] = setTimeout(() => setter(null), 4000);
   }
 
-  // ── Submit presensi ────────────────────────────────────────
   async function handlePresensiSubmit(e) {
     e.preventDefault();
     if (!presensiForm.teacher_id)
@@ -183,7 +163,6 @@ export default function AdminFinance() {
     }
   }
 
-  // ── Submit pengeluaran ─────────────────────────────────────
   async function handlePengeluaranSubmit(e) {
     e.preventDefault();
     const amount = parseFloat(pengeluaranForm.amount);
@@ -201,7 +180,6 @@ export default function AdminFinance() {
         description: pengeluaranForm.description.trim(),
         amount,
         record_date: pengeluaranForm.tanggal,
-        // reference_id: null - tidak ada kalkulasi/referensi otomatis
       });
       flash(
         "pengeluaran",
@@ -227,7 +205,6 @@ export default function AdminFinance() {
     }
   }
 
-  // ── Shared UI ──────────────────────────────────────────────
   const inp =
     "w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition bg-white";
   const lbl = "block text-sm font-medium text-slate-700 mb-1";
@@ -249,7 +226,6 @@ export default function AdminFinance() {
   const typeLabel = (v) =>
     PENGELUARAN_TYPES.find((t) => t.value === v)?.label ?? v;
 
-  // ─────────────────────────────────────────────────────────
   return (
     <div className="space-y-10">
       {/* Filter bulan */}

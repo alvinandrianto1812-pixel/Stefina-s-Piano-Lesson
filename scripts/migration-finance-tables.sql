@@ -1,11 +1,4 @@
--- =============================================================
--- Migration (REVISED): Hanya buat tabel presensi_guru
--- Tabel pengeluaran TIDAK dibuat — gunakan finance_records yang sudah ada
---   (type: 'outcome' = pengeluaran umum, 'salary' = gaji guru)
--- Jalankan di Supabase: Dashboard → SQL Editor → New query
--- =============================================================
-
-CREATE TABLE IF NOT EXISTS public.presensi_guru (
+CREATE TABLE IF NOT EXISTS public.teacher_attendance (
   id          uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
   teacher_id  uuid        NOT NULL REFERENCES public.teachers(id) ON DELETE CASCADE,
   tanggal     date        NOT NULL,
@@ -14,14 +7,13 @@ CREATE TABLE IF NOT EXISTS public.presensi_guru (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_presensi_guru_teacher ON public.presensi_guru(teacher_id);
-CREATE INDEX IF NOT EXISTS idx_presensi_guru_tanggal ON public.presensi_guru(tanggal DESC);
+CREATE INDEX IF NOT EXISTS idx_teacher_attendance_teacher ON public.teacher_attendance(teacher_id);
+CREATE INDEX IF NOT EXISTS idx_teacher_attendance_tanggal ON public.teacher_attendance(tanggal DESC);
 
--- RLS: hanya admin & owner bisa akses
-ALTER TABLE public.presensi_guru ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.teacher_attendance ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "admin_owner_presensi_guru"
-  ON public.presensi_guru
+CREATE POLICY "admin_owner_teacher_attendance"
+  ON public.teacher_attendance
   FOR ALL
   USING (
     EXISTS (
@@ -31,6 +23,5 @@ CREATE POLICY "admin_owner_presensi_guru"
     )
   );
 
--- Verifikasi
 SELECT table_name FROM information_schema.tables
-WHERE table_schema = 'public' AND table_name = 'presensi_guru';
+WHERE table_schema = 'public' AND table_name = 'teacher_attendance';

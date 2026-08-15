@@ -98,7 +98,7 @@ export default function OwnerFinance() {
 
       // 4. Presensi guru → salary
       const { data: presensi, error: errPres } = await supabase
-        .from("presensi_guru")
+        .from("teacher_attendance")
         .select("id, tanggal, teachers(name)")
         .eq("hadir", true)
         .gte("tanggal", dateFromDate)

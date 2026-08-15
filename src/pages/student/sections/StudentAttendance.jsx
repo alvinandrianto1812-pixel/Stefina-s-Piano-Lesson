@@ -1,4 +1,3 @@
-// src/pages/student/sections/StudentAttendance.jsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import toast from "react-hot-toast";
@@ -38,8 +37,38 @@ function isLocked(lessonDate) {
   return new Date() > lockTime;
 }
 
+const WEEKDAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+
+function dayLabel(d) {
+  return d ? d.charAt(0).toUpperCase() + d.slice(1) : "belum diatur";
+}
+
+function getExpectedDatesInMonth(year, month, scheduleDay) {
+  const dayIndex = WEEKDAYS.indexOf(scheduleDay);
+  if (dayIndex === -1) return [];
+  const lastDay = new Date(year, month, 0).getDate();
+  const dates = [];
+  for (let d = 1; d <= lastDay; d++) {
+    const dt = new Date(year, month - 1, d);
+    if (dt.getDay() === dayIndex) {
+      dates.push(
+        `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+      );
+    }
+  }
+  return dates;
+}
+
 export default function StudentAttendance({ student }) {
-  const [teachers, setTeachers] = useState([]); // list semua teacher aktif
+  const [teachers, setTeachers] = useState([]); 
   const [selectedTeacherId, setSelectedTeacherId] = useState(null);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +78,6 @@ export default function StudentAttendance({ student }) {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   });
 
-  // Fetch semua teacher aktif dari student_teachers → teachers
   useEffect(() => {
     const fetchTeachers = async () => {
       const { data: stData, error: stError } = await supabase
@@ -77,17 +105,15 @@ export default function StudentAttendance({ student }) {
       }
 
       setTeachers(tData || []);
-      setSelectedTeacherId(tData?.[0]?.id ?? null); // default tab pertama
+      setSelectedTeacherId(tData?.[0]?.id ?? null); 
     };
 
     fetchTeachers();
   }, [student.id]);
 
-  // Fetch absensi kalau selectedTeacherId atau selectedMonth berubah
   useEffect(() => {
     if (!selectedTeacherId) return;
     fetchAttendance();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTeacherId, selectedMonth]);
 
   const fetchAttendance = async () => {
@@ -113,6 +139,15 @@ export default function StudentAttendance({ student }) {
 
   const handleCheckIn = async () => {
     const today = new Date().toISOString().split("T")[0];
+    const todayDayName = WEEKDAYS[new Date().getDay()];
+
+    if (student.schedule_day !== todayDayName) {
+      toast.error(
+        `Hari ini bukan jadwal les kamu. Jadwal kamu: ${dayLabel(student.schedule_day)}.`,
+      );
+      return;
+    }
+
     const alreadyIn = records.find((r) => r.lesson_date === today);
 
     if (alreadyIn) {
@@ -146,15 +181,41 @@ export default function StudentAttendance({ student }) {
     setCheckingIn(false);
   };
 
-  const stats = {
-    hadir: records.filter((r) => r.status === "hadir").length,
-    izin: records.filter((r) => r.status === "izin").length,
-    sakit: records.filter((r) => r.status === "sakit").length,
-    alpha: records.filter((r) => r.status === "alpha").length,
-  };
+  const now = new Date();
+  const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const isViewingCurrentMonth = selectedMonth === currentMonthKey;
+
+  const todayDayName = WEEKDAYS[now.getDay()];
+  const isScheduledToday = student.schedule_day === todayDayName;
 
   const today = new Date().toISOString().split("T")[0];
   const todayRecord = records.find((r) => r.lesson_date === today);
+
+  const [selYear, selMonth] = selectedMonth.split("-").map(Number);
+  const expectedDates = student.schedule_day
+    ? getExpectedDatesInMonth(selYear, selMonth, student.schedule_day)
+    : [];
+  const recordDates = new Set(records.map((r) => r.lesson_date));
+  const virtualAlphaRecords = expectedDates
+    .filter((d) => d < today && !recordDates.has(d))
+    .map((d) => ({
+      id: `virtual-${d}`,
+      lesson_date: d,
+      status: "alpha",
+      checked_in_by: null,
+      isVirtual: true,
+    }));
+
+  const displayRecords = [...records, ...virtualAlphaRecords].sort((a, b) =>
+    b.lesson_date.localeCompare(a.lesson_date),
+  );
+
+  const stats = {
+    hadir: displayRecords.filter((r) => r.status === "hadir").length,
+    izin: displayRecords.filter((r) => r.status === "izin").length,
+    sakit: displayRecords.filter((r) => r.status === "sakit").length,
+    alpha: displayRecords.filter((r) => r.status === "alpha").length,
+  };
 
   const monthOptions = Array.from({ length: 6 }, (_, i) => {
     const d = new Date();
@@ -197,132 +258,178 @@ export default function StudentAttendance({ student }) {
         </div>
       )}
 
-      {/* Check-in card */}
-      <div
-        style={{
-          background: todayRecord
-            ? "linear-gradient(135deg, #14532d, #15803d)"
-            : "linear-gradient(135deg, #272925, #50553C)",
-          borderRadius: 20,
-          padding: "2rem",
-          textAlign: "center",
-          boxShadow: "0 8px 32px rgba(39,41,37,0.2)",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
+      {/* Check-in card — cuma tampil saat lihat bulan berjalan, bukan histori bulan lalu */}
+      {isViewingCurrentMonth ? (
         <div
-          aria-hidden="true"
           style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "repeating-linear-gradient(-14deg, transparent 0px, transparent 28px, rgba(255,255,255,0.02) 28px, rgba(255,255,255,0.02) 29px)",
+            background: todayRecord
+              ? "linear-gradient(135deg, #14532d, #15803d)"
+              : "linear-gradient(135deg, #272925, #50553C)",
+            borderRadius: 20,
+            padding: "2rem",
+            textAlign: "center",
+            boxShadow: "0 8px 32px rgba(39,41,37,0.2)",
+            position: "relative",
+            overflow: "hidden",
           }}
-        />
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <p
+        >
+          <div
+            aria-hidden="true"
             style={{
-              margin: "0 0 0.5rem",
-              fontSize: "0.65rem",
-              fontWeight: 800,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-              color: "rgba(248,246,237,0.5)",
+              position: "absolute",
+              inset: 0,
+              backgroundImage:
+                "repeating-linear-gradient(-14deg, transparent 0px, transparent 28px, rgba(255,255,255,0.02) 28px, rgba(255,255,255,0.02) 29px)",
             }}
-          >
-            {new Date().toLocaleDateString("id-ID", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-            {selectedTeacher && ` · ${selectedTeacher.name}`}
-          </p>
+          />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <p
+              style={{
+                margin: "0 0 0.5rem",
+                fontSize: "0.65rem",
+                fontWeight: 800,
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                color: "rgba(248,246,237,0.5)",
+              }}
+            >
+              {new Date().toLocaleDateString("id-ID", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              {selectedTeacher && ` · ${selectedTeacher.name}`}
+            </p>
 
-          {todayRecord ? (
-            <>
-              <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>✅</div>
-              <h2
-                style={{
-                  margin: "0 0 0.5rem",
-                  color: "#F8F6ED",
-                  fontFamily: '"Rockdale FREE", serif',
-                  fontSize: "1.5rem",
-                }}
-              >
-                Sudah Check-in!
-              </h2>
-              <p
-                style={{
-                  margin: 0,
-                  color: "rgba(248,246,237,0.6)",
-                  fontSize: "0.85rem",
-                }}
-              >
-                Check-in oleh:{" "}
-                {todayRecord.checked_in_by === "student"
-                  ? "Kamu sendiri"
-                  : "Teacher"}
-              </p>
-            </>
-          ) : (
-            <>
-              <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>🎵</div>
-              <h2
-                style={{
-                  margin: "0 0 0.5rem",
-                  color: "#F8F6ED",
-                  fontFamily: '"Rockdale FREE", serif',
-                  fontSize: "1.5rem",
-                }}
-              >
-                Belum Check-in
-              </h2>
-              <p
-                style={{
-                  margin: "0 0 1.5rem",
-                  color: "rgba(248,246,237,0.6)",
-                  fontSize: "0.85rem",
-                }}
-              >
-                Klik tombol di bawah saat kamu tiba di studio
-              </p>
-              <button
-                onClick={handleCheckIn}
-                disabled={checkingIn || !selectedTeacherId}
-                style={{
-                  padding: "0.85rem 2.5rem",
-                  borderRadius: "999px",
-                  background:
-                    checkingIn || !selectedTeacherId
-                      ? "rgba(248,246,237,0.3)"
-                      : "#F8F6ED",
-                  color: "#272925",
-                  fontWeight: 800,
-                  fontSize: "1rem",
-                  border: "none",
-                  cursor:
-                    checkingIn || !selectedTeacherId
-                      ? "not-allowed"
-                      : "pointer",
-                  transition: "all 0.2s",
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-                }}
-                onMouseEnter={(e) => {
-                  if (!checkingIn && selectedTeacherId)
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "";
-                }}
-              >
-                {checkingIn ? "Memproses…" : "✋ Check-in Sekarang"}
-              </button>
-            </>
-          )}
+            {todayRecord ? (
+              <>
+                <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>
+                  ✅
+                </div>
+                <h2
+                  style={{
+                    margin: "0 0 0.5rem",
+                    color: "#F8F6ED",
+                    fontFamily: '"Rockdale FREE", serif',
+                    fontSize: "1.5rem",
+                  }}
+                >
+                  Sudah Check-in!
+                </h2>
+                <p
+                  style={{
+                    margin: 0,
+                    color: "rgba(248,246,237,0.6)",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  Check-in oleh:{" "}
+                  {todayRecord.checked_in_by === "student"
+                    ? "Kamu sendiri"
+                    : "Teacher"}
+                </p>
+              </>
+            ) : !isScheduledToday ? (
+              <>
+                <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>
+                  📆
+                </div>
+                <h2
+                  style={{
+                    margin: "0 0 0.5rem",
+                    color: "#F8F6ED",
+                    fontFamily: '"Rockdale FREE", serif',
+                    fontSize: "1.5rem",
+                  }}
+                >
+                  Bukan Jadwal Les Kamu
+                </h2>
+                <p
+                  style={{
+                    margin: 0,
+                    color: "rgba(248,246,237,0.6)",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  Jadwal les kamu: {dayLabel(student.schedule_day)}. Check-in
+                  cuma aktif di hari itu.
+                </p>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>
+                  🎵
+                </div>
+                <h2
+                  style={{
+                    margin: "0 0 0.5rem",
+                    color: "#F8F6ED",
+                    fontFamily: '"Rockdale FREE", serif',
+                    fontSize: "1.5rem",
+                  }}
+                >
+                  Belum Check-in
+                </h2>
+                <p
+                  style={{
+                    margin: "0 0 1.5rem",
+                    color: "rgba(248,246,237,0.6)",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  Klik tombol di bawah saat kamu tiba di studio
+                </p>
+                <button
+                  onClick={handleCheckIn}
+                  disabled={checkingIn || !selectedTeacherId}
+                  style={{
+                    padding: "0.85rem 2.5rem",
+                    borderRadius: "999px",
+                    background:
+                      checkingIn || !selectedTeacherId
+                        ? "rgba(248,246,237,0.3)"
+                        : "#F8F6ED",
+                    color: "#272925",
+                    fontWeight: 800,
+                    fontSize: "1rem",
+                    border: "none",
+                    cursor:
+                      checkingIn || !selectedTeacherId
+                        ? "not-allowed"
+                        : "pointer",
+                    transition: "all 0.2s",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!checkingIn && selectedTeacherId)
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "";
+                  }}
+                >
+                  {checkingIn ? "Memproses…" : "✋ Check-in Sekarang"}
+                </button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div
+          style={{
+            background: "#fff",
+            border: "1px dashed rgba(39,41,37,0.15)",
+            borderRadius: 16,
+            padding: "1.25rem 1.5rem",
+            fontSize: "0.82rem",
+            color: "#7a7a60",
+          }}
+        >
+          📅 Kamu sedang melihat histori bulan lalu. Check-in cuma berlaku untuk
+          hari ini — pilih bulan berjalan untuk check-in.
+        </div>
+      )}
 
       {/* Statistik bulan ini */}
       <div
@@ -421,7 +528,7 @@ export default function StudentAttendance({ student }) {
         <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
           Memuat absensi…
         </div>
-      ) : records.length === 0 ? (
+      ) : displayRecords.length === 0 ? (
         <div
           style={{
             padding: "3rem",
@@ -446,8 +553,8 @@ export default function StudentAttendance({ student }) {
             boxShadow: "0 2px 8px rgba(39,41,37,0.05)",
           }}
         >
-          {records.map((rec, i) => {
-            const locked = isLocked(rec.lesson_date);
+          {displayRecords.map((rec, i) => {
+            const locked = !rec.isVirtual && isLocked(rec.lesson_date);
             const cfg = STATUS_CONFIG[rec.status] || STATUS_CONFIG.hadir;
             return (
               <div
@@ -458,7 +565,10 @@ export default function StudentAttendance({ student }) {
                   justifyContent: "space-between",
                   padding: "0.9rem 1.25rem",
                   borderBottom:
-                    i < records.length - 1 ? "1px solid #F1F5F9" : "none",
+                    i < displayRecords.length - 1
+                      ? "1px solid #F1F5F9"
+                      : "none",
+                  opacity: rec.isVirtual ? 0.75 : 1,
                 }}
               >
                 <div
@@ -493,10 +603,13 @@ export default function StudentAttendance({ student }) {
                         color: "#94A3B8",
                       }}
                     >
-                      {rec.checked_in_by === "teacher"
-                        ? "Diinput teacher"
-                        : "Self check-in"}
-                      {locked ? " · 🔒 Terkunci" : " · Bisa diubah teacher"}
+                      {rec.isVirtual
+                        ? "Tidak ada check-in tercatat"
+                        : rec.checked_in_by === "teacher"
+                          ? "Diinput teacher"
+                          : "Self check-in"}
+                      {!rec.isVirtual &&
+                        (locked ? " · 🔒 Terkunci" : " · Bisa diubah teacher")}
                     </p>
                   </div>
                 </div>

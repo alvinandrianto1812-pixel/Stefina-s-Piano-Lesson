@@ -42,6 +42,8 @@ function mapQuestionnaireToStudent(q) {
     parent_name: parentName,
     parent_phone: parentPhone,
     monthly_fee: q.amount || null,
+    schedule_day: q.preferred_day || null,
+    schedule_time: q.preferred_time || null,
     // level & billing_date → null (diisi manual nanti)
     level: null,
     billing_date: null,

@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 
-// ─── Konstanta ────────────────────────────────────────────────
 const PALETTE = {
   bg: "#F8F6ED",
   dark: "#272925",
@@ -25,7 +24,6 @@ const STATUS_CONFIG = {
   alpha: { label: "Alpha", color: PALETTE.danger, bg: "#FFEBEE" },
 };
 
-// ─── Helper ────────────────────────────────────────────────────
 function toLocalDateString(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -39,8 +37,29 @@ function isLockWindowPassed(lessonDateStr) {
   return new Date() > lockTime;
 }
 
-// ─── Component ─────────────────────────────────────────────────
-// Terima teacher & students dari TeacherPortal.jsx — TIDAK fetch ulang sendiri
+const WEEKDAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+
+function dayLabel(d) {
+  return d ? d.charAt(0).toUpperCase() + d.slice(1) : null;
+}
+
+// true = jadwal murid ini match tanggal terpilih, false = tidak match,
+// null = murid belum punya schedule_day (data lama, belum di-backfill)
+function isScheduledOn(student, dateStr) {
+  if (!student.schedule_day) return null;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dayName = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+  return student.schedule_day === dayName;
+}
+
 export default function TeacherAttendance({ teacher, students }) {
   const [attendance, setAttendance] = useState({}); // { student_id: row }
   const [selectedDate, setSelectedDate] = useState(toLocalDateString());
@@ -48,7 +67,6 @@ export default function TeacherAttendance({ teacher, students }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // ── Fetch attendance untuk tanggal yang dipilih ───────────────
   const fetchAttendance = useCallback(async () => {
     if (!teacher?.id || !selectedDate) return;
     setLoading(true);
@@ -66,7 +84,6 @@ export default function TeacherAttendance({ teacher, students }) {
       return;
     }
 
-    // Index by student_id untuk O(1) lookup
     const indexed = {};
     (data || []).forEach((row) => {
       indexed[row.student_id] = row;
@@ -79,11 +96,9 @@ export default function TeacherAttendance({ teacher, students }) {
     fetchAttendance();
   }, [fetchAttendance]);
 
-  // ── Upsert attendance (INSERT atau UPDATE) ────────────────────
   async function handleStatusChange(studentId, newStatus) {
     if (!teacher?.id) return;
 
-    // Guard: cek lock window di client (UX only — DB juga guard)
     if (isLockWindowPassed(selectedDate)) return;
 
     setSaving((prev) => ({ ...prev, [studentId]: true }));
@@ -98,7 +113,6 @@ export default function TeacherAttendance({ teacher, students }) {
       locked_at: null,
     };
 
-    // Atomic upsert — conflict pada (student_id, lesson_date)
     const { error: upsertErr } = await supabase
       .from("student_attendance")
       .upsert(payload, {
@@ -120,7 +134,6 @@ export default function TeacherAttendance({ teacher, students }) {
     setSaving((prev) => ({ ...prev, [studentId]: false }));
   }
 
-  // ─── Derived state ─────────────────────────────────────────────
   const lockPassed = isLockWindowPassed(selectedDate);
   const tomorrow = (() => {
     const [y, m, d] = selectedDate.split("-").map(Number);
@@ -133,7 +146,6 @@ export default function TeacherAttendance({ teacher, students }) {
   }, {});
   const totalFilled = Object.keys(attendance).length;
 
-  // ─── Render ────────────────────────────────────────────────────
   return (
     <div
       style={{
@@ -315,6 +327,7 @@ export default function TeacherAttendance({ teacher, students }) {
             const byStudent = row?.checked_in_by === "student";
             const isRowLocked = row?.is_locked || lockPassed;
             const isSaving = saving[student.id];
+            const scheduled = isScheduledOn(student, selectedDate);
 
             return (
               <div
@@ -369,6 +382,35 @@ export default function TeacherAttendance({ teacher, students }) {
                         }}
                       >
                         self check-in
+                      </span>
+                    )}
+                    {scheduled === true && (
+                      <span
+                        style={{
+                          marginLeft: 6,
+                          fontSize: 11,
+                          color: PALETTE.success,
+                          background: "#E8F5E9",
+                          padding: "1px 6px",
+                          borderRadius: 4,
+                        }}
+                      >
+                        jadwal hari ini
+                      </span>
+                    )}
+                    {scheduled === false && (
+                      <span
+                        style={{
+                          marginLeft: 6,
+                          fontSize: 11,
+                          color: PALETTE.muted,
+                          background: PALETTE.surface,
+                          padding: "1px 6px",
+                          borderRadius: 4,
+                        }}
+                        title={`Jadwal tetap murid ini: ${dayLabel(student.schedule_day)}`}
+                      >
+                        bukan jadwal
                       </span>
                     )}
                   </div>
