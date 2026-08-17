@@ -25,7 +25,7 @@ const POLICIES = [
     title: "Scheduling & Attendance",
     icon: "◷",
     items: [
-      "Lessons are scheduled on a weekly, fixed-day basis (Monday–Friday 13:00–18:00; Saturday 09:00–14:00).",
+      "Lessons are scheduled on a weekly, fixed-day basis (Monday-Friday 13:00-18:00; Saturday 09:00-14:00).",
       "Students are expected to attend every scheduled lesson consistently.",
       "Please arrive on time. Late arrivals will not receive extended lesson time.",
       "If a student is absent without prior notice, the lesson will be considered completed.",
@@ -77,7 +77,6 @@ const POLICIES = [
   },
 ];
 
-/* ─── Policy Card with 3D tilt ──────────────────────────── */
 function PolicyCard({ pol, index }) {
   const tilt = use3DTilt({ max: 5, scale: 1.01, speed: 600 });
   return (
@@ -385,7 +384,7 @@ export default function OurPolicy() {
               boxShadow: "0 16px 48px rgba(39,41,37,0.2)",
             }}
           >
-            {/* CSS-only decoration — diagonal staff lines, consistent with PageHero */}
+            {/* CSS-only decoration - diagonal staff lines, consistent with PageHero */}
             <div
               aria-hidden="true"
               style={{

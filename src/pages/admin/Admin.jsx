@@ -9,7 +9,18 @@ import AdminTeachers from "./sections/AdminTeachers";
 import AdminEventRegistrations from "./sections/AdminEventRegistrations";
 import AdminStudents from "./sections/AdminStudents";
 import AdminInvoices from "./sections/AdminInvoices";
-import toast from "react-hot-toast";
+import {
+  FiCreditCard,
+  FiClock,
+  FiCheckCircle,
+  FiCalendar,
+  FiClipboard,
+  FiImage,
+  FiUsers,
+  FiDollarSign,
+  FiFileText,
+  FiMusic,
+} from "react-icons/fi";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -24,7 +35,6 @@ export default function Admin() {
   const [eventCount, setEventCount] = useState(0);
   const [registrationCount, setRegistrationCount] = useState(0);
 
-  // Measure actual navbar height so sub-header sticks flush below it
   useEffect(() => {
     const nav = document.querySelector("nav");
     if (!nav) return;
@@ -62,7 +72,15 @@ export default function Admin() {
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>♩</div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginBottom: "1rem",
+            }}
+          >
+            <FiMusic style={{ fontSize: "1.8rem", color: "var(--olive)" }} />
+          </div>
           <p style={{ color: "var(--olive)", fontWeight: 600 }}>
             Loading dashboard…
           </p>
@@ -138,7 +156,7 @@ export default function Admin() {
               boxShadow: "0 2px 8px rgba(209,167,153,0.3)",
             }}
           >
-            ♩
+            <FiMusic style={{ color: "#272925", fontSize: "0.85rem" }} />
           </div>
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}
@@ -180,7 +198,7 @@ export default function Admin() {
             letterSpacing: "0.04em",
           }}
         >
-          {new Date().toLocaleDateString("id-ID", {
+          {new Date().toLocaleDateString("en-GB", {
             weekday: "long",
             day: "numeric",
             month: "long",
@@ -211,7 +229,7 @@ export default function Admin() {
             {
               label: "Total Payments",
               value: paymentStats.total,
-              icon: "💳",
+              Icon: FiCreditCard,
               accent: "#50553C",
               bg: "rgba(80,85,60,0.07)",
               border: "rgba(80,85,60,0.12)",
@@ -219,7 +237,7 @@ export default function Admin() {
             {
               label: "Pending Review",
               value: paymentStats.pending,
-              icon: "⏳",
+              Icon: FiClock,
               accent: "#92400e",
               bg: "rgba(234,179,8,0.07)",
               border: "rgba(7,7,6,0.18)",
@@ -227,7 +245,7 @@ export default function Admin() {
             {
               label: "Verified",
               value: paymentStats.verified,
-              icon: "✅",
+              Icon: FiCheckCircle,
               accent: "#15803d",
               bg: "rgba(22,163,74,0.07)",
               border: "rgba(22,163,74,0.18)",
@@ -235,7 +253,7 @@ export default function Admin() {
             {
               label: "Total Events",
               value: eventCount,
-              icon: "📅",
+              Icon: FiCalendar,
               accent: "#1e40af",
               bg: "rgba(59,130,246,0.06)",
               border: "rgba(59,130,246,0.15)",
@@ -243,7 +261,7 @@ export default function Admin() {
             {
               label: "Registrations",
               value: registrationCount,
-              icon: "📋",
+              Icon: FiClipboard,
               accent: "#7c3aed",
               bg: "rgba(124,58,237,0.07)",
               border: "rgba(124,58,237,0.15)",
@@ -276,7 +294,7 @@ export default function Admin() {
                   flexShrink: 0,
                 }}
               >
-                {s.icon}
+                <s.Icon style={{ color: s.accent }} />
               </div>
               <div>
                 <p
@@ -324,14 +342,18 @@ export default function Admin() {
             }}
           >
             {[
-              { key: "payments", label: "Payments", icon: "💳" },
-              { key: "events", label: "Events", icon: "📅" },
-              { key: "media", label: "Media", icon: "🖼️" },
-              { key: "teachers", label: "Teachers", icon: "👩‍🏫" },
-              { key: "finance", label: "Finance", icon: "💰" },
-              { key: "registrations", label: "Registrations", icon: "📋" },
-              { key: "students", label: "Murid", icon: "🎹" },
-              { key: "invoices", label: "Invoice", icon: "🧾" },
+              { key: "payments", label: "Payments", Icon: FiCreditCard },
+              { key: "events", label: "Events", Icon: FiCalendar },
+              { key: "media", label: "Media", Icon: FiImage },
+              { key: "teachers", label: "Teachers", Icon: FiUsers },
+              { key: "finance", label: "Finance", Icon: FiDollarSign },
+              {
+                key: "registrations",
+                label: "Registrations",
+                Icon: FiClipboard,
+              },
+              { key: "students", label: "Students", Icon: FiMusic },
+              { key: "invoices", label: "Invoices", Icon: FiFileText },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -360,7 +382,7 @@ export default function Admin() {
                       : "none",
                 }}
               >
-                <span>{tab.icon}</span> {tab.label}
+                <tab.Icon style={{ fontSize: "0.9rem" }} /> {tab.label}
               </button>
             ))}
           </div>

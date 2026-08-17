@@ -1,6 +1,20 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
+import {
+  FiFileText,
+  FiVideo,
+  FiMusic,
+  FiImage,
+  FiLink,
+  FiInbox,
+  FiEdit3,
+  FiTrash2,
+  FiPaperclip,
+  FiGlobe,
+  FiX,
+  FiAlertCircle,
+} from "react-icons/fi";
 
 const selectStyle = {
   padding: "7px 12px",
@@ -95,7 +109,17 @@ function ErrorBanner({ msg, onClose }) {
         fontSize: 13,
       }}
     >
-      <span style={{ color: "#F44336" }}>⚠️ {msg}</span>
+      <span
+        style={{
+          color: "#F44336",
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        <FiAlertCircle style={{ flexShrink: 0 }} />
+        {msg}
+      </span>
       <button
         onClick={onClose}
         style={{
@@ -106,7 +130,7 @@ function ErrorBanner({ msg, onClose }) {
           fontSize: 16,
         }}
       >
-        ×
+        <FiX />
       </button>
     </div>
   );
@@ -114,7 +138,7 @@ function ErrorBanner({ msg, onClose }) {
 function Loader() {
   return (
     <div style={{ textAlign: "center", padding: 40, color: "#888880" }}>
-      Memuat data...
+      Loading data…
     </div>
   );
 }
@@ -129,7 +153,17 @@ function Empty({ label }) {
         color: "#888880",
       }}
     >
-      <div style={{ fontSize: "2rem", marginBottom: 8 }}>📭</div>
+      <div
+        style={{
+          fontSize: "2rem",
+          marginBottom: 8,
+          display: "flex",
+          justifyContent: "center",
+          color: "#888880",
+        }}
+      >
+        <FiInbox />
+      </div>
       <p style={{ margin: 0, fontWeight: 600 }}>{label}</p>
     </div>
   );
@@ -148,19 +182,19 @@ const P = {
 };
 
 const MATERIAL_TYPES = [
-  { value: "document", label: "📄 PDF / Dokumen", accept: ".pdf,.doc,.docx" },
-  { value: "video", label: "🎬 Video", accept: "video/*" },
-  { value: "audio", label: "🎵 Audio", accept: "audio/*" },
-  { value: "image", label: "🖼️ Gambar", accept: "image/*" },
-  { value: "link", label: "🔗 Link Eksternal", accept: null },
+  { value: "document", label: "PDF / Document", accept: ".pdf,.doc,.docx" },
+  { value: "video", label: "Video", accept: "video/*" },
+  { value: "audio", label: "Audio", accept: "audio/*" },
+  { value: "image", label: "Image", accept: "image/*" },
+  { value: "link", label: "External Link", accept: null },
 ];
 
 const TYPE_ICON = {
-  document: "📄",
-  video: "🎬",
-  audio: "🎵",
-  image: "🖼️",
-  link: "🔗",
+  document: FiFileText,
+  video: FiVideo,
+  audio: FiMusic,
+  image: FiImage,
+  link: FiLink,
 };
 
 const ALLOWED_TYPES = [
@@ -201,7 +235,6 @@ export default function TeacherMaterials({ teacher, students }) {
   const [uploadProgress, setUploadProgress] = useState(null);
   const fileRef = useRef(null);
 
-  // ── EDIT state ──
   const [editItem, setEditItem] = useState(null);
   const [editForm, setEditForm] = useState(null);
   const editFileRef = useRef(null);
@@ -279,17 +312,14 @@ export default function TeacherMaterials({ teacher, students }) {
     let file_url = null;
 
     if (!isLinkType && form.file) {
-      // handleSave — pakai form dan ALLOWED_TYPES biasa
       if (!ALLOWED_TYPES.includes(form.file.type)) {
-        setError(
-          "Tipe file tidak didukung. Gunakan PDF, gambar, video MP4, atau audio.",
-        );
+        setError("Unsupported file type. Use PDF, image, MP4 video, or audio.");
         setSaving(false);
         setUploadProgress(null);
         return;
       }
       if (form.file.size > MAX_SIZE) {
-        setError("Ukuran file maksimal 50MB.");
+        setError("Max file size is 50MB.");
         setSaving(false);
         setUploadProgress(null);
         return;
@@ -300,13 +330,13 @@ export default function TeacherMaterials({ teacher, students }) {
       } = await supabase.auth.getUser();
       const fileName = `${user.id}/${Date.now()}.${ext}`;
 
-      setUploadProgress("Mengupload file…");
+      setUploadProgress("Uploading file…");
       const { error: uploadErr } = await supabase.storage
         .from("learning-materials")
         .upload(fileName, form.file, { upsert: false });
 
       if (uploadErr) {
-        setError(`Upload gagal: ${uploadErr.message}`);
+        setError(`Upload failed: ${uploadErr.message}`);
         setSaving(false);
         setUploadProgress(null);
         return;
@@ -318,7 +348,7 @@ export default function TeacherMaterials({ teacher, students }) {
       file_url = urlData?.publicUrl ?? null;
     }
 
-    setUploadProgress("Menyimpan data…");
+    setUploadProgress("Saving data…");
 
     const payload = {
       teacher_id: teacher.id,
@@ -352,24 +382,23 @@ export default function TeacherMaterials({ teacher, students }) {
     setSaving(true);
     setUploadProgress(null);
 
-    let file_url = editItem.file_url; // default pakai file lama
+    let file_url = editItem.file_url;
 
     if (editForm.file) {
       const allowedForType = TYPE_ALLOWED_MIME[editItem.material_type] ?? [];
       if (!allowedForType.includes(editForm.file.type)) {
         setError(
-          `File tidak sesuai tipe materi. Materi ini hanya menerima tipe ${editItem.material_type}.`,
+          `File doesn't match the material type. This material only accepts type ${editItem.material_type}.`,
         );
         setSaving(false);
         return;
       }
       if (editForm.file.size > MAX_SIZE) {
-        setError("Ukuran file maksimal 50MB.");
+        setError("Max file size is 50MB.");
         setSaving(false);
         return;
       }
 
-      // Hapus file lama dari storage
       if (editItem.file_url) {
         const oldPath = editItem.file_url.split("/learning-materials/")[1];
         if (oldPath)
@@ -382,13 +411,13 @@ export default function TeacherMaterials({ teacher, students }) {
       } = await supabase.auth.getUser();
       const fileName = `${user.id}/${Date.now()}.${ext}`;
 
-      setUploadProgress("Mengupload file baru…");
+      setUploadProgress("Uploading new file…");
       const { error: uploadErr } = await supabase.storage
         .from("learning-materials")
         .upload(fileName, editForm.file, { upsert: false });
 
       if (uploadErr) {
-        setError(`Upload gagal: ${uploadErr.message}`);
+        setError(`Upload failed: ${uploadErr.message}`);
         setSaving(false);
         setUploadProgress(null);
         return;
@@ -400,7 +429,7 @@ export default function TeacherMaterials({ teacher, students }) {
       file_url = urlData?.publicUrl ?? null;
     }
 
-    setUploadProgress("Menyimpan perubahan…");
+    setUploadProgress("Saving changes…");
 
     const payload = {
       title: editForm.title.trim(),
@@ -459,10 +488,10 @@ export default function TeacherMaterials({ teacher, students }) {
       >
         <div>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
-            Materi Belajar
+            Learning Materials
           </h2>
           <p style={{ margin: "4px 0 0", fontSize: 13, color: P.muted }}>
-            Upload file atau link untuk murid
+            Upload files or links for students
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -471,8 +500,8 @@ export default function TeacherMaterials({ teacher, students }) {
             onChange={(e) => setFilterStudent(e.target.value)}
             style={selectStyle}
           >
-            <option value="all">Semua Murid</option>
-            <option value="public">Publik (semua)</option>
+            <option value="all">All Students</option>
+            <option value="public">Public (everyone)</option>
             {students.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.full_name}
@@ -484,7 +513,7 @@ export default function TeacherMaterials({ teacher, students }) {
             onChange={(e) => setFilterType(e.target.value)}
             style={selectStyle}
           >
-            <option value="all">Semua Tipe</option>
+            <option value="all">All Types</option>
             {MATERIAL_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
@@ -492,29 +521,29 @@ export default function TeacherMaterials({ teacher, students }) {
             ))}
           </select>
           <button onClick={openNew} style={btnPrimary}>
-            + Upload Materi
+            + Upload Material
           </button>
         </div>
       </div>
 
       {error && <ErrorBanner msg={error} onClose={() => setError(null)} />}
 
-      {/* FORM MODAL — upload baru */}
+      {/* FORM MODAL - upload baru */}
       {showForm && (
         <Modal maxWidth={500} onClose={() => setShowForm(false)}>
           <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
-            Upload Materi Baru
+            Upload New Material
           </h3>
 
-          <label style={labelStyle}>Judul Materi *</label>
+          <label style={labelStyle}>Material Title *</label>
           <input
             value={form.title}
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-            placeholder="mis. Scale C Mayor - Sheet Music"
+            placeholder="e.g. C Major Scale - Sheet Music"
             style={{ ...inputStyle, marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>Tipe Materi *</label>
+          <label style={labelStyle}>Material Type *</label>
           <div
             style={{
               display: "flex",
@@ -523,40 +552,47 @@ export default function TeacherMaterials({ teacher, students }) {
               marginBottom: 12,
             }}
           >
-            {MATERIAL_TYPES.map((t) => (
-              <button
-                key={t.value}
-                onClick={() =>
-                  setForm((f) => ({
-                    ...f,
-                    material_type: t.value,
-                    file: null,
-                    external_url: "",
-                  }))
-                }
-                style={{
-                  padding: "5px 10px",
-                  borderRadius: 8,
-                  fontSize: 12,
-                  border: "1.5px solid",
-                  cursor: "pointer",
-                  fontFamily: "inherit",
-                  borderColor:
-                    form.material_type === t.value ? P.olive : P.border,
-                  background:
-                    form.material_type === t.value ? P.surface : P.white,
-                  color: form.material_type === t.value ? P.olive : P.muted,
-                  fontWeight: form.material_type === t.value ? 700 : 500,
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
+            {MATERIAL_TYPES.map((t) => {
+              const TypeIcon = TYPE_ICON[t.value];
+              return (
+                <button
+                  key={t.value}
+                  onClick={() =>
+                    setForm((f) => ({
+                      ...f,
+                      material_type: t.value,
+                      file: null,
+                      external_url: "",
+                    }))
+                  }
+                  style={{
+                    padding: "5px 10px",
+                    borderRadius: 8,
+                    fontSize: 12,
+                    border: "1.5px solid",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    borderColor:
+                      form.material_type === t.value ? P.olive : P.border,
+                    background:
+                      form.material_type === t.value ? P.surface : P.white,
+                    color: form.material_type === t.value ? P.olive : P.muted,
+                    fontWeight: form.material_type === t.value ? 700 : 500,
+                  }}
+                >
+                  <TypeIcon style={{ fontSize: 13 }} />
+                  {t.label}
+                </button>
+              );
+            })}
           </div>
 
           {isLinkType ? (
             <>
-              <label style={labelStyle}>URL Eksternal *</label>
+              <label style={labelStyle}>External URL *</label>
               <input
                 value={form.external_url}
                 onChange={(e) =>
@@ -584,26 +620,30 @@ export default function TeacherMaterials({ teacher, students }) {
                     margin: "-8px 0 12px",
                     fontSize: 12,
                     color: P.muted,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
                   }}
                 >
-                  📎 {form.file.name}
+                  <FiPaperclip style={{ flexShrink: 0 }} />
+                  {form.file.name}
                 </p>
               )}
             </>
           )}
 
-          <label style={labelStyle}>Deskripsi (opsional)</label>
+          <label style={labelStyle}>Description (optional)</label>
           <textarea
             value={form.description}
             onChange={(e) =>
               setForm((f) => ({ ...f, description: e.target.value }))
             }
             rows={2}
-            placeholder="Keterangan singkat materi ini..."
+            placeholder="A short description of this material..."
             style={{ ...inputStyle, resize: "vertical", marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>Untuk Murid</label>
+          <label style={labelStyle}>For Student</label>
           <select
             value={form.student_id}
             onChange={(e) =>
@@ -611,7 +651,7 @@ export default function TeacherMaterials({ teacher, students }) {
             }
             style={{ ...selectStyle, width: "100%", marginBottom: 16 }}
           >
-            <option value="">Semua murid saya (publik)</option>
+            <option value="">All my students (public)</option>
             {students.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.full_name}
@@ -628,7 +668,7 @@ export default function TeacherMaterials({ teacher, students }) {
                 fontWeight: 600,
               }}
             >
-              ⏳ {uploadProgress}
+              {uploadProgress}
             </p>
           )}
 
@@ -638,7 +678,7 @@ export default function TeacherMaterials({ teacher, students }) {
               disabled={saving}
               style={btnSecondary}
             >
-              Batal
+              Cancel
             </button>
             <button
               onClick={handleSave}
@@ -649,7 +689,7 @@ export default function TeacherMaterials({ teacher, students }) {
               }
               style={btnPrimary}
             >
-              {saving ? "Memproses…" : "Upload & Simpan"}
+              {saving ? "Processing…" : "Upload & Save"}
             </button>
           </div>
         </Modal>
@@ -665,10 +705,10 @@ export default function TeacherMaterials({ teacher, students }) {
           }}
         >
           <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
-            Edit Materi
+            Edit Material
           </h3>
 
-          <label style={labelStyle}>Judul Materi *</label>
+          <label style={labelStyle}>Material Title *</label>
           <input
             value={editForm.title}
             onChange={(e) =>
@@ -677,7 +717,7 @@ export default function TeacherMaterials({ teacher, students }) {
             style={{ ...inputStyle, marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>Deskripsi (opsional)</label>
+          <label style={labelStyle}>Description (optional)</label>
           <textarea
             value={editForm.description}
             onChange={(e) =>
@@ -687,7 +727,7 @@ export default function TeacherMaterials({ teacher, students }) {
             style={{ ...inputStyle, resize: "vertical", marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>Untuk Murid</label>
+          <label style={labelStyle}>For Student</label>
           <select
             value={editForm.student_id}
             onChange={(e) =>
@@ -695,7 +735,7 @@ export default function TeacherMaterials({ teacher, students }) {
             }
             style={{ ...selectStyle, width: "100%", marginBottom: 12 }}
           >
-            <option value="">Semua murid saya (publik)</option>
+            <option value="">All my students (public)</option>
             {students.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.full_name}
@@ -705,7 +745,7 @@ export default function TeacherMaterials({ teacher, students }) {
 
           {editItem.material_type === "link" ? (
             <>
-              <label style={labelStyle}>URL Eksternal *</label>
+              <label style={labelStyle}>External URL *</label>
               <input
                 value={editForm.external_url}
                 onChange={(e) =>
@@ -717,7 +757,7 @@ export default function TeacherMaterials({ teacher, students }) {
             </>
           ) : (
             <>
-              <label style={labelStyle}>Ganti File (opsional)</label>
+              <label style={labelStyle}>Replace File (optional)</label>
               <input
                 ref={editFileRef}
                 type="file"
@@ -735,8 +775,8 @@ export default function TeacherMaterials({ teacher, students }) {
               />
               <p style={{ margin: "0 0 12px", fontSize: 11, color: P.muted }}>
                 {editForm.file
-                  ? `📎 File baru: ${editForm.file.name}`
-                  : "Kosongkan jika tidak ingin mengganti file"}
+                  ? `New file: ${editForm.file.name}`
+                  : "Leave empty to keep the current file"}
               </p>
             </>
           )}
@@ -750,7 +790,7 @@ export default function TeacherMaterials({ teacher, students }) {
                 fontWeight: 600,
               }}
             >
-              ⏳ {uploadProgress}
+              {uploadProgress}
             </p>
           )}
 
@@ -763,14 +803,14 @@ export default function TeacherMaterials({ teacher, students }) {
               disabled={saving}
               style={btnSecondary}
             >
-              Batal
+              Cancel
             </button>
             <button
               onClick={handleEditSave}
               disabled={saving || !editForm.title.trim()}
               style={btnPrimary}
             >
-              {saving ? "Memproses…" : "Simpan Perubahan"}
+              {saving ? "Processing…" : "Save Changes"}
             </button>
           </div>
         </Modal>
@@ -780,17 +820,17 @@ export default function TeacherMaterials({ teacher, students }) {
       {deleteId && (
         <Modal maxWidth={360} onClose={() => setDeleteId(null)}>
           <p style={{ margin: "0 0 1rem", fontWeight: 600 }}>
-            Hapus materi ini? File di storage juga ikut terhapus.
+            Delete this material? Its file will also be removed from storage.
           </p>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             <button onClick={() => setDeleteId(null)} style={btnSecondary}>
-              Batal
+              Cancel
             </button>
             <button
               onClick={() => handleDelete(deleteId.id, deleteId.fileUrl)}
               style={{ ...btnPrimary, background: P.danger }}
             >
-              Hapus
+              Delete
             </button>
           </div>
         </Modal>
@@ -799,7 +839,7 @@ export default function TeacherMaterials({ teacher, students }) {
       {loading ? (
         <Loader />
       ) : materials.length === 0 ? (
-        <Empty label="Belum ada materi." />
+        <Empty label="No materials yet." />
       ) : (
         <div
           style={{
@@ -826,9 +866,12 @@ export default function TeacherMaterials({ teacher, students }) {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 22 }}>
-                    {TYPE_ICON[m.material_type] ?? "📎"}
-                  </span>
+                  {(() => {
+                    const TypeIcon = TYPE_ICON[m.material_type] ?? FiPaperclip;
+                    return (
+                      <TypeIcon style={{ fontSize: 22, color: P.olive }} />
+                    );
+                  })()}
                   <div>
                     <p
                       style={{
@@ -841,28 +884,39 @@ export default function TeacherMaterials({ teacher, students }) {
                       {m.title}
                     </p>
                     <p style={{ margin: 0, fontSize: 11, color: P.muted }}>
-                      {m.students?.full_name ?? "Semua murid"}
-                      {m.is_public && " · 🌐 Publik"}
+                      {m.students?.full_name ?? "All students"}
+                      {m.is_public && (
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 3,
+                            marginLeft: 4,
+                          }}
+                        >
+                          <FiGlobe style={{ fontSize: 10 }} /> Public
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
-                {/* Tombol edit & delete */}
+                {/* Edit & delete buttons */}
                 <div style={{ display: "flex", gap: 2, flexShrink: 0 }}>
                   <button
                     onClick={() => openEdit(m)}
                     style={{ ...btnIcon, color: P.olive }}
-                    title="Edit materi"
+                    title="Edit material"
                   >
-                    ✏️
+                    <FiEdit3 />
                   </button>
                   <button
                     onClick={() =>
                       setDeleteId({ id: m.id, fileUrl: m.file_url })
                     }
                     style={{ ...btnIcon, color: P.danger }}
-                    title="Hapus materi"
+                    title="Delete material"
                   >
-                    🗑️
+                    <FiTrash2 />
                   </button>
                 </div>
               </div>
@@ -900,13 +954,13 @@ export default function TeacherMaterials({ teacher, students }) {
                       padding: "5px 14px",
                     }}
                   >
-                    {m.material_type === "link" ? "Buka Link" : "Buka File"}
+                    {m.material_type === "link" ? "Open Link" : "Open File"}
                   </a>
                 )}
                 <span
                   style={{ ...badge(P.surface, P.olive), alignSelf: "center" }}
                 >
-                  {new Date(m.created_at).toLocaleDateString("id-ID", {
+                  {new Date(m.created_at).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
                   })}

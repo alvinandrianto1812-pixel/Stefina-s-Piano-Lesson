@@ -130,7 +130,7 @@ export default function OwnerFinance() {
           id: `inv-${inv.id}`,
           date: new Date(inv.paid_at),
           type: "income",
-          description: `SPP ${MONTH_NAMES[inv.period_month - 1]} ${inv.period_year} — ${namaMurid}${inv.description ? ` (${inv.description})` : ""}`,
+          description: `SPP ${MONTH_NAMES[inv.period_month - 1]} ${inv.period_year} - ${namaMurid}${inv.description ? ` (${inv.description})` : ""}`,
           amount: amt,
         });
       }
@@ -308,10 +308,10 @@ export default function OwnerFinance() {
                             {t.description}
                           </td>
                           <td className="px-6 py-3 text-right font-semibold text-green-600 whitespace-nowrap">
-                            {isIncome ? fmtRupiah(t.amount) : "—"}
+                            {isIncome ? fmtRupiah(t.amount) : "-"}
                           </td>
                           <td className="px-6 py-3 text-right font-semibold text-red-500 whitespace-nowrap">
-                            {!isIncome ? fmtRupiah(t.amount) : "—"}
+                            {!isIncome ? fmtRupiah(t.amount) : "-"}
                           </td>
                         </tr>
                       );

@@ -314,7 +314,7 @@ export default function StudentAttendance({ student }) {
         </div>
       )}
 
-      {/* Check-in card — only shown when viewing the current month, not past history */}
+      {/* Check-in card - only shown when viewing the current month, not past history */}
       {isViewingCurrentMonth ? (
         <div
           style={{
@@ -562,7 +562,7 @@ export default function StudentAttendance({ student }) {
           }}
         >
           <FiCalendar style={{ fontSize: "1rem", flexShrink: 0 }} />
-          You're viewing past history. Check-in is only available for today —
+          You're viewing past history. Check-in is only available for today -
           switch back to the current month to check in.
         </div>
       )}

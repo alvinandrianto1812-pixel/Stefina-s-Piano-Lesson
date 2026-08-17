@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { FiLock, FiAlertCircle, FiX } from "react-icons/fi";
 
 const PALETTE = {
   bg: "#F8F6ED",
@@ -9,19 +10,19 @@ const PALETTE = {
   white: "#FFFFFF",
   surface: "#EEEADE",
   border: "#D5D0C0",
-  success: "#4CAF50",
-  warning: "#FF9800",
-  danger: "#F44336",
+  success: "#15803d",
+  warning: "#92400e",
+  danger: "#DC2626",
   muted: "#888880",
 };
 
 const STATUS_OPTIONS = ["hadir", "izin", "sakit", "alpha"];
 
 const STATUS_CONFIG = {
-  hadir: { label: "Hadir", color: PALETTE.success, bg: "#E8F5E9" },
-  izin: { label: "Izin", color: PALETTE.warning, bg: "#FFF3E0" },
-  sakit: { label: "Sakit", color: "#2196F3", bg: "#E3F2FD" },
-  alpha: { label: "Alpha", color: PALETTE.danger, bg: "#FFEBEE" },
+  hadir: { label: "Present", color: PALETTE.success, bg: "#E8F5E9" },
+  izin: { label: "Excused", color: PALETTE.warning, bg: "#FFF3E0" },
+  sakit: { label: "Sick", color: "#1e40af", bg: "#E3F2FD" },
+  alpha: { label: "Absent", color: PALETTE.danger, bg: "#FFEBEE" },
 };
 
 function toLocalDateString(date = new Date()) {
@@ -51,8 +52,6 @@ function dayLabel(d) {
   return d ? d.charAt(0).toUpperCase() + d.slice(1) : null;
 }
 
-// true = jadwal murid ini match tanggal terpilih, false = tidak match,
-// null = murid belum punya schedule_day (data lama, belum di-backfill)
 function isScheduledOn(student, dateStr) {
   if (!student.schedule_day) return null;
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -61,9 +60,9 @@ function isScheduledOn(student, dateStr) {
 }
 
 export default function TeacherAttendance({ teacher, students }) {
-  const [attendance, setAttendance] = useState({}); // { student_id: row }
+  const [attendance, setAttendance] = useState({});
   const [selectedDate, setSelectedDate] = useState(toLocalDateString());
-  const [saving, setSaving] = useState({}); // { student_id: bool }
+  const [saving, setSaving] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -79,7 +78,7 @@ export default function TeacherAttendance({ teacher, students }) {
       .eq("lesson_date", selectedDate);
 
     if (aErr) {
-      setError("Gagal load data absensi.");
+      setError("Failed to load attendance data.");
       setLoading(false);
       return;
     }
@@ -121,8 +120,8 @@ export default function TeacherAttendance({ teacher, students }) {
 
     if (upsertErr) {
       const msg = upsertErr.message.includes("row-level security")
-        ? "Absensi sudah terkunci atau bukan murid Anda."
-        : `Gagal simpan: ${upsertErr.message}`;
+        ? "This attendance record is locked or not one of your students."
+        : `Failed to save: ${upsertErr.message}`;
       setError(msg);
     } else {
       setAttendance((prev) => ({
@@ -166,10 +165,10 @@ export default function TeacherAttendance({ teacher, students }) {
       >
         <div>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
-            Input Absensi
+            Attendance Input
           </h2>
           <p style={{ margin: "4px 0 0", fontSize: 13, color: PALETTE.muted }}>
-            Override check-in murid · Lock H+1 jam 23:59
+            Override student check-ins · Locks the day after at 23:59
           </p>
         </div>
         <input
@@ -205,9 +204,9 @@ export default function TeacherAttendance({ teacher, students }) {
             fontSize: 13,
           }}
         >
-          <span>🔒</span>
+          <FiLock style={{ flexShrink: 0 }} />
           <span style={{ color: "#E65100", fontWeight: 600 }}>
-            Absensi tanggal ini sudah terkunci (melewati {tomorrow} jam 23:59).
+            Attendance for this date is locked (past {tomorrow} 23:59).
             Read-only.
           </span>
         </div>
@@ -229,7 +228,17 @@ export default function TeacherAttendance({ teacher, students }) {
             fontSize: 13,
           }}
         >
-          <span style={{ color: PALETTE.danger }}>⚠️ {error}</span>
+          <span
+            style={{
+              color: PALETTE.danger,
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            <FiAlertCircle style={{ flexShrink: 0 }} />
+            {error}
+          </span>
           <button
             onClick={() => setError(null)}
             style={{
@@ -241,7 +250,7 @@ export default function TeacherAttendance({ teacher, students }) {
               lineHeight: 1,
             }}
           >
-            ×
+            <FiX />
           </button>
         </div>
       )}
@@ -296,7 +305,7 @@ export default function TeacherAttendance({ teacher, students }) {
               {students.length - totalFilled}
             </div>
             <div style={{ fontSize: 12, color: PALETTE.muted, marginTop: 2 }}>
-              Belum
+              Pending
             </div>
           </div>
         </div>
@@ -305,7 +314,7 @@ export default function TeacherAttendance({ teacher, students }) {
       {/* Student List */}
       {loading ? (
         <div style={{ textAlign: "center", padding: 40, color: PALETTE.muted }}>
-          Memuat data...
+          Loading data…
         </div>
       ) : students.length === 0 ? (
         <div
@@ -317,7 +326,7 @@ export default function TeacherAttendance({ teacher, students }) {
             color: PALETTE.muted,
           }}
         >
-          Belum ada murid aktif terdaftar.
+          No active students registered yet.
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -395,7 +404,7 @@ export default function TeacherAttendance({ teacher, students }) {
                           borderRadius: 4,
                         }}
                       >
-                        jadwal hari ini
+                        today's schedule
                       </span>
                     )}
                     {scheduled === false && (
@@ -408,9 +417,9 @@ export default function TeacherAttendance({ teacher, students }) {
                           padding: "1px 6px",
                           borderRadius: 4,
                         }}
-                        title={`Jadwal tetap murid ini: ${dayLabel(student.schedule_day)}`}
+                        title={`This student's regular schedule: ${dayLabel(student.schedule_day)}`}
                       >
-                        bukan jadwal
+                        off-schedule
                       </span>
                     )}
                   </div>
@@ -449,12 +458,14 @@ export default function TeacherAttendance({ teacher, students }) {
 
                 {/* Lock indicator */}
                 {isRowLocked && (
-                  <span
-                    style={{ fontSize: 16, flexShrink: 0 }}
-                    title="Terkunci"
-                  >
-                    🔒
-                  </span>
+                  <FiLock
+                    style={{
+                      fontSize: 16,
+                      flexShrink: 0,
+                      color: PALETTE.muted,
+                    }}
+                    title="Locked"
+                  />
                 )}
               </div>
             );

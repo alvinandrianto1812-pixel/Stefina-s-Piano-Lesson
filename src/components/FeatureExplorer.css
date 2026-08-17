@@ -1,6 +1,6 @@
 /* FeatureExplorer.css */
 
-/* ── Outer container — defines scroll height ── */
+/* ── Outer container - defines scroll height ── */
 .fe-outer {
   position: relative;
   height: 400vh; /* 100vh × 4 features */
@@ -18,7 +18,7 @@
   z-index: 1;
 }
 
-/* ── Sticky wrapper — locks to viewport ── */
+/* ── Sticky wrapper - locks to viewport ── */
 .fe-sticky {
   position: sticky;
   top: 64px; /* navbar height */
@@ -445,7 +445,7 @@
   overflow-wrap: normal;
 }
 
-/* Mobile nav buttons — hidden on desktop */
+/* Mobile nav buttons - hidden on desktop */
 .fe-mobile-nav {
   display: none;
 }

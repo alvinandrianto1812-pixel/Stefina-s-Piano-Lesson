@@ -1,6 +1,16 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
+import {
+  FiAlertCircle,
+  FiX,
+  FiInbox,
+  FiClock,
+  FiChevronUp,
+  FiChevronDown,
+  FiEdit3,
+  FiTrash2,
+} from "react-icons/fi";
 
 const P = {
   bg: "#F8F6ED",
@@ -108,7 +118,7 @@ function ErrorBanner({ msg, onClose }) {
         fontSize: 13,
       }}
     >
-      <span style={{ color: "#F44336" }}>⚠️ {msg}</span>
+      <span style={{ color: "#F44336", display: "flex", alignItems: "center", gap: 6 }}><FiAlertCircle style={{ flexShrink: 0 }} />{msg}</span>
       <button
         onClick={onClose}
         style={{
@@ -119,7 +129,7 @@ function ErrorBanner({ msg, onClose }) {
           fontSize: 16,
         }}
       >
-        ×
+        <FiX />
       </button>
     </div>
   );
@@ -127,7 +137,7 @@ function ErrorBanner({ msg, onClose }) {
 function Loader() {
   return (
     <div style={{ textAlign: "center", padding: 40, color: "#888880" }}>
-      Memuat data...
+      Loading data…
     </div>
   );
 }
@@ -142,18 +152,18 @@ function Empty({ label }) {
         color: "#888880",
       }}
     >
-      <div style={{ fontSize: "2rem", marginBottom: 8 }}>📭</div>
+      <div style={{ fontSize: "2rem", marginBottom: 8, display: "flex", justifyContent: "center", color: "#888880" }}><FiInbox /></div>
       <p style={{ margin: 0, fontWeight: 600 }}>{label}</p>
     </div>
   );
 }
 
 const MOOD_OPTIONS = [
-  { value: "great", label: "😄 Semangat" },
-  { value: "good", label: "🙂 Baik" },
-  { value: "neutral", label: "😐 Biasa" },
-  { value: "tired", label: "😴 Lelah" },
-  { value: "struggling", label: "😓 Kesulitan" },
+  { value: "great", label: "Great" },
+  { value: "good", label: "Good" },
+  { value: "neutral", label: "Neutral" },
+  { value: "tired", label: "Tired" },
+  { value: "struggling", label: "Struggling" },
 ];
 
 function toLocalDateString(date = new Date()) {
@@ -304,7 +314,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
             Lesson Notes
           </h2>
           <p style={{ margin: "4px 0 0", fontSize: 13, color: P.muted }}>
-            Rekap sesi les per murid per tanggal
+            Session summary per student, per date
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -313,7 +323,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
             onChange={(e) => setSelectedStudent(e.target.value)}
             style={selectStyle}
           >
-            <option value="all">Semua Murid</option>
+            <option value="all">All Students</option>
             {students.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.full_name}
@@ -321,7 +331,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
             ))}
           </select>
           <button onClick={openNew} style={btnPrimary}>
-            + Lesson Baru
+            + New Lesson
           </button>
         </div>
       </div>
@@ -331,7 +341,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
       {showForm && (
         <Modal maxWidth={520} onClose={() => setShowForm(false)}>
           <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
-            {editTarget ? "Edit Lesson Note" : "Lesson Note Baru"}
+            {editTarget ? "Edit Lesson Note" : "New Lesson Note"}
           </h3>
 
           <div
@@ -343,7 +353,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
             }}
           >
             <div>
-              <label style={labelStyle}>Murid *</label>
+              <label style={labelStyle}>Student *</label>
               <select
                 value={form.student_id}
                 onChange={(e) => handleStudentChange(e.target.value)}
@@ -357,7 +367,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
               </select>
             </div>
             <div>
-              <label style={labelStyle}>Tanggal Les *</label>
+              <label style={labelStyle}>Lesson Date *</label>
               <input
                 type="date"
                 value={form.lesson_date}
@@ -373,7 +383,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
               />
             </div>
             <div>
-              <label style={labelStyle}>Durasi (menit)</label>
+              <label style={labelStyle}>Duration (minutes)</label>
               <input
                 type="number"
                 value={form.duration_minutes}
@@ -391,7 +401,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
               />
             </div>
             <div>
-              <label style={labelStyle}>Instrumen</label>
+              <label style={labelStyle}>Instrument</label>
               <input
                 value={form.instrument}
                 onChange={(e) =>
@@ -406,38 +416,38 @@ export default function TeacherLessonNotes({ teacher, students }) {
             </div>
           </div>
 
-          <label style={labelStyle}>Materi yang Diajarkan</label>
+          <label style={labelStyle}>Material Covered</label>
           <textarea
             value={form.material_covered}
             onChange={(e) =>
               setForm((f) => ({ ...f, material_covered: e.target.value }))
             }
             rows={3}
-            placeholder="mis. Scale C mayor, chord progression I-IV-V..."
+            placeholder="e.g. C major scale, I-IV-V chord progression..."
             style={{ ...inputStyle, resize: "vertical", marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>PR / Tugas</label>
+          <label style={labelStyle}>Homework</label>
           <textarea
             value={form.homework}
             onChange={(e) =>
               setForm((f) => ({ ...f, homework: e.target.value }))
             }
             rows={2}
-            placeholder="mis. Latihan scale 10 menit/hari..."
+            placeholder="e.g. Practice scales 10 minutes/day..."
             style={{ ...inputStyle, resize: "vertical", marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>Catatan Tambahan</label>
+          <label style={labelStyle}>Additional Notes</label>
           <textarea
             value={form.notes}
             onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
             rows={2}
-            placeholder="Observasi, progress, hal perlu diperhatikan..."
+            placeholder="Observations, progress, things to watch for..."
             style={{ ...inputStyle, resize: "vertical", marginBottom: 12 }}
           />
 
-          <label style={labelStyle}>Mood Murid</label>
+          <label style={labelStyle}>Student's Mood</label>
           <div
             style={{
               display: "flex",
@@ -476,14 +486,14 @@ export default function TeacherLessonNotes({ teacher, students }) {
 
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             <button onClick={() => setShowForm(false)} style={btnSecondary}>
-              Batal
+              Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={saving || !form.student_id || !form.lesson_date}
               style={btnPrimary}
             >
-              {saving ? "Menyimpan…" : "Simpan"}
+              {saving ? "Saving…" : "Save"}
             </button>
           </div>
         </Modal>
@@ -492,17 +502,17 @@ export default function TeacherLessonNotes({ teacher, students }) {
       {deleteId && (
         <Modal maxWidth={360} onClose={() => setDeleteId(null)}>
           <p style={{ margin: "0 0 1rem", fontWeight: 600 }}>
-            Hapus lesson note ini?
+            Delete this lesson note?
           </p>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             <button onClick={() => setDeleteId(null)} style={btnSecondary}>
-              Batal
+              Cancel
             </button>
             <button
               onClick={() => handleDelete(deleteId)}
               style={{ ...btnPrimary, background: P.danger }}
             >
-              Hapus
+              Delete
             </button>
           </div>
         </Modal>
@@ -511,7 +521,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
       {loading ? (
         <Loader />
       ) : notes.length === 0 ? (
-        <Empty label="Belum ada lesson note." />
+        <Empty label="No lesson notes yet." />
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {notes.map((n) => {
@@ -547,7 +557,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
                       <span style={badge("#EEF2FF", "#4F46E5")}>
                         {new Date(
                           n.lesson_date + "T00:00:00",
-                        ).toLocaleDateString("id-ID", {
+                        ).toLocaleDateString("en-GB", {
                           day: "numeric",
                           month: "short",
                           year: "numeric",
@@ -560,7 +570,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
                       )}
                       {n.duration_minutes && (
                         <span style={{ fontSize: 11, color: P.muted }}>
-                          ⏱ {n.duration_minutes} mnt
+                          <FiClock style={{ fontSize: 10, verticalAlign: "-1px" }} /> {n.duration_minutes} min
                         </span>
                       )}
                       {moodLabel && (
@@ -595,16 +605,16 @@ export default function TeacherLessonNotes({ teacher, students }) {
                       onClick={() => setExpandedId(isExpanded ? null : n.id)}
                       style={{ ...btnIcon, fontSize: 12 }}
                     >
-                      {isExpanded ? "▲" : "▼"}
+                      {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
                     </button>
                     <button onClick={() => openEdit(n)} style={btnIcon}>
-                      ✏️
+                      <FiEdit3 />
                     </button>
                     <button
                       onClick={() => setDeleteId(n.id)}
                       style={{ ...btnIcon, color: P.danger }}
                     >
-                      🗑️
+                      <FiTrash2 />
                     </button>
                   </div>
                 </div>
@@ -621,15 +631,15 @@ export default function TeacherLessonNotes({ teacher, students }) {
                     }}
                   >
                     {n.material_covered && (
-                      <DetailRow label="Materi" value={n.material_covered} />
+                      <DetailRow label="Material" value={n.material_covered} />
                     )}
                     {n.homework && (
-                      <DetailRow label="PR / Tugas" value={n.homework} />
+                      <DetailRow label="Homework" value={n.homework} />
                     )}
-                    {n.notes && <DetailRow label="Catatan" value={n.notes} />}
+                    {n.notes && <DetailRow label="Notes" value={n.notes} />}
                     <p style={{ margin: 0, fontSize: 11, color: P.muted }}>
-                      Dibuat{" "}
-                      {new Date(n.created_at).toLocaleDateString("id-ID", {
+                      Created{" "}
+                      {new Date(n.created_at).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",

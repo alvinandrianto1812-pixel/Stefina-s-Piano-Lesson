@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import { FiCalendar, FiCreditCard, FiStar } from "react-icons/fi";
 
 const EMPTY_EV = {
   title: "",
@@ -16,7 +17,6 @@ const EMPTY_EV = {
   tags: "",
   highlight: false,
   is_published: true,
-  // ✅ BARU
   is_paid: false,
   price: "",
   max_capacity: "",
@@ -76,8 +76,7 @@ export default function AdminEvents({ onCountUpdate }) {
   const saveEvent = async (e) => {
     e.preventDefault();
 
-    // ✅ Tambah log untuk debug
-    console.log("evForm saat save:", evForm);
+    console.log("evForm on save:", evForm);
 
     const payload = {
       title: evForm.title.trim(),
@@ -89,7 +88,6 @@ export default function AdminEvents({ onCountUpdate }) {
       location_detail: evForm.location_detail?.trim() || null,
       city: evForm.city?.trim() || null,
       description: evForm.description?.trim() || null,
-      // ✅ Guard tags
       tags:
         typeof evForm.tags === "string" && evForm.tags.trim()
           ? evForm.tags
@@ -100,7 +98,6 @@ export default function AdminEvents({ onCountUpdate }) {
       highlight: evForm.highlight,
       is_published: evForm.is_published,
       is_paid: evForm.is_paid,
-      // ✅ Guard price & max_capacity
       price:
         evForm.is_paid && evForm.price !== "" && evForm.price !== null
           ? parseFloat(evForm.price)
@@ -111,7 +108,7 @@ export default function AdminEvents({ onCountUpdate }) {
           : null,
     };
 
-    console.log("payload yang dikirim:", payload);
+    console.log("payload being sent:", payload);
 
     let error;
     if (evEditing) {
@@ -125,7 +122,7 @@ export default function AdminEvents({ onCountUpdate }) {
 
     if (error) {
       console.error("Supabase error detail:", error);
-      toast.error("Gagal simpan: " + error.message);
+      toast.error("Failed to save: " + error.message);
       return;
     }
 
@@ -134,18 +131,18 @@ export default function AdminEvents({ onCountUpdate }) {
   };
 
   const deleteEvent = async (ev) => {
-    if (!window.confirm(`Hapus event "${ev.title}"? Tidak bisa dibatalkan.`))
+    if (!window.confirm(`Delete event "${ev.title}"? This cannot be undone.`))
       return;
     const { error } = await supabase.from("events").delete().eq("id", ev.id);
-    if (error) toast.error("Gagal hapus: " + error.message);
+    if (error) toast.error("Failed to delete: " + error.message);
     else await fetchEvents();
   };
 
   const toggleEventPublish = async (ev) => {
-    const actionDesc = ev.is_published ? "sembunyikan" : "publikasikan";
+    const actionDesc = ev.is_published ? "hide" : "publish";
     if (
       !window.confirm(
-        `Apakah Anda yakin ingin ${actionDesc} event "${ev.title}"?`,
+        `Are you sure you want to ${actionDesc} event "${ev.title}"?`,
       )
     )
       return;
@@ -159,7 +156,7 @@ export default function AdminEvents({ onCountUpdate }) {
       .update({ is_published: !ev.is_published })
       .eq("id", ev.id);
     if (error) {
-      toast.error("Gagal memperbarui status: " + error.message);
+      toast.error("Failed to update status: " + error.message);
       setEventsData((prev) =>
         prev.map((item) =>
           item.id === ev.id ? { ...item, is_published: ev.is_published } : item,
@@ -171,7 +168,7 @@ export default function AdminEvents({ onCountUpdate }) {
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-800">Daftar Events</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Events</h2>
         <div className="flex gap-2">
           <button
             onClick={fetchEvents}
@@ -183,17 +180,19 @@ export default function AdminEvents({ onCountUpdate }) {
             onClick={openAddEvent}
             className="px-4 py-1.5 rounded-full bg-[#272925] text-[#F8F6ED] text-xs font-semibold hover:bg-[#50553C] transition"
           >
-            + Tambah Event
+            + Add Event
           </button>
         </div>
       </div>
 
       {evLoading ? (
-        <div className="p-12 text-center text-slate-500">Memuat events…</div>
+        <div className="p-12 text-center text-slate-500">Loading events…</div>
       ) : eventsData.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
-          <div className="text-4xl mb-3">📅</div>
-          <p>Belum ada event. Tambahkan yang pertama!</p>
+          <div className="text-4xl mb-3 flex justify-center">
+            <FiCalendar />
+          </div>
+          <p>No events yet. Add the first one!</p>
         </div>
       ) : (
         <div className="border rounded-xl overflow-hidden bg-white shadow-sm">
@@ -204,12 +203,12 @@ export default function AdminEvents({ onCountUpdate }) {
             >
               <thead className="bg-slate-50 border-b">
                 <tr>
-                  <th className="p-3 font-semibold text-slate-700">Tanggal</th>
-                  <th className="p-3 font-semibold text-slate-700">Judul</th>
-                  <th className="p-3 font-semibold text-slate-700">Lokasi</th>
+                  <th className="p-3 font-semibold text-slate-700">Date</th>
+                  <th className="p-3 font-semibold text-slate-700">Title</th>
+                  <th className="p-3 font-semibold text-slate-700">Location</th>
                   <th className="p-3 font-semibold text-slate-700">Status</th>
                   <th className="p-3 font-semibold text-slate-700 text-center">
-                    Aksi
+                    Action
                   </th>
                 </tr>
               </thead>
@@ -217,7 +216,7 @@ export default function AdminEvents({ onCountUpdate }) {
                 {eventsData.map((ev) => (
                   <tr key={ev.id} className="hover:bg-slate-50/50">
                     <td className="p-3 align-top whitespace-nowrap text-slate-600 text-xs">
-                      {ev.event_date || "—"}
+                      {ev.event_date || "-"}
                     </td>
                     <td className="p-3 align-top">
                       <p className="font-semibold text-slate-800">{ev.title}</p>
@@ -240,7 +239,7 @@ export default function AdminEvents({ onCountUpdate }) {
                       )}
                     </td>
                     <td className="p-3 align-top text-xs text-slate-600">
-                      {ev.location || "—"}
+                      {ev.location || "-"}
                       {ev.city && (
                         <span className="text-slate-400"> · {ev.city}</span>
                       )}
@@ -254,14 +253,28 @@ export default function AdminEvents({ onCountUpdate }) {
                       </button>
                       {ev.highlight && (
                         <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-yellow-100 text-yellow-700">
-                          ★ Featured
+                          <FiStar
+                            style={{
+                              display: "inline",
+                              fontSize: "0.7em",
+                              marginRight: "2px",
+                            }}
+                          />
+                          Featured
                         </span>
                       )}
                       {ev.is_paid && (
                         <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-700">
-                          💳 Paid{" "}
+                          <FiCreditCard
+                            style={{
+                              display: "inline",
+                              fontSize: "0.7em",
+                              marginRight: "2px",
+                            }}
+                          />
+                          Paid{" "}
                           {ev.price
-                            ? `· Rp ${Number(ev.price).toLocaleString("id-ID")}`
+                            ? `· Rp ${Number(ev.price).toLocaleString("en-GB")}`
                             : ""}
                         </span>
                       )}
@@ -278,7 +291,7 @@ export default function AdminEvents({ onCountUpdate }) {
                           onClick={() => deleteEvent(ev)}
                           className="px-3 py-1.5 rounded text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                         >
-                          Hapus
+                          Delete
                         </button>
                       </div>
                     </td>
@@ -308,7 +321,7 @@ export default function AdminEvents({ onCountUpdate }) {
                 color: "#272925",
               }}
             >
-              {evEditing ? "Edit Event" : "Tambah Event Baru"}
+              {evEditing ? "Edit Event" : "Add New Event"}
             </h3>
           </div>
           <form
@@ -317,7 +330,7 @@ export default function AdminEvents({ onCountUpdate }) {
           >
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Judul *
+                Title *
               </label>
               <input
                 required
@@ -326,7 +339,7 @@ export default function AdminEvents({ onCountUpdate }) {
                   setEvForm((s) => ({ ...s, title: e.target.value }))
                 }
                 className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                placeholder="Nama event"
+                placeholder="Event name"
               />
             </div>
             <div className="md:col-span-2">
@@ -344,7 +357,7 @@ export default function AdminEvents({ onCountUpdate }) {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Tanggal
+                Date
               </label>
               <input
                 type="date"
@@ -358,7 +371,7 @@ export default function AdminEvents({ onCountUpdate }) {
             <div className="flex gap-2">
               <div className="flex-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Mulai
+                  Start
                 </label>
                 <input
                   value={evForm.time_start}
@@ -371,7 +384,7 @@ export default function AdminEvents({ onCountUpdate }) {
               </div>
               <div className="flex-1">
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Selesai
+                  End
                 </label>
                 <input
                   value={evForm.time_end}
@@ -385,7 +398,7 @@ export default function AdminEvents({ onCountUpdate }) {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Lokasi
+                Location
               </label>
               <input
                 value={evForm.location}
@@ -398,7 +411,7 @@ export default function AdminEvents({ onCountUpdate }) {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Detail Lokasi
+                Location Detail
               </label>
               <input
                 value={evForm.location_detail}
@@ -414,7 +427,7 @@ export default function AdminEvents({ onCountUpdate }) {
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Kota
+                City
               </label>
               <input
                 value={evForm.city}
@@ -426,7 +439,7 @@ export default function AdminEvents({ onCountUpdate }) {
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Deskripsi
+                Description
               </label>
               <textarea
                 rows={3}
@@ -435,14 +448,14 @@ export default function AdminEvents({ onCountUpdate }) {
                   setEvForm((s) => ({ ...s, description: e.target.value }))
                 }
                 className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
-                placeholder="Deskripsi singkat event"
+                placeholder="Brief event description"
               />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Tags{" "}
                 <span className="text-slate-400 font-normal">
-                  (pisahkan dengan koma)
+                  (comma-separated)
                 </span>
               </label>
               <input
@@ -469,14 +482,14 @@ export default function AdminEvents({ onCountUpdate }) {
                   }
                   className="rounded"
                 />
-                Event Berbayar
+                Paid Event
               </label>
 
               {evForm.is_paid && (
                 <div className="flex gap-3 pt-1">
                   <div className="flex-1">
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      Harga (Rp)
+                      Price (Rp)
                     </label>
                     <input
                       type="number"
@@ -491,7 +504,7 @@ export default function AdminEvents({ onCountUpdate }) {
                   </div>
                   <div className="flex-1">
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      Kapasitas Maks
+                      Max Capacity
                     </label>
                     <input
                       type="number"
@@ -511,7 +524,7 @@ export default function AdminEvents({ onCountUpdate }) {
               )}
             </div>
 
-            {/* Checkboxes Published & Featured — tidak berubah */}
+            {/* Published & Featured checkboxes */}
             <div className="flex items-center gap-6">
               <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
                 <input
@@ -536,7 +549,14 @@ export default function AdminEvents({ onCountUpdate }) {
                   }
                   className="rounded"
                 />
-                ★ Featured
+                <FiStar
+                  style={{
+                    display: "inline",
+                    fontSize: "0.85em",
+                    marginRight: "2px",
+                  }}
+                />
+                Featured
               </label>
             </div>
             <div className="md:col-span-2 flex justify-end gap-3 pt-2 border-t">
@@ -545,13 +565,13 @@ export default function AdminEvents({ onCountUpdate }) {
                 onClick={() => setEvModal(false)}
                 className="px-5 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="submit"
                 className="px-6 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold hover:bg-[#50553C] transition"
               >
-                {evEditing ? "Simpan Perubahan" : "Tambah Event"}
+                {evEditing ? "Save Changes" : "Add Event"}
               </button>
             </div>
           </form>

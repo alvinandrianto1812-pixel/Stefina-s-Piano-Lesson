@@ -85,7 +85,7 @@ INSERT INTO public.teachers (name, title, instrument, credentials, quote, photo_
   'Senior Teacher',
   'Cello & Piano',
   ARRAY['Bachelor''s Degree in Music Education'],
-  'My goal is to help students to make music as a safe space to grow and express themselves, as well as to guide them to find their own identity through every notes they play — not only to gain skill, but to actually feel it by heart.',
+  'My goal is to help students to make music as a safe space to grow and express themselves, as well as to guide them to find their own identity through every notes they play, not only to gain skill, but to actually feel it by heart.',
   NULL,
   ARRAY['Cello', 'Piano', 'Expressive Learning'],
   ARRAY[]::text[],

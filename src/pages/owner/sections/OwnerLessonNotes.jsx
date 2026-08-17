@@ -25,7 +25,7 @@ export default function OwnerLessonNotes() {
 
   useEffect(() => {
     fetchNotes();
-  }, [filterBulan]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filterBulan]); 
 
   const fetchNotes = async () => {
     if (!/^\d{4}-\d{2}$/.test(filterBulan)) return;
@@ -51,7 +51,6 @@ export default function OwnerLessonNotes() {
 
       setNotes(data || []);
 
-      // Extract unique teachers dari hasil fetch — tidak perlu query tambahan
       const teacherMap = {};
       for (const n of data || []) {
         if (n.teachers?.id) teacherMap[n.teachers.id] = n.teachers.name;
@@ -86,7 +85,6 @@ export default function OwnerLessonNotes() {
           />
         </div>
 
-        {/* Filter teacher — muncul kalau ada 2+ guru */}
         {teachers.length > 1 && (
           <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
             <button
@@ -123,7 +121,7 @@ export default function OwnerLessonNotes() {
         <p style={{ fontSize: "0.8rem", color: "#64748B", margin: 0 }}>
           {filtered.length} catatan ditemukan
           {selectedTeacher !== "all" &&
-            ` — ${teachers.find((t) => t.id === selectedTeacher)?.name}`}
+            ` - ${teachers.find((t) => t.id === selectedTeacher)?.name}`}
         </p>
       )}
 
@@ -167,10 +165,10 @@ export default function OwnerLessonNotes() {
                 >
                   <div>
                     <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "#272925" }}>
-                      {note.students?.full_name || "—"}
+                      {note.students?.full_name || "-"}
                     </p>
                     <p style={{ margin: "0.1rem 0 0", fontSize: "0.73rem", color: "#64748B" }}>
-                      Guru: {note.teachers?.name || "—"}
+                      Guru: {note.teachers?.name || "-"}
                       {note.instrument && ` · ${note.instrument}`}
                       {note.duration_minutes && ` · ${note.duration_minutes} menit`}
                     </p>

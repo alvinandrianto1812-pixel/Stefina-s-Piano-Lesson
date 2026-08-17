@@ -1,5 +1,6 @@
-// src/pages/teacher/sections/TeacherDashboard.jsx
-export default function TeacherDashboard({ teacher, students }) {
+import { FiUsers, FiMusic } from "react-icons/fi";
+
+export default function TeacherDashboard({ students }) {
   const activeCount = students.length;
   const instruments = [
     ...new Set(students.map((s) => s.instrument).filter(Boolean)),
@@ -15,11 +16,11 @@ export default function TeacherDashboard({ teacher, students }) {
           gap: "1rem",
         }}
       >
-        <StatCard label="Total Murid Aktif" value={activeCount} icon="👨‍🎓" />
+        <StatCard label="Active Students" value={activeCount} Icon={FiUsers} />
         <StatCard
-          label="Instrumen Diajar"
+          label="Instruments Taught"
           value={instruments.join(", ") || "-"}
-          icon="🎸"
+          Icon={FiMusic}
           small
         />
       </div>
@@ -48,7 +49,7 @@ export default function TeacherDashboard({ teacher, students }) {
               color: "#272925",
             }}
           >
-            Daftar Murid
+            Student List
           </h3>
         </div>
 
@@ -56,13 +57,13 @@ export default function TeacherDashboard({ teacher, students }) {
           <div
             style={{ padding: "2rem", textAlign: "center", color: "#94A3B8" }}
           >
-            Belum ada murid yang assigned.
+            No students assigned yet.
           </div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ background: "#F8F6ED" }}>
-                {["Nama", "Instrumen", "Level", "Billing"].map((h) => (
+                {["Name", "Instrument", "Level", "Billing"].map((h) => (
                   <th
                     key={h}
                     style={{
@@ -124,7 +125,7 @@ export default function TeacherDashboard({ teacher, students }) {
                       color: "#50553C",
                     }}
                   >
-                    Tgl {s.billing_date ?? "-"}
+                    {s.billing_date ? `Day ${s.billing_date}` : "-"}
                   </td>
                 </tr>
               ))}
@@ -136,7 +137,8 @@ export default function TeacherDashboard({ teacher, students }) {
   );
 }
 
-function StatCard({ label, value, icon, small }) {
+function StatCard(props) {
+  const { label, value, small } = props;
   return (
     <div
       style={{
@@ -147,7 +149,11 @@ function StatCard({ label, value, icon, small }) {
         border: "1px solid rgba(39,41,37,0.07)",
       }}
     >
-      <div style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{icon}</div>
+      <div
+        style={{ fontSize: "1.5rem", marginBottom: "0.5rem", color: "#50553C" }}
+      >
+        <props.Icon />
+      </div>
       <p
         style={{
           margin: 0,

@@ -73,7 +73,7 @@ function InfoCard({ icon, label, value, accent = "#272925" }) {
             lineHeight: 1.3,
           }}
         >
-          {value || "—"}
+          {value || "-"}
         </p>
       </div>
     </div>

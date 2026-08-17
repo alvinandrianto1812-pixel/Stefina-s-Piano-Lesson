@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import { FiUsers, FiCamera, FiMusic } from "react-icons/fi";
 
 const BUCKET = "media-gallery";
 const TEACHERS_FOLDER = "teachers";
@@ -137,12 +138,12 @@ export default function AdminTeachers() {
       await fetchTeachers();
       toast.success(
         teacherEditing
-          ? "Teacher berhasil diperbarui."
-          : "Teacher berhasil ditambahkan.",
+          ? "Teacher updated successfully."
+          : "Teacher added successfully.",
       );
     } catch (err) {
       console.error(err);
-      toast.error("Gagal simpan: " + err.message);
+      toast.error("Failed to save: " + err.message);
     } finally {
       setTeacherUploading(false);
     }
@@ -151,7 +152,7 @@ export default function AdminTeachers() {
   const deleteTeacher = async (t) => {
     if (
       !window.confirm(
-        `Hapus teacher "${t.name}"? Tindakan ini tidak bisa dibatalkan.`,
+        `Delete teacher "${t.name}"? This action cannot be undone.`,
       )
     )
       return;
@@ -165,22 +166,21 @@ export default function AdminTeachers() {
       const { error } = await supabase.from("teachers").delete().eq("id", t.id);
       if (error) throw error;
       await fetchTeachers();
-      toast.success("Teacher berhasil dihapus.");
+      toast.success("Teacher deleted successfully.");
     } catch (err) {
-      toast.error("Gagal hapus: " + err.message);
+      toast.error("Failed to delete: " + err.message);
     }
   };
 
   const toggleTeacherPublish = async (t) => {
-    const actionDesc = t.is_published ? "sembunyikan" : "publikasikan";
+    const actionDesc = t.is_published ? "hide" : "publish";
     if (
       !window.confirm(
-        `Apakah Anda yakin ingin ${actionDesc} teacher "${t.name}"?`,
+        `Are you sure you want to ${actionDesc} teacher "${t.name}"?`,
       )
     )
       return;
 
-    // Optimistic update
     setTeachersData((prev) =>
       prev.map((item) =>
         item.id === t.id ? { ...item, is_published: !t.is_published } : item,
@@ -193,7 +193,7 @@ export default function AdminTeachers() {
       .eq("id", t.id);
 
     if (error) {
-      toast.error("Gagal memperbarui status: " + error.message);
+      toast.error("Failed to update status: " + error.message);
       setTeachersData((prev) =>
         prev.map((item) =>
           item.id === t.id ? { ...item, is_published: t.is_published } : item,
@@ -205,9 +205,7 @@ export default function AdminTeachers() {
   return (
     <section className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-800">
-          Daftar Teachers
-        </h2>
+        <h2 className="text-lg font-semibold text-slate-800">Teachers</h2>
         <div className="flex gap-2">
           <button
             onClick={fetchTeachers}
@@ -219,17 +217,19 @@ export default function AdminTeachers() {
             onClick={openAddTeacher}
             className="px-4 py-1.5 rounded-full bg-[#272925] text-[#F8F6ED] text-xs font-semibold hover:bg-[#50553C] transition"
           >
-            + Tambah Teacher
+            + Add Teacher
           </button>
         </div>
       </div>
 
       {teachersLoading ? (
-        <div className="p-12 text-center text-slate-500">Memuat teachers…</div>
+        <div className="p-12 text-center text-slate-500">Loading teachers…</div>
       ) : teachersData.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
-          <div className="text-4xl mb-3">👩‍🏫</div>
-          <p>Belum ada teacher. Tambahkan yang pertama!</p>
+          <div className="text-4xl mb-3 flex justify-center">
+            <FiUsers />
+          </div>
+          <p>No teachers yet. Add the first one!</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -238,7 +238,7 @@ export default function AdminTeachers() {
               key={t.id}
               className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col"
             >
-              {/* Foto */}
+              {/* Photo */}
               <div className="relative w-full aspect-square bg-slate-100 overflow-hidden">
                 {t.photo_url ? (
                   <img
@@ -267,7 +267,7 @@ export default function AdminTeachers() {
                       : "bg-slate-200 text-slate-600"
                   }`}
                 >
-                  {t.is_published ? "Publik" : "Draft"}
+                  {t.is_published ? "Public" : "Draft"}
                 </div>
               </div>
 
@@ -282,7 +282,11 @@ export default function AdminTeachers() {
                   </p>
                   {t.instrument && (
                     <p className="text-xs text-slate-500 mt-0.5">
-                      🎹 {t.instrument}
+                      <FiMusic
+                        className="inline mr-1"
+                        style={{ fontSize: "0.85em" }}
+                      />
+                      {t.instrument}
                     </p>
                   )}
                 </div>
@@ -307,7 +311,7 @@ export default function AdminTeachers() {
                         : "bg-green-50 text-green-700 hover:bg-green-100"
                     }`}
                   >
-                    {t.is_published ? "Sembunyikan" : "Publikasikan"}
+                    {t.is_published ? "Hide" : "Publish"}
                   </button>
                   <button
                     onClick={() => openEditTeacher(t)}
@@ -319,7 +323,7 @@ export default function AdminTeachers() {
                     onClick={() => deleteTeacher(t)}
                     className="px-3 py-1.5 rounded text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                   >
-                    Hapus
+                    Delete
                   </button>
                 </div>
               </div>
@@ -340,17 +344,17 @@ export default function AdminTeachers() {
                 color: "#272925",
               }}
             >
-              {teacherEditing ? "Edit Teacher" : "Tambah Teacher Baru"}
+              {teacherEditing ? "Edit Teacher" : "Add New Teacher"}
             </h3>
           </div>
           <form
             onSubmit={saveTeacher}
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            {/* Foto */}
+            {/* Photo */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Foto Teacher
+                Teacher Photo
               </label>
               <div className="flex gap-4 items-start">
                 <div className="w-24 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0 flex items-center justify-center">
@@ -361,7 +365,7 @@ export default function AdminTeachers() {
                       className="w-full h-full object-cover object-top"
                     />
                   ) : (
-                    <span className="text-slate-400 text-2xl">📷</span>
+                    <FiCamera className="text-slate-400 text-2xl" />
                   )}
                 </div>
                 <div className="flex-1">
@@ -378,23 +382,23 @@ export default function AdminTeachers() {
                     className="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-[#272925] file:text-[#F8F6ED] hover:file:bg-[#50553C] cursor-pointer"
                   />
                   <p className="text-xs text-slate-400 mt-1.5">
-                    JPG, PNG, WebP. Disimpan ke folder{" "}
+                    JPG, PNG, WebP. Saved to the{" "}
                     <code className="bg-slate-100 px-1 rounded">teachers/</code>{" "}
-                    di Storage.
+                    folder in Storage.
                   </p>
                   {teacherEditing?.photo_url && !teacherPhotoFile && (
                     <p className="text-xs text-slate-400 mt-1">
-                      Biarkan kosong untuk mempertahankan foto lama.
+                      Leave empty to keep the current photo.
                     </p>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Nama */}
+            {/* Name */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Nama *
+                Name *
               </label>
               <input
                 required
@@ -403,14 +407,14 @@ export default function AdminTeachers() {
                   setTeacherForm((s) => ({ ...s, name: e.target.value }))
                 }
                 className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                placeholder="Contoh: Stefina Wibisono"
+                placeholder="e.g. Stefina Wibisono"
               />
             </div>
 
             {/* Title */}
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Title / Jabatan
+                Title / Position
               </label>
               <input
                 value={teacherForm.title}
@@ -425,7 +429,7 @@ export default function AdminTeachers() {
             {/* Instrument */}
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Instrumen
+                Instrument
               </label>
               <input
                 value={teacherForm.instrument}
@@ -445,7 +449,7 @@ export default function AdminTeachers() {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Credentials{" "}
                 <span className="text-slate-400 font-normal">
-                  (1 baris = 1 credential)
+                  (1 line = 1 credential)
                 </span>
               </label>
               <textarea
@@ -467,7 +471,7 @@ export default function AdminTeachers() {
             {/* Quote */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Quote / Filosofi
+                Quote / Philosophy
               </label>
               <textarea
                 rows={3}
@@ -476,7 +480,7 @@ export default function AdminTeachers() {
                   setTeacherForm((s) => ({ ...s, quote: e.target.value }))
                 }
                 className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition resize-none"
-                placeholder="Kata-kata inspiratif dari teacher..."
+                placeholder="Inspirational words from the teacher..."
               />
             </div>
 
@@ -485,7 +489,7 @@ export default function AdminTeachers() {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Tags{" "}
                 <span className="text-slate-400 font-normal">
-                  (pisahkan dengan koma)
+                  (comma-separated)
                 </span>
               </label>
               <input
@@ -503,7 +507,7 @@ export default function AdminTeachers() {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Notes{" "}
                 <span className="text-slate-400 font-normal">
-                  (1 baris = 1 note)
+                  (1 line = 1 note)
                 </span>
               </label>
               <textarea
@@ -521,10 +525,10 @@ export default function AdminTeachers() {
             <div className="flex flex-col gap-3">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Urutan Tampil
+                  Display Order
                   {!teacherEditing && (
                     <span className="ml-1 text-xs text-green-600 font-normal">
-                      (otomatis)
+                      (automatic)
                     </span>
                   )}
                 </label>
@@ -547,8 +551,8 @@ export default function AdminTeachers() {
                 />
                 <p className="text-xs text-slate-400 mt-1">
                   {teacherEditing
-                    ? "Ubah angka untuk mengatur urutan tampil. Angka kecil = tampil lebih awal."
-                    : "Otomatis dilanjutkan dari teacher terakhir. Edit setelah disimpan jika perlu."}
+                    ? "Change the number to set display order. Lower numbers appear first."
+                    : "Automatically continues from the last teacher. Edit after saving if needed."}
                 </p>
               </div>
               <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer select-none">
@@ -563,7 +567,7 @@ export default function AdminTeachers() {
                   }
                   className="rounded"
                 />
-                Published (tampil di website)
+                Published (visible on the website)
               </label>
             </div>
 
@@ -574,7 +578,7 @@ export default function AdminTeachers() {
                 onClick={() => setTeacherModal(false)}
                 className="px-5 py-2 rounded-full border text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="submit"
@@ -582,10 +586,10 @@ export default function AdminTeachers() {
                 className="px-6 py-2 rounded-full bg-[#272925] text-[#F8F6ED] text-sm font-semibold hover:bg-[#50553C] transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {teacherUploading
-                  ? "Menyimpan…"
+                  ? "Saving…"
                   : teacherEditing
-                    ? "Simpan Perubahan"
-                    : "Tambah Teacher"}
+                    ? "Save Changes"
+                    : "Add Teacher"}
               </button>
             </div>
           </form>

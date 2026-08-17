@@ -527,7 +527,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Hamburger — GSAP animated */}
+          {/* Hamburger - GSAP animated */}
           <button
             className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-slate-700 hover:text-olive"
             onClick={toggleMenu}
@@ -567,7 +567,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Mobile menu — always rendered, shown/hidden via GSAP */}
+        {/* Mobile menu - always rendered, shown/hidden via GSAP */}
         <div
           ref={mobileMenuRef}
           className="md:hidden bg-white/97 backdrop-blur-sm px-4 pb-5 pt-2 space-y-1 border-t border-[#E8E0CC]"

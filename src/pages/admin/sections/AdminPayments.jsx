@@ -64,40 +64,31 @@ export default function AdminPayments({ onStatsUpdate }) {
   const fmtPreferredSchedule = (dayRaw, timeRaw) => {
     const day = (dayRaw ?? "").toString().trim();
     const time = (timeRaw ?? "").toString().trim();
-    const mapHari = {
-      mon: "Senin",
-      monday: "Senin",
-      senin: "Senin",
-      tue: "Selasa",
-      tuesday: "Selasa",
-      selasa: "Selasa",
-      wed: "Rabu",
-      wednesday: "Rabu",
-      rabu: "Rabu",
-      thu: "Kamis",
-      thursday: "Kamis",
-      kamis: "Kamis",
-      fri: "Jumat",
-      friday: "Jumat",
-      jumat: "Jumat",
-      sat: "Sabtu",
-      saturday: "Sabtu",
-      sabtu: "Sabtu",
-      sun: "Minggu",
-      sunday: "Minggu",
-      minggu: "Minggu",
+    const dayMap = {
+      mon: "Monday",
+      monday: "Monday",
+      tue: "Tuesday",
+      tuesday: "Tuesday",
+      wed: "Wednesday",
+      wednesday: "Wednesday",
+      thu: "Thursday",
+      thursday: "Thursday",
+      fri: "Friday",
+      friday: "Friday",
+      sat: "Saturday",
+      saturday: "Saturday",
+      sun: "Sunday",
+      sunday: "Sunday",
     };
-    const hari = mapHari[(day || "").toLowerCase()] || day || "";
+    const dayLabel = dayMap[(day || "").toLowerCase()] || day || "";
     const parts = [];
-    if (hari) parts.push(hari);
+    if (dayLabel) parts.push(dayLabel);
     if (time) parts.push(time);
     return parts.join(", ");
   };
 
-  // Buka bukti pembayaran via signed URL (bucket private)
   const handleViewProof = async (proofUrl) => {
     if (!proofUrl) return;
-    // Extract storage path: support old (full URL) dan new (path-only)
     let storagePath = proofUrl;
     if (proofUrl.startsWith("http")) {
       const parts = proofUrl.split(`/${PROOF_BUCKET}/`);
@@ -109,37 +100,37 @@ export default function AdminPayments({ onStatsUpdate }) {
     }
     const { data, error } = await supabase.storage
       .from(PROOF_BUCKET)
-      .createSignedUrl(storagePath, 3600); // valid 1 jam
+      .createSignedUrl(storagePath, 3600);
     if (error) {
-      toast.error("Gagal membuka bukti: " + error.message);
+      toast.error("Failed to open proof: " + error.message);
       return;
     }
     window.open(data.signedUrl, "_blank");
   };
 
   const verifyPayment = async (paymentId) => {
-    if (!window.confirm("Verifikasi pembayaran ini?")) return;
+    if (!window.confirm("Verify this payment?")) return;
     const { error } = await supabase
       .from("payments")
       .update({ status: "verified" })
       .eq("id", paymentId);
-    if (error) toast.error("Gagal verifikasi: " + error.message);
+    if (error) toast.error("Verification failed: " + error.message);
     else {
       await fetchAll();
-      toast.success("Pembayaran terverifikasi.");
+      toast.success("Payment verified.");
     }
   };
 
   const rejectPayment = async (paymentId) => {
-    if (!window.confirm("Tolak pembayaran ini?")) return;
+    if (!window.confirm("Reject this payment?")) return;
     const { error } = await supabase
       .from("payments")
       .update({ status: "rejected" })
       .eq("id", paymentId);
-    if (error) toast.error("Gagal menolak: " + error.message);
+    if (error) toast.error("Failed to reject: " + error.message);
     else {
       await fetchAll();
-      toast.success("Pembayaran ditolak.");
+      toast.success("Payment rejected.");
     }
   };
 
@@ -170,16 +161,16 @@ export default function AdminPayments({ onStatsUpdate }) {
 
   const exportToCSV = () => {
     if (filteredPayments.length === 0) {
-      toast.error("Tidak ada data untuk diekspor");
+      toast.error("No data to export");
       return;
     }
     const headers = [
-      "Tanggal",
-      "Orang Tua",
-      "Anak",
-      "Instrumen",
-      "Jadwal",
-      "Nominal",
+      "Date",
+      "Parent",
+      "Child",
+      "Instrument",
+      "Schedule",
+      "Amount",
       "Status",
     ];
     const rows = filteredPayments.map((p) => {
@@ -193,7 +184,7 @@ export default function AdminPayments({ onStatsUpdate }) {
       const schedule = q
         ? fmtPreferredSchedule(q.preferred_day, q.preferred_time)
         : "-";
-      const date = new Date(p.created_at).toLocaleString("id-ID");
+      const date = new Date(p.created_at).toLocaleString("en-GB");
       return [
         `"${date}"`,
         `"${parentName}"`,
@@ -211,7 +202,7 @@ export default function AdminPayments({ onStatsUpdate }) {
     link.href = url;
     link.setAttribute(
       "download",
-      `Data_Pembayaran_${new Date().toISOString().slice(0, 10)}.csv`,
+      `Payment_Data_${new Date().toISOString().slice(0, 10)}.csv`,
     );
     document.body.appendChild(link);
     link.click();
@@ -240,7 +231,7 @@ export default function AdminPayments({ onStatsUpdate }) {
         >
           <input
             type="text"
-            placeholder="Cari nama, instrumen…"
+            placeholder="Search name, instrument…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
@@ -270,7 +261,7 @@ export default function AdminPayments({ onStatsUpdate }) {
               cursor: "pointer",
             }}
           >
-            <option value="all">Semua Status</option>
+            <option value="all">All Status</option>
             <option value="pending">Pending</option>
             <option value="verified">Verified</option>
             <option value="rejected">Rejected</option>
@@ -338,15 +329,15 @@ export default function AdminPayments({ onStatsUpdate }) {
               }}
             >
               {[
-                "Tanggal",
-                "Orang Tua",
-                "Anak",
-                "Instrumen",
-                "Jadwal",
-                "Nominal",
+                "Date",
+                "Parent",
+                "Child",
+                "Instrument",
+                "Schedule",
+                "Amount",
                 "Status",
-                "Bukti",
-                "Aksi",
+                "Proof",
+                "Action",
               ].map((h) => (
                 <th
                   key={h}
@@ -354,7 +345,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                     padding: "0.75rem 0.9rem",
                     fontWeight: 700,
                     color: "var(--olive)",
-                    textAlign: h === "Aksi" ? "center" : "left",
+                    textAlign: h === "Action" ? "center" : "left",
                     fontSize: "0.72rem",
                     letterSpacing: "0.04em",
                     textTransform: "uppercase",
@@ -378,7 +369,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                     fontSize: "0.85rem",
                   }}
                 >
-                  Tidak ada data pembayaran yang sesuai.
+                  No matching payment data.
                 </td>
               </tr>
             ) : (
@@ -426,7 +417,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                         fontSize: "0.78rem",
                       }}
                     >
-                      {new Date(p.created_at).toLocaleString("id-ID", {
+                      {new Date(p.created_at).toLocaleString("en-GB", {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
@@ -489,7 +480,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                         color: "var(--charcoal)",
                       }}
                     >
-                      Rp {Number(p.amount || 0).toLocaleString("id-ID")}
+                      Rp {Number(p.amount || 0).toLocaleString("en-GB")}
                     </td>
                     <td
                       style={{ padding: "0.7rem 0.9rem", verticalAlign: "top" }}
@@ -527,7 +518,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                             fontFamily: "inherit",
                           }}
                         >
-                          Lihat Bukti
+                          View Proof
                         </button>
                       ) : (
                         <span style={{ color: "#CBD5E1", fontSize: "0.78rem" }}>
@@ -568,7 +559,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                             fontFamily: "inherit",
                           }}
                         >
-                          Verifikasi
+                          Verify
                         </button>
                         <button
                           disabled={p.status !== "pending"}
@@ -589,7 +580,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                             fontFamily: "inherit",
                           }}
                         >
-                          Tolak
+                          Reject
                         </button>
                       </div>
                     </td>

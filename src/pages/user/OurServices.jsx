@@ -86,7 +86,7 @@ function LessonCard({ lt }) {
         position: "relative",
       }}
     >
-      {/* Subtle CSS shimmer on highlighted card — no WebGL needed at this scale */}
+      {/* Subtle CSS shimmer on highlighted card - no WebGL needed at this scale */}
       {lt.highlight && (
         <div
           style={{

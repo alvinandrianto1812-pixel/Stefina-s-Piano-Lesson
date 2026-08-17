@@ -147,7 +147,7 @@ export default function StudentMaterials({ student }) {
         </p>
       </div>
 
-      {/* Filter guru — muncul kalau 2+ guru */}
+      {/* Filter guru - muncul kalau 2+ guru */}
       {!loading && teachers.length > 1 && (
         <div
           style={{

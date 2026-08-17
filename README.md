@@ -2,7 +2,7 @@
   <img src="public/brand/gurunada_final_charcoal-03.png" alt="GuruNada Logo" width="280" />
 </p>
 
-<h1 align="center">GuruNada — Private Piano Lesson Platform</h1>
+<h1 align="center">GuruNada - Private Piano Lesson Platform</h1>
 
 <p align="center">
   A modern, full-stack web application for managing private piano lessons in Jakarta.<br/>
@@ -27,30 +27,30 @@
 ## 🎯 Key Features
 
 ### Public Website
-- **Landing Page** — Animated hero section with GSAP scroll-triggered reveals, interactive booking card, and feature explorer
-- **Our Teachers** — Teacher profiles with 3D tilt effects and scroll-reveal animations
-- **Our Services** — Class information with Three.js `MagicRings` background effects
-- **Events** — Dynamic event listings fetched from Supabase (published/draft control)
-- **Media Gallery** — Photo & video gallery with cinematic lightbox viewer
-- **Contact Us** — Contact information with FAQ accordion
-- **About Us** — Studio story with animated pillars and flip cards
-- **Studio Policy** — Terms and conditions (required before registration)
+- **Landing Page** - Animated hero section with GSAP scroll-triggered reveals, interactive booking card, and feature explorer
+- **Our Teachers** - Teacher profiles with 3D tilt effects and scroll-reveal animations
+- **Our Services** - Class information with Three.js `MagicRings` background effects
+- **Events** - Dynamic event listings fetched from Supabase (published/draft control)
+- **Media Gallery** - Photo & video gallery with cinematic lightbox viewer
+- **Contact Us** - Contact information with FAQ accordion
+- **About Us** - Studio story with animated pillars and flip cards
+- **Studio Policy** - Terms and conditions (required before registration)
 
 ### Student Portal
-- **Authentication** — Email/password + Google OAuth via Supabase Auth
-- **Questionnaire** — Multi-step registration form with schedule selection, instrument preference, and payment proof upload
-- **Auto WhatsApp** — Automatic WhatsApp message generation to admin after registration
+- **Authentication** - Email/password + Google OAuth via Supabase Auth
+- **Questionnaire** - Multi-step registration form with schedule selection, instrument preference, and payment proof upload
+- **Auto WhatsApp** - Automatic WhatsApp message generation to admin after registration
 
 ### Admin Dashboard
-- **Payment Management** — View, verify, or reject payments with proof viewing (signed URLs for private storage)
-- **Event Management** — CRUD operations for events with publish/draft toggle
-- **Media Management** — Upload and manage photos/videos to Supabase Storage
-- **Teacher Management** — Full teacher profile CRUD with photo upload and sort ordering
-- **Finance Module** — Teacher attendance tracking and expense management
+- **Payment Management** - View, verify, or reject payments with proof viewing (signed URLs for private storage)
+- **Event Management** - CRUD operations for events with publish/draft toggle
+- **Media Management** - Upload and manage photos/videos to Supabase Storage
+- **Teacher Management** - Full teacher profile CRUD with photo upload and sort ordering
+- **Finance Module** - Teacher attendance tracking and expense management
 
 ### Owner Dashboard
-- **Financial Reports** — Monthly P&L view combining verified payments, finance records, and teacher attendance salary calculations
-- **Transaction Ledger** — Detailed debit/credit journal
+- **Financial Reports** - Monthly P&L view combining verified payments, finance records, and teacher attendance salary calculations
+- **Transaction Ledger** - Detailed debit/credit journal
 
 ## 🛠 Tech Stack
 
@@ -152,7 +152,7 @@ The app will be available at `http://localhost:5173`.
 
 ```bash
 npm run build
-npm run preview   # Preview the production build locally
+npm run preview
 ```
 
 ## 🌐 Deployment (Vercel)
@@ -162,7 +162,7 @@ This project deploys seamlessly to **Vercel** (free tier supported):
 1. Push your code to GitHub
 2. Go to [vercel.com](https://vercel.com) → **Add New Project**
 3. Import your GitHub repository
-4. Vercel auto-detects the Vite framework — no configuration needed
+4. Vercel auto-detects the Vite framework - no configuration needed
 5. Add your environment variables in the Vercel dashboard:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
@@ -181,19 +181,19 @@ The application uses **Supabase** (PostgreSQL) with Row Level Security (RLS). Mi
 
 ### Key Tables
 
-- `users` — User accounts synced from Supabase Auth
-- `questionnaire` — Student registration data
-- `payments` — Payment records with proof URLs
-- `events` — Studio events (published/draft)
-- `media` — Gallery items (photos/videos)
-- `teachers` — Teacher profiles
-- `teacher_attendance` — Teacher attendance tracking
-- `finance_records` — Income/outcome/salary records
+- `users` - User accounts synced from Supabase Auth
+- `questionnaire` - Student registration data
+- `payments` - Payment records with proof URLs
+- `events` - Studio events (published/draft)
+- `media` - Gallery items (photos/videos)
+- `teachers` - Teacher profiles
+- `teacher_attendance` - Teacher attendance tracking
+- `finance_records` - Income/outcome/salary records
 
 ### Storage Buckets
 
-- `proofs` — Private bucket for payment proof uploads (accessed via signed URLs)
-- `media-gallery` — Public bucket for gallery media and teacher photos
+- `proofs` - Private bucket for payment proof uploads (accessed via signed URLs)
+- `media-gallery` - Public bucket for gallery media and teacher photos
 
 ## 🎨 Brand System
 

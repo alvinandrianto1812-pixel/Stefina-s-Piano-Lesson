@@ -144,7 +144,7 @@ export default function StudentNotes({ student }) {
         ))}
       </div>
 
-      {/* Filter guru — muncul kalau ada 2+ guru */}
+      {/* Filter guru - muncul kalau ada 2+ guru */}
       {!loading && teachers.length > 1 && (
         <div
           style={{

@@ -1,13 +1,8 @@
-// src/pages/admin/sections/AdminInvoices.jsx
-// Fase 7 — Admin: (1) Generate invoice SPP (bulk per bulan + manual per student), (2) Verifikasi bukti bayar
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
-// ─────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────
 const MONTHS = [
   "Januari",
   "Februari",
@@ -127,7 +122,6 @@ export default function AdminInvoices() {
     setLoading(false);
   }
 
-  // Map student_id → nama (2 query terpisah, bukan nested select — RLS students & invoices beda scope)
   const studentMap = useMemo(() => {
     const map = new Map();
     students.forEach((s) => map.set(s.id, s));
@@ -139,7 +133,6 @@ export default function AdminInvoices() {
     [students],
   );
 
-  // ── Email notif (item 35 & 37) — non-blocking, gagal kirim email gak boleh gagalin invoice ──
   async function sendInvoiceEmail({ to, subject, html }) {
     if (!to) return;
     try {
@@ -166,7 +159,7 @@ export default function AdminInvoices() {
       ? "Bukti Pembayaran Belum Bisa Diverifikasi"
       : isConfirmation
         ? "Pembayaran Anda Telah Diverifikasi"
-        : "Invoice Baru — Gurunada";
+        : "Invoice Baru - Gurunada";
     const body = isReject
       ? `Mohon maaf, bukti pembayaran SPP <strong>${studentName}</strong> periode <strong>${month} ${year}</strong> sebesar <strong>${fmtRp(amount)}</strong> belum bisa kami verifikasi.<br/><br/><strong>Alasan:</strong> ${reason}<br/><br/>Silakan upload ulang bukti pembayaran yang sesuai melalui portal murid: <a href="https://gurunada.vercel.app/student/invoices">https://gurunada.vercel.app/student/invoices</a>`
       : isConfirmation
@@ -223,7 +216,6 @@ export default function AdminInvoices() {
         .insert(toInsert);
       if (insErr) throw insErr;
 
-      // Item 35 — notif invoice baru (per murid, skip null email)
       toInsert.forEach((row) => {
         const s = studentMap.get(row.student_id);
         if (!s) return;
@@ -236,12 +228,12 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
       });
@@ -249,7 +241,7 @@ export default function AdminInvoices() {
       toast.success(
         `${toInsert.length} invoice berhasil digenerate untuk ${MONTHS[bulkMonth - 1]} ${bulkYear}.` +
           (skippedNoFee > 0
-            ? ` (${skippedNoFee} murid dilewati — belum ada biaya/bulan)`
+            ? ` (${skippedNoFee} murid dilewati - belum ada biaya/bulan)`
             : ""),
       );
       setBulkModal(false);
@@ -261,7 +253,6 @@ export default function AdminInvoices() {
     }
   }
 
-  // ── Manual generate ────────────────────────────────────────
   function openManual() {
     setManualForm({
       student_id: "",
@@ -305,7 +296,6 @@ export default function AdminInvoices() {
       ]);
       if (error) throw error;
 
-      // Item 35 — notif invoice baru
       const s = studentMap.get(manualForm.student_id);
       if (s) {
         const html = invoiceEmailHtml({
@@ -317,12 +307,12 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
       }
@@ -337,7 +327,6 @@ export default function AdminInvoices() {
     }
   }
 
-  // ── Verifikasi: approve / reject ──────────────────────────
   async function handleApprove() {
     setVerifyBusy(true);
     try {
@@ -357,7 +346,6 @@ export default function AdminInvoices() {
         .eq("id", verifyModal.id);
       if (error) throw error;
 
-      // Item 37 — notif konfirmasi verifikasi
       const s = studentMap.get(verifyModal.student_id);
       if (s) {
         const html = invoiceEmailHtml({
@@ -369,12 +357,12 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Pembayaran Terverifikasi — Gurunada",
+          subject: "Pembayaran Terverifikasi - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Pembayaran Terverifikasi — Gurunada",
+          subject: "Pembayaran Terverifikasi - Gurunada",
           html,
         });
       }
@@ -410,7 +398,6 @@ export default function AdminInvoices() {
         .eq("id", verifyModal.id);
       if (error) throw error;
 
-      // Item reject notif — non-blocking, same pattern kayak item 35/37
       const s = studentMap.get(verifyModal.student_id);
       if (s) {
         const html = invoiceEmailHtml({
@@ -423,17 +410,17 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Bukti Pembayaran Ditolak — Gurunada",
+          subject: "Bukti Pembayaran Ditolak - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Bukti Pembayaran Ditolak — Gurunada",
+          subject: "Bukti Pembayaran Ditolak - Gurunada",
           html,
         });
       }
 
-      toast.success("Bukti bayar ditolak — murid diminta upload ulang.");
+      toast.success("Bukti bayar ditolak - murid diminta upload ulang.");
       setVerifyModal(null);
       setVerifyNotes("");
       await fetchInvoices();
@@ -712,7 +699,7 @@ export default function AdminInvoices() {
                           Lihat bukti ↗
                         </a>
                       ) : (
-                        <span style={{ color: "#CBD5E1" }}>—</span>
+                        <span style={{ color: "#CBD5E1" }}>-</span>
                       )}
                     </td>
                     <td
@@ -740,7 +727,7 @@ export default function AdminInvoices() {
                         </button>
                       ) : (
                         <span style={{ color: "#CBD5E1", fontSize: "0.75rem" }}>
-                          —
+                          -
                         </span>
                       )}
                     </td>
@@ -928,7 +915,7 @@ export default function AdminInvoices() {
                 onChange={(e) => onManualStudentChange(e.target.value)}
                 style={{ ...inputStyle, background: "#fff", cursor: "pointer" }}
               >
-                <option value="">— Pilih Murid —</option>
+                <option value="">- Pilih Murid -</option>
                 {activeStudents.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.full_name}
@@ -1116,7 +1103,7 @@ export default function AdminInvoices() {
                   color: "#94A3B8",
                 }}
               >
-                {studentMap.get(verifyModal.student_id)?.full_name} —{" "}
+                {studentMap.get(verifyModal.student_id)?.full_name} -{" "}
                 {MONTHS[verifyModal.period_month - 1]} {verifyModal.period_year}
               </p>
             </div>

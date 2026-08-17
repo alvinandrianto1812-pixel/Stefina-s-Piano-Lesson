@@ -237,7 +237,7 @@ function MediaCard({ item, onClick }) {
           </div>
         )
       ) : (
-        /* ── VIDEO CARD — premium treatment ── */
+        /* ── VIDEO CARD - premium treatment ── */
         <div
           style={{
             width: "100%",
@@ -329,7 +329,7 @@ function MediaCard({ item, onClick }) {
             }}
           />
 
-          {/* Play button — golden ring treatment */}
+          {/* Play button - golden ring treatment */}
           <div
             style={{
               position: "absolute",
@@ -443,7 +443,7 @@ function MediaCard({ item, onClick }) {
         </div>
       )}
 
-      {/* Hover title overlay — for photos */}
+      {/* Hover title overlay - for photos */}
       {item.type === "photo" && item.title && (
         <div
           style={{
@@ -502,7 +502,7 @@ function MediaCard({ item, onClick }) {
         </div>
       )}
 
-      {/* Photo badge — top left, minimal */}
+      {/* Photo badge - top left, minimal */}
       {item.type === "photo" && (
         <div
           style={{

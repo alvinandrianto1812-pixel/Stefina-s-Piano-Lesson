@@ -1,4 +1,3 @@
-// src/pages/user/MusicCourse.jsx
 import { useState } from "react";
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
@@ -6,8 +5,8 @@ import ScrollFloat from "../../components/ScrollFloat";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import use3DTilt from "../../hooks/use3DTilt";
 
-/* ─── HARDCODE DATA — ganti sebelum publish, belum final ──
-   TODO(Keane): update harga & instrument sesuai data asli    */
+/* ─── HARDCODE DATA - ganti sebelum publish, belum final ──
+   TODO: update harga & instrument sesuai data asli    */
 const INSTRUMENTS = [
   { icon: "🎹", name: "Piano" },
   { icon: "🎻", name: "Violin" },
@@ -35,14 +34,13 @@ const PACKAGES = [
     freq: "4x",
     label: "4x / Minggu",
     price: 1400000,
-    desc: "Intensif — buat yang serius kejar target atau persiapan ujian.",
+    desc: "Intensif - buat yang serius kejar target atau persiapan ujian.",
     highlight: false,
   },
 ];
 
 const fmtRp = (n) => "Rp " + n.toLocaleString("id-ID");
 
-/* ─── Package Card ──────────────────────────────────────── */
 function PackageCard({ pkg }) {
   const tilt = use3DTilt({ max: 8, scale: 1.02 });
   return (
@@ -193,7 +191,6 @@ function InstrumentPill({ icon, name }) {
   );
 }
 
-/* ─── Main Page ──────────────────────────────────────────── */
 export default function MusicCourse() {
   const instrumentsRef = useScrollReveal({
     from: { opacity: 0, y: 30, scale: 0.95 },
@@ -221,7 +218,7 @@ export default function MusicCourse() {
       <PageHero
         eyebrow="Music Course"
         title="Find Your Perfect Package"
-        subtitle="Pilih instrument dan frekuensi belajar yang sesuai dengan tujuan musikmu — semua paket dibimbing langsung oleh guru profesional."
+        subtitle="Pilih instrument dan frekuensi belajar yang sesuai dengan tujuan musikmu - semua paket dibimbing langsung oleh guru profesional."
         stats={[
           { num: "5", label: "Instruments" },
           { num: "3", label: "Paket Frekuensi" },
@@ -250,7 +247,7 @@ export default function MusicCourse() {
               fontSize: "0.88rem",
             }}
           >
-            Lima instrument, satu pendekatan yang sama — personal & terarah.
+            Lima instrument, satu pendekatan yang sama - personal & terarah.
           </p>
 
           <div

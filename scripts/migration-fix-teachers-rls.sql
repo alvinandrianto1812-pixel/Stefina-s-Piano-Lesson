@@ -6,10 +6,10 @@
 -- Jalankan di Supabase: Dashboard → SQL Editor → New query
 -- =============================================================
 
--- STEP 1 — Hapus policy lama yang terlalu permisif
+-- STEP 1 - Hapus policy lama yang terlalu permisif
 DROP POLICY IF EXISTS "Admins can manage teachers" ON public.teachers;
 
--- STEP 2 — Buat policy baru yang hanya izinkan admin & owner
+-- STEP 2 - Buat policy baru yang hanya izinkan admin & owner
 CREATE POLICY "Admins can manage teachers"
   ON public.teachers
   FOR ALL
@@ -28,7 +28,7 @@ CREATE POLICY "Admins can manage teachers"
     )
   );
 
--- STEP 3 — Verifikasi: lihat semua policy pada tabel teachers
+-- STEP 3 - Verifikasi: lihat semua policy pada tabel teachers
 SELECT policyname, cmd, qual, with_check
 FROM pg_policies
 WHERE tablename = 'teachers';

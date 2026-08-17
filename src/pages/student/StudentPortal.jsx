@@ -1,4 +1,3 @@
-// src/pages/student/StudentPortal.jsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthProvider";
@@ -12,7 +11,6 @@ import {
   FiMusic,
 } from "react-icons/fi";
 
-// ── Sub-sections ──
 import StudentDashboard from "./sections/StudentDashboard";
 import StudentAttendance from "./sections/StudentAttendance";
 import StudentNotes from "./sections/StudentNotes";
@@ -143,6 +141,8 @@ export default function StudentPortal() {
     <div
       style={{
         minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
         background: "linear-gradient(180deg, #ECEAE0 0%, #F0EDE4 100%)",
         fontFamily: '"Creato Display", system-ui, sans-serif',
       }}
@@ -245,6 +245,9 @@ export default function StudentPortal() {
           maxWidth: 1360,
           margin: "0 auto",
           padding: "1.75rem 1.5rem 5rem",
+          flex: 1,
+          width: "100%",
+          boxSizing: "border-box",
         }}
         className="student-fade-up"
       >

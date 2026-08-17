@@ -1,13 +1,8 @@
-// src/pages/admin/sections/AdminStudents.jsx
-// Fase 7 — Admin: (1) Approval calon murid, (2) List murid aktif + assign teacher
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
-// ─────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────
 const fmtTgl = (d) =>
   d ? new Date(d).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-";
 
@@ -25,9 +20,7 @@ const STATUS_Q = {
   },
 };
 
-// Mapping questionnaire → students (field yang bisa dipetakan langsung)
 function mapQuestionnaireToStudent(q) {
-  // parent: prioritas father, fallback mother
   const parentName =
     [q.father_name, q.mother_name].filter(Boolean).join(" & ") || null;
   const parentPhone = q.father_phone || q.mother_phone || null;
@@ -44,26 +37,20 @@ function mapQuestionnaireToStudent(q) {
     monthly_fee: q.amount || null,
     schedule_day: q.preferred_day || null,
     schedule_time: q.preferred_time || null,
-    // level & billing_date → null (diisi manual nanti)
     level: null,
     billing_date: null,
   };
 }
 
-// ─────────────────────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────────────────────
 export default function AdminStudents() {
-  const [activeTab, setActiveTab] = useState("calon"); // "calon" | "aktif"
+  const [activeTab, setActiveTab] = useState("calon");
 
-  // --- Calon murid (questionnaire) ---
   const [questionnaires, setQuestionnaires] = useState([]);
   const [qLoading, setQLoading] = useState(false);
   const [filterQStatus, setFilterQStatus] = useState("pending");
-  const [detailModal, setDetailModal] = useState(null); // questionnaire row
+  const [detailModal, setDetailModal] = useState(null);
   const [approveBusy, setApproveBusy] = useState(false);
 
-  // --- Murid aktif (students) ---
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [sLoading, setSLoading] = useState(false);
@@ -72,17 +59,13 @@ export default function AdminStudents() {
   const [assignBusy, setAssignBusy] = useState(false);
   const [studentTeachers, setStudentTeachers] = useState([]);
 
-  // Edit student
-  const [editModal, setEditModal] = useState(null); // student row
+  const [editModal, setEditModal] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [editBusy, setEditBusy] = useState(false);
-
-  // Link akun
-  const [linkModal, setLinkModal] = useState(null); // student row
+  const [linkModal, setLinkModal] = useState(null);
   const [linkEmail, setLinkEmail] = useState("");
   const [linkBusy, setLinkBusy] = useState(false);
 
-  // ── fetch on mount ────────────────────────────────────────
   useEffect(() => {
     fetchTeachers();
   }, []);
@@ -93,7 +76,6 @@ export default function AdminStudents() {
     if (activeTab === "aktif") fetchStudents();
   }, [activeTab]);
 
-  // ── Fetch questionnaires ──────────────────────────────────
   async function fetchQuestionnaires() {
     setQLoading(true);
     const { data, error } = await supabase
@@ -108,7 +90,6 @@ export default function AdminStudents() {
     setQLoading(false);
   }
 
-  // ── Fetch students + koneksi teacher aktif ────────────────
   async function fetchStudents() {
     setSLoading(true);
     const [{ data: sData, error: sErr }, { data: stData, error: stErr }] =
@@ -134,7 +115,6 @@ export default function AdminStudents() {
     setTeachers(data || []);
   }
 
-  // ── Grouped teachers per student (untuk display di tabel) ─
   const teachersByStudent = useMemo(() => {
     const map = new Map();
     studentTeachers.forEach((st) => {
@@ -145,7 +125,6 @@ export default function AdminStudents() {
     return map;
   }, [studentTeachers]);
 
-  // ── Approve questionnaire → jadikan murid ────────────────
   async function handleApprove(q) {
     if (
       !window.confirm(`Jadikan "${q.student_full_name}" sebagai murid resmi?`)
@@ -157,7 +136,6 @@ export default function AdminStudents() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      // 1. Cek existing student (hanya kalau user_id tidak null)
       let skipInsert = false;
       if (q.user_id) {
         const { data: existing } = await supabase
@@ -176,7 +154,6 @@ export default function AdminStudents() {
           throw new Error("Insert students gagal: " + insertErr.message);
       }
 
-      // 2. Update role (skip kalau user_id null)
       if (q.user_id) {
         const { error: roleErr } = await supabase
           .from("users")
@@ -185,7 +162,6 @@ export default function AdminStudents() {
         if (roleErr) throw new Error("Update role gagal: " + roleErr.message);
       }
 
-      // 3. Update questionnaire status
       const { error: qErr } = await supabase
         .from("questionnaire")
         .update({
@@ -198,8 +174,8 @@ export default function AdminStudents() {
 
       toast.success(
         skipInsert
-          ? `${q.student_full_name} sudah terdaftar — status diperbarui. ✅`
-          : `${q.student_full_name} berhasil dijadikan murid! 🎉`,
+          ? `${q.student_full_name} sudah terdaftar - status diperbarui.`
+          : `${q.student_full_name} berhasil dijadikan murid!`,
       );
       setDetailModal(null);
       await fetchQuestionnaires();
@@ -210,7 +186,6 @@ export default function AdminStudents() {
     }
   }
 
-  // ── Reject questionnaire ──────────────────────────────────
   async function handleReject(q) {
     if (!window.confirm(`Tolak pendaftaran "${q.student_full_name}"?`)) return;
     try {
@@ -234,7 +209,6 @@ export default function AdminStudents() {
     }
   }
 
-  // ── Assign teacher ke student ─────────────────────────────
   async function handleAssign() {
     if (!assignTeacherId) {
       toast.error("Pilih teacher dulu.");
@@ -242,7 +216,6 @@ export default function AdminStudents() {
     }
     if (!assignModal) return;
 
-    // Cek apakah koneksi ini udah ada (avoid duplicate)
     const alreadyLinked = studentTeachers.some(
       (st) =>
         st.student_id === assignModal.id && st.teacher_id === assignTeacherId,
@@ -273,7 +246,6 @@ export default function AdminStudents() {
     }
   }
 
-  // ── Unassign teacher dari student ────────────────────────
   async function handleUnassign(studentId, teacherId, teacherName) {
     if (!window.confirm(`Lepas ${teacherName} dari murid ini?`)) return;
     try {
@@ -290,7 +262,6 @@ export default function AdminStudents() {
     }
   }
 
-  // ── Open edit modal ──────────────────────────────────────
   function openEdit(s) {
     setEditForm({
       full_name: s.full_name || "",
@@ -310,7 +281,6 @@ export default function AdminStudents() {
     setEditModal(s);
   }
 
-  // ── Save edit student ─────────────────────────────────────
   async function handleEditSave() {
     if (!editForm.full_name.trim()) {
       toast.error("Nama lengkap wajib diisi.");
@@ -351,7 +321,6 @@ export default function AdminStudents() {
     }
   }
 
-  // ── Link akun user ke student ─────────────────────────────
   async function handleLinkAkun() {
     if (!linkEmail.trim()) {
       toast.error("Masukkan email akun.");
@@ -359,7 +328,6 @@ export default function AdminStudents() {
     }
     setLinkBusy(true);
     try {
-      // Cari user by email di public.users
       const { data: userData, error: userErr } = await supabase
         .from("users")
         .select("id, role")
@@ -371,14 +339,12 @@ export default function AdminStudents() {
           `Akun dengan email "${linkEmail}" tidak ditemukan. Pastikan mereka sudah daftar.`,
         );
 
-      // Update students.user_id
       const { error: sErr } = await supabase
         .from("students")
         .update({ user_id: userData.id, updated_at: new Date().toISOString() })
         .eq("id", linkModal.id);
       if (sErr) throw sErr;
 
-      // Update users.role jadi student (kalau belum)
       if (userData.role !== "student") {
         const { error: rErr } = await supabase
           .from("users")
@@ -400,7 +366,6 @@ export default function AdminStudents() {
     }
   }
 
-  // ── Shared styles ─────────────────────────────────────────
   const pillBtn = (active) => ({
     padding: "0.48rem 1.1rem",
     fontSize: "0.78rem",
@@ -417,7 +382,6 @@ export default function AdminStudents() {
     transition: "all 0.2s ease",
   });
 
-  // ─────────────────────────────────────────────────────────
   return (
     <section
       style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
@@ -820,7 +784,7 @@ export default function AdminStudents() {
                           style={{ padding: "0.7rem 0.9rem", color: "#475569" }}
                         >
                           {s.level || (
-                            <span style={{ color: "#CBD5E1" }}>—</span>
+                            <span style={{ color: "#CBD5E1" }}>-</span>
                           )}
                         </td>
                         <td style={{ padding: "0.7rem 0.9rem" }}>
@@ -892,7 +856,7 @@ export default function AdminStudents() {
                             "Rp " +
                             Number(s.monthly_fee).toLocaleString("id-ID")
                           ) : (
-                            <span style={{ color: "#CBD5E1" }}>—</span>
+                            <span style={{ color: "#CBD5E1" }}>-</span>
                           )}
                         </td>
                         <td
@@ -1134,7 +1098,7 @@ export default function AdminStudents() {
                             fontWeight: 500,
                           }}
                         >
-                          {val || "—"}
+                          {val || "-"}
                         </span>
                       </div>
                     ))}
@@ -1149,7 +1113,7 @@ export default function AdminStudents() {
             )}
           </div>
 
-          {/* Footer actions — hanya tampil kalau masih pending */}
+          {/* Footer actions - hanya tampil kalau masih pending */}
           {detailModal.status === "pending" && (
             <div
               style={{
@@ -1345,7 +1309,7 @@ export default function AdminStudents() {
                   outline: "none",
                 }}
               >
-                <option value="">— Pilih Teacher —</option>
+                <option value="">- Pilih Teacher -</option>
                 {teachers.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -1539,7 +1503,7 @@ export default function AdminStudents() {
                   outline: "none",
                 }}
               >
-                <option value="">— Pilih Level —</option>
+                <option value="">- Pilih Level -</option>
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
                 <option value="advanced">Advanced</option>

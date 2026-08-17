@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { FiClipboard, FiDollarSign, FiCheck, FiX } from "react-icons/fi";
 
 async function insertPresensi(payload) {
   const { error } = await supabase.from("teacher_attendance").insert([payload]);
@@ -8,7 +9,10 @@ async function insertPresensi(payload) {
 }
 
 async function deletePresensi(id) {
-  const { error } = await supabase.from("teacher_attendance").delete().eq("id", id);
+  const { error } = await supabase
+    .from("teacher_attendance")
+    .delete()
+    .eq("id", id);
   if (error) throw error;
   return { message: "success" };
 }
@@ -28,13 +32,13 @@ async function deleteFinanceRecord(id) {
   return { message: "success" };
 }
 
-const fmtRupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+const fmtRupiah = (n) => "Rp " + Number(n || 0).toLocaleString("en-GB");
 const fmtTgl = (d) =>
-  d ? new Date(d).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-";
+  d ? new Date(d).toLocaleDateString("en-GB", { dateStyle: "medium" }) : "-";
 
 const PENGELUARAN_TYPES = [
-  { value: "outcome", label: "💸 Pengeluaran Umum" },
-  { value: "salary", label: "💰 Gaji Guru" },
+  { value: "outcome", label: "General Expense" },
+  { value: "salary", label: "Teacher Salary" },
 ];
 
 const EMPTY_PRESENSI = {
@@ -53,14 +57,14 @@ const EMPTY_PENGELUARAN = {
 export default function AdminFinance() {
   const [teachers, setTeachers] = useState([]);
   const [filterBulan, setFilterBulan] = useState(
-    () => new Date().toISOString().slice(0, 7),
+    () => new Date().toISOString().slice(0, 7), // "YYYY-MM"
   );
 
   const [presensiList, setPresensiList] = useState([]);
   const [presensiLoading, setPresensiLoading] = useState(false);
   const [presensiForm, setPresensiForm] = useState(EMPTY_PRESENSI);
   const [presensiBusy, setPresensiBusy] = useState(false);
-  const [presensiMsg, setPresensiMsg] = useState(null);
+  const [presensiMsg, setPresensiMsg] = useState(null); // {ok, text}
 
   const [pengeluaranList, setPengeluaranList] = useState([]);
   const [pengeluaranLoading, setPengeluaranLoading] = useState(false);
@@ -130,7 +134,7 @@ export default function AdminFinance() {
   async function handlePresensiSubmit(e) {
     e.preventDefault();
     if (!presensiForm.teacher_id)
-      return flash("presensi", false, "Pilih guru terlebih dahulu.");
+      return flash("presensi", false, "Please select a teacher first.");
     setPresensiBusy(true);
     try {
       const res = await insertPresensi({
@@ -142,19 +146,19 @@ export default function AdminFinance() {
       flash(
         "presensi",
         true,
-        res.message === "success" ? "Presensi disimpan." : res.message,
+        res.message === "success" ? "Attendance saved." : res.message,
       );
       setPresensiForm(EMPTY_PRESENSI);
       await fetchPresensi();
     } catch (err) {
-      flash("presensi", false, err.message || "Gagal menyimpan.");
+      flash("presensi", false, err.message || "Failed to save.");
     } finally {
       setPresensiBusy(false);
     }
   }
 
   async function handleDeletePresensi(id) {
-    if (!confirm("Hapus data presensi ini?")) return;
+    if (!confirm("Delete this attendance record?")) return;
     try {
       await deletePresensi(id);
       await fetchPresensi();
@@ -167,11 +171,11 @@ export default function AdminFinance() {
     e.preventDefault();
     const amount = parseFloat(pengeluaranForm.amount);
     if (!pengeluaranForm.tanggal)
-      return flash("pengeluaran", false, "Tanggal wajib diisi.");
+      return flash("pengeluaran", false, "Date is required.");
     if (!pengeluaranForm.description.trim())
-      return flash("pengeluaran", false, "Deskripsi wajib diisi.");
+      return flash("pengeluaran", false, "Description is required.");
     if (!amount || amount <= 0)
-      return flash("pengeluaran", false, "Jumlah harus lebih dari 0.");
+      return flash("pengeluaran", false, "Amount must be greater than 0.");
 
     setPengeluaranBusy(true);
     try {
@@ -184,19 +188,19 @@ export default function AdminFinance() {
       flash(
         "pengeluaran",
         true,
-        res.message === "success" ? "Pengeluaran disimpan." : res.message,
+        res.message === "success" ? "Expense saved." : res.message,
       );
       setPengeluaranForm(EMPTY_PENGELUARAN);
       await fetchPengeluaran();
     } catch (err) {
-      flash("pengeluaran", false, err.message || "Gagal menyimpan.");
+      flash("pengeluaran", false, err.message || "Failed to save.");
     } finally {
       setPengeluaranBusy(false);
     }
   }
 
   async function handleDeletePengeluaran(id) {
-    if (!confirm("Hapus data pengeluaran ini?")) return;
+    if (!confirm("Delete this expense record?")) return;
     try {
       await deleteFinanceRecord(id);
       await fetchPengeluaran();
@@ -213,11 +217,12 @@ export default function AdminFinance() {
 
   function Msg({ state }) {
     if (!state) return null;
+    const Icon = state.ok ? FiCheck : FiX;
     return (
       <span
-        className={`text-sm font-medium ${state.ok ? "text-green-700" : "text-red-600"}`}
+        className={`text-sm font-medium inline-flex items-center gap-1 ${state.ok ? "text-green-700" : "text-red-600"}`}
       >
-        {state.ok ? "✓ " : "✕ "}
+        <Icon style={{ fontSize: "0.9em" }} />
         {state.text}
       </span>
     );
@@ -230,7 +235,7 @@ export default function AdminFinance() {
     <div className="space-y-10">
       {/* Filter bulan */}
       <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-slate-600">Bulan:</span>
+        <span className="text-sm font-medium text-slate-600">Month:</span>
         <input
           type="month"
           value={filterBulan}
@@ -242,7 +247,8 @@ export default function AdminFinance() {
       {/* ════════════ PRESENSI GURU ════════════ */}
       <section className="space-y-4">
         <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          📋 Presensi Guru
+          <FiClipboard className="inline mr-2" style={{ fontSize: "0.9em" }} />
+          Teacher Attendance
         </h2>
 
         {/* Form */}
@@ -252,7 +258,7 @@ export default function AdminFinance() {
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <div>
-              <label className={lbl}>Guru *</label>
+              <label className={lbl}>Teacher *</label>
               <select
                 className={inp}
                 value={presensiForm.teacher_id}
@@ -261,7 +267,7 @@ export default function AdminFinance() {
                 }
                 required
               >
-                <option value="">- Pilih Guru -</option>
+                <option value="">- Select Teacher -</option>
                 {teachers.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
@@ -271,7 +277,7 @@ export default function AdminFinance() {
             </div>
 
             <div>
-              <label className={lbl}>Tanggal *</label>
+              <label className={lbl}>Date *</label>
               <input
                 type="date"
                 className={inp}
@@ -284,11 +290,11 @@ export default function AdminFinance() {
             </div>
 
             <div>
-              <label className={lbl}>Status Kehadiran</label>
+              <label className={lbl}>Attendance Status</label>
               <div className="flex gap-5 mt-2">
                 {[
-                  { v: true, label: "✅ Hadir" },
-                  { v: false, label: "❌ Tidak Hadir" },
+                  { v: true, label: "Present" },
+                  { v: false, label: "Absent" },
                 ].map(({ v, label }) => (
                   <label
                     key={String(v)}
@@ -309,8 +315,8 @@ export default function AdminFinance() {
 
             <div>
               <label className={lbl}>
-                Keterangan{" "}
-                <span className="text-slate-400 font-normal">(opsional)</span>
+                Notes{" "}
+                <span className="text-slate-400 font-normal">(optional)</span>
               </label>
               <input
                 type="text"
@@ -319,7 +325,7 @@ export default function AdminFinance() {
                 onChange={(e) =>
                   setPresensiForm((s) => ({ ...s, keterangan: e.target.value }))
                 }
-                placeholder="Sakit, izin, libur nasional…"
+                placeholder="Sick, excused, national holiday…"
               />
             </div>
 
@@ -330,7 +336,7 @@ export default function AdminFinance() {
                 disabled={presensiBusy}
                 className={`ml-auto ${btn}`}
               >
-                {presensiBusy ? "Menyimpan…" : "Simpan Presensi"}
+                {presensiBusy ? "Saving…" : "Save Attendance"}
               </button>
             </div>
           </form>
@@ -340,9 +346,9 @@ export default function AdminFinance() {
         <div className="bg-white border rounded-xl shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3 border-b">
             <span className="text-sm font-semibold text-slate-700">
-              Rekap {filterBulan}{" "}
+              Summary for {filterBulan}{" "}
               <span className="text-slate-400 font-normal">
-                ({presensiList.length} entri)
+                ({presensiList.length} entries)
               </span>
             </span>
             <button
@@ -354,21 +360,21 @@ export default function AdminFinance() {
           </div>
 
           {presensiLoading ? (
-            <p className="p-8 text-center text-sm text-slate-400">Memuat…</p>
+            <p className="p-8 text-center text-sm text-slate-400">Loading…</p>
           ) : presensiList.length === 0 ? (
             <p className="p-8 text-center text-sm text-slate-400">
-              Belum ada data presensi bulan ini.
+              No attendance records for this month yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-50 border-b text-xs text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="px-4 py-3">Tanggal</th>
-                    <th className="px-4 py-3">Guru</th>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Teacher</th>
                     <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Keterangan</th>
-                    <th className="px-4 py-3 text-center">Aksi</th>
+                    <th className="px-4 py-3">Notes</th>
+                    <th className="px-4 py-3 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -384,7 +390,7 @@ export default function AdminFinance() {
                         <span
                           className={`px-2.5 py-1 rounded-full text-xs font-medium ${p.hadir ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600"}`}
                         >
-                          {p.hadir ? "✓ Hadir" : "✕ Tidak Hadir"}
+                          {p.hadir ? "Present" : "Absent"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-500 text-xs">
@@ -395,7 +401,7 @@ export default function AdminFinance() {
                           onClick={() => handleDeletePresensi(p.id)}
                           className="px-3 py-1.5 rounded text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                         >
-                          Hapus
+                          Delete
                         </button>
                       </td>
                     </tr>
@@ -407,10 +413,11 @@ export default function AdminFinance() {
         </div>
       </section>
 
-      {/* ════════════ PENGELUARAN ════════════ */}
+      {/* ════════════ EXPENSES ════════════ */}
       <section className="space-y-4">
         <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          💸 Pengeluaran
+          <FiDollarSign className="inline mr-2" style={{ fontSize: "0.9em" }} />
+          Expenses
         </h2>
 
         {/* Form */}
@@ -420,7 +427,7 @@ export default function AdminFinance() {
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             <div>
-              <label className={lbl}>Tanggal *</label>
+              <label className={lbl}>Date *</label>
               <input
                 type="date"
                 className={inp}
@@ -433,7 +440,7 @@ export default function AdminFinance() {
             </div>
 
             <div>
-              <label className={lbl}>Jenis *</label>
+              <label className={lbl}>Type *</label>
               <select
                 className={inp}
                 value={pengeluaranForm.type}
@@ -451,7 +458,7 @@ export default function AdminFinance() {
             </div>
 
             <div className="md:col-span-2">
-              <label className={lbl}>Deskripsi *</label>
+              <label className={lbl}>Description *</label>
               <input
                 type="text"
                 className={inp}
@@ -462,13 +469,13 @@ export default function AdminFinance() {
                     description: e.target.value,
                   }))
                 }
-                placeholder="Contoh: Listrik April, Gaji Stefina, Print materi"
+                placeholder="e.g. April electricity bill, Stefina's salary, printed materials"
                 required
               />
             </div>
 
             <div>
-              <label className={lbl}>Jumlah (Rp) *</label>
+              <label className={lbl}>Amount (Rp) *</label>
               <input
                 type="number"
                 min="0"
@@ -490,7 +497,7 @@ export default function AdminFinance() {
                   disabled={pengeluaranBusy}
                   className={`ml-auto ${btn}`}
                 >
-                  {pengeluaranBusy ? "Menyimpan…" : "Simpan Pengeluaran"}
+                  {pengeluaranBusy ? "Saving…" : "Save Expense"}
                 </button>
               </div>
             </div>
@@ -501,9 +508,9 @@ export default function AdminFinance() {
         <div className="bg-white border rounded-xl shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3 border-b">
             <span className="text-sm font-semibold text-slate-700">
-              Rekap {filterBulan}{" "}
+              Summary for {filterBulan}{" "}
               <span className="text-slate-400 font-normal">
-                ({pengeluaranList.length} entri)
+                ({pengeluaranList.length} entries)
               </span>
             </span>
             <button
@@ -515,21 +522,21 @@ export default function AdminFinance() {
           </div>
 
           {pengeluaranLoading ? (
-            <p className="p-8 text-center text-sm text-slate-400">Memuat…</p>
+            <p className="p-8 text-center text-sm text-slate-400">Loading…</p>
           ) : pengeluaranList.length === 0 ? (
             <p className="p-8 text-center text-sm text-slate-400">
-              Belum ada data pengeluaran bulan ini.
+              No expense records for this month yet.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-50 border-b text-xs text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="px-4 py-3">Tanggal</th>
-                    <th className="px-4 py-3">Jenis</th>
-                    <th className="px-4 py-3">Deskripsi</th>
-                    <th className="px-4 py-3 text-right">Jumlah</th>
-                    <th className="px-4 py-3 text-center">Aksi</th>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Description</th>
+                    <th className="px-4 py-3 text-right">Amount</th>
+                    <th className="px-4 py-3 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -556,7 +563,7 @@ export default function AdminFinance() {
                           onClick={() => handleDeletePengeluaran(p.id)}
                           className="px-3 py-1.5 rounded text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                         >
-                          Hapus
+                          Delete
                         </button>
                       </td>
                     </tr>

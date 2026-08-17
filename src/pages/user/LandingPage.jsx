@@ -1,4 +1,3 @@
-// src/pages/user/LandingPage.jsx
 import { useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -17,7 +16,6 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  /* Scroll-reveal refs */
   const heroLeftRef = useScrollReveal({
     from: { opacity: 0, y: 40 },
     duration: 0.9,
@@ -45,7 +43,6 @@ export default function LandingPage() {
     start: "top 88%",
   });
 
-  /* Scroll to hash anchor from URL */
   useEffect(() => {
     if (location.hash) {
       const el = document.querySelector(location.hash);
@@ -65,18 +62,18 @@ export default function LandingPage() {
       }}
     >
       <Helmet>
-        <title>GuruNada | Kursus Piano Privat Jakarta</title>
+        <title>GuruNada | Private Piano Lessons in Jakarta</title>
         <meta
           name="description"
-          content="Kursus piano privat untuk semua usia di Jakarta. Mentor berpengalaman 10+ tahun, jadwal fleksibel, metode menyenangkan."
+          content="Private piano lessons for all ages in Jakarta. 10+ years experienced mentors, flexible scheduling, an enjoyable method."
         />
         <meta
           property="og:title"
-          content="GuruNada | Kursus Piano Privat Jakarta"
+          content="GuruNada | Private Piano Lessons in Jakarta"
         />
         <meta
           property="og:description"
-          content="Kursus piano privat untuk semua usia di Jakarta. Mentor berpengalaman 10+ tahun, jadwal fleksibel."
+          content="Private piano lessons for all ages in Jakarta. 10+ years experienced mentors, flexible scheduling."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://gurunada.com" />
@@ -93,7 +90,7 @@ export default function LandingPage() {
           background: "linear-gradient(160deg, #F8F6ED 60%, #EDE8DC 100%)",
         }}
       >
-        {/* Radial blush glow — top-left */}
+        {/* Radial blush glow - top-left */}
         <div
           aria-hidden="true"
           style={{
@@ -107,7 +104,7 @@ export default function LandingPage() {
           }}
         />
 
-        {/* MagicRings — very subtle on cream */}
+        {/* MagicRings - very subtle on cream */}
         <div
           aria-hidden="true"
           style={{

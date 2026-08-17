@@ -1,20 +1,27 @@
-// src/pages/admin/sections/AdminEventRegistrations.jsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import {
+  FiClock,
+  FiCheckCircle,
+  FiXCircle,
+  FiCreditCard,
+  FiClipboard,
+  FiFileText,
+} from "react-icons/fi";
 
 const STATUS_STYLES = {
-  pending: { bg: "rgba(234,179,8,0.1)", color: "#92400e", label: "⏳ Pending" },
+  pending: { bg: "rgba(234,179,8,0.1)", color: "#92400e", label: "Pending" },
   verified: {
     bg: "rgba(22,163,74,0.08)",
     color: "#15803d",
-    label: "✅ Verified",
+    label: "Verified",
   },
   rejected: {
     bg: "rgba(220,38,38,0.08)",
     color: "#DC2626",
-    label: "❌ Rejected",
+    label: "Rejected",
   },
 };
 
@@ -36,7 +43,6 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
 
   useEffect(() => {
     fetchRegistrations();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedEvent, filterStatus]);
 
   const fetchRegistrations = async () => {
@@ -62,8 +68,8 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
   };
 
   const updateStatus = async (id, newStatus) => {
-    const label = newStatus === "verified" ? "Verifikasi" : "Tolak";
-    if (!window.confirm(`${label} pendaftaran ini?`)) return;
+    const label = newStatus === "verified" ? "Verify" : "Reject";
+    if (!window.confirm(`${label} this registration?`)) return;
 
     const { data: userData } = await supabase.auth.getUser();
     const { error } = await supabase
@@ -76,24 +82,23 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
       .eq("id", id);
 
     if (error) {
-      toast.error("Gagal update status: " + error.message);
+      toast.error("Failed to update status: " + error.message);
       return;
     }
 
-    // ✅ Kirim email notifikasi
     const reg = registrations.find((r) => r.id === id);
     if (reg?.email) {
       await sendEmail(reg, newStatus);
       toast.success(
         newStatus === "verified"
-          ? "✅ Diverifikasi! Email konfirmasi terkirim."
-          : "❌ Ditolak. Email notifikasi terkirim.",
+          ? "Verified! Confirmation email sent."
+          : "Rejected. Notification email sent.",
       );
     } else {
       toast.success(
         newStatus === "verified"
-          ? "✅ Berhasil diverifikasi! (Pendaftar tidak punya email)"
-          : "❌ Pendaftaran ditolak.",
+          ? "Verified successfully! (Registrant has no email on file)"
+          : "Registration rejected.",
       );
     }
 
@@ -107,10 +112,10 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
   const sendEmail = async (reg, newStatus) => {
     if (!reg.email) return;
 
-    const eventTitle = reg.event?.title || "Event Gurunada";
+    const eventTitle = reg.event?.title || "Gurunada Event";
     const eventDate = reg.event?.event_date
       ? new Date(reg.event.event_date + "T00:00:00").toLocaleDateString(
-          "id-ID",
+          "en-GB",
           {
             weekday: "long",
             day: "numeric",
@@ -123,26 +128,26 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
     const isVerified = newStatus === "verified";
 
     const subject = isVerified
-      ? `Pendaftaran Event ${eventTitle} Dikonfirmasi! 🎉`
-      : `Update Pendaftaran Event ${eventTitle}`;
+      ? `Your Registration for ${eventTitle} Is Confirmed!`
+      : `Update on Your ${eventTitle} Registration`;
 
     const html = isVerified
       ? `
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #F8F6ED; padding: 2rem; border-radius: 16px;">
         <div style="background: #272925; border-radius: 12px; padding: 1.5rem; text-align: center; margin-bottom: 1.5rem;">
-          <h1 style="color: #F8F6ED; margin: 0; font-size: 1.4rem;">🎉 Pendaftaran Dikonfirmasi!</h1>
+          <h1 style="color: #F8F6ED; margin: 0; font-size: 1.4rem;">Registration Confirmed!</h1>
         </div>
-        <p style="color: #272925; font-size: 1rem;">Halo <strong>${reg.full_name}</strong>,</p>
-        <p style="color: #475569;">Pendaftaran kamu untuk event berikut sudah <strong style="color: #15803d;">diverifikasi</strong>:</p>
+        <p style="color: #272925; font-size: 1rem;">Hi <strong>${reg.full_name}</strong>,</p>
+        <p style="color: #475569;">Your registration for the following event has been <strong style="color: #15803d;">verified</strong>:</p>
         <div style="background: #fff; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; border: 1px solid #E2E8F0;">
           <p style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; color: #272925;">${eventTitle}</p>
-          ${eventDate ? `<p style="margin: 0; color: #64748B; font-size: 0.9rem;">📅 ${eventDate}</p>` : ""}
-          ${reg.event?.location ? `<p style="margin: 0.25rem 0 0; color: #64748B; font-size: 0.9rem;">📍 ${reg.event.location}</p>` : ""}
+          ${eventDate ? `<p style="margin: 0; color: #64748B; font-size: 0.9rem;">Date: ${eventDate}</p>` : ""}
+          ${reg.event?.location ? `<p style="margin: 0.25rem 0 0; color: #64748B; font-size: 0.9rem;">Location: ${reg.event.location}</p>` : ""}
         </div>
-        <p style="color: #475569;">Sampai jumpa di event! Jika ada pertanyaan, hubungi kami via WhatsApp.</p>
+        <p style="color: #475569;">See you at the event! If you have any questions, reach out to us on WhatsApp.</p>
         <div style="text-align: center; margin-top: 1.5rem;">
           <a href="https://gurunada.vercel.app/events" style="background: #272925; color: #F8F6ED; padding: 0.75rem 2rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-            Lihat Events Lainnya →
+            See More Events →
           </a>
         </div>
         <p style="color: #94A3B8; font-size: 0.75rem; text-align: center; margin-top: 2rem;">© 2026 Gurunada · Est. 2025</p>
@@ -151,14 +156,14 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
       : `
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #F8F6ED; padding: 2rem; border-radius: 16px;">
         <div style="background: #272925; border-radius: 12px; padding: 1.5rem; text-align: center; margin-bottom: 1.5rem;">
-          <h1 style="color: #F8F6ED; margin: 0; font-size: 1.4rem;">Update Pendaftaran Event</h1>
+          <h1 style="color: #F8F6ED; margin: 0; font-size: 1.4rem;">Registration Update</h1>
         </div>
-        <p style="color: #272925; font-size: 1rem;">Halo <strong>${reg.full_name}</strong>,</p>
-        <p style="color: #475569;">Mohon maaf, pendaftaran kamu untuk event <strong>${eventTitle}</strong> tidak dapat kami konfirmasi saat ini.</p>
-        <p style="color: #475569;">Silakan hubungi kami via WhatsApp untuk informasi lebih lanjut atau pendaftaran ulang.</p>
+        <p style="color: #272925; font-size: 1rem;">Hi <strong>${reg.full_name}</strong>,</p>
+        <p style="color: #475569;">We're sorry, we were unable to confirm your registration for <strong>${eventTitle}</strong> at this time.</p>
+        <p style="color: #475569;">Please contact us on WhatsApp for more information or to re-register.</p>
         <div style="text-align: center; margin-top: 1.5rem;">
           <a href="https://wa.me/6281234567890" style="background: #272925; color: #F8F6ED; padding: 0.75rem 2rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-            Hubungi via WhatsApp →
+            Contact via WhatsApp →
           </a>
         </div>
         <p style="color: #94A3B8; font-size: 0.75rem; text-align: center; margin-top: 2rem;">© 2026 Gurunada · Est. 2025</p>
@@ -170,10 +175,10 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
         body: { to: reg.email, subject, html },
       });
       if (error) {
-        console.warn("Email gagal terkirim:", error.message);
+        console.warn("Email failed to send:", error.message);
       }
     } catch (err) {
-      console.warn("Email gagal terkirim:", err);
+      console.warn("Email failed to send:", err);
     }
   };
 
@@ -187,7 +192,14 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
           </h2>
           {pendingCount > 0 && (
             <p className="text-xs text-amber-600 font-medium mt-0.5">
-              ⏳ {pendingCount} pendaftaran menunggu verifikasi
+              <FiClock
+                style={{
+                  display: "inline",
+                  marginRight: "4px",
+                  fontSize: "0.9em",
+                }}
+              />
+              {pendingCount} registration(s) awaiting verification
             </p>
           )}
         </div>
@@ -206,10 +218,10 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
           onChange={(e) => setSelectedEvent(e.target.value)}
           className="px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition bg-white"
         >
-          <option value="all">Semua Event</option>
+          <option value="all">All Events</option>
           {events.map((ev) => (
             <option key={ev.id} value={ev.id}>
-              {ev.title} {ev.is_paid ? "💳" : "🎟️"}
+              {ev.title} {ev.is_paid ? "(Paid)" : "(Free)"}
             </option>
           ))}
         </select>
@@ -225,7 +237,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 color: filterStatus === s ? "#F8F6ED" : "#64748B",
               }}
             >
-              {s === "all" ? "Semua" : STATUS_STYLES[s]?.label}
+              {s === "all" ? "All" : STATUS_STYLES[s]?.label}
             </button>
           ))}
         </div>
@@ -233,13 +245,15 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
 
       {/* Table */}
       {loading ? (
-        <div className="p-12 text-center text-slate-500">Memuat data…</div>
+        <div className="p-12 text-center text-slate-500">Loading data…</div>
       ) : registrations.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
-          <div className="text-4xl mb-3">📋</div>
+          <div className="text-4xl mb-3 flex justify-center">
+            <FiClipboard />
+          </div>
           <p>
-            Belum ada pendaftaran
-            {filterStatus !== "all" ? " dengan status ini" : ""}.
+            No registrations
+            {filterStatus !== "all" ? " with this status" : ""} yet.
           </p>
         </div>
       ) : (
@@ -252,15 +266,17 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               <thead className="bg-slate-50 border-b">
                 <tr>
                   <th className="p-3 font-semibold text-slate-700">
-                    Pendaftar
+                    Registrant
                   </th>
                   <th className="p-3 font-semibold text-slate-700">Event</th>
-                  <th className="p-3 font-semibold text-slate-700">Kontak</th>
-                  <th className="p-3 font-semibold text-slate-700">Bukti</th>
+                  <th className="p-3 font-semibold text-slate-700">Contact</th>
+                  <th className="p-3 font-semibold text-slate-700">Proof</th>
                   <th className="p-3 font-semibold text-slate-700">Status</th>
-                  <th className="p-3 font-semibold text-slate-700">Daftar</th>
+                  <th className="p-3 font-semibold text-slate-700">
+                    Registered
+                  </th>
                   <th className="p-3 font-semibold text-slate-700 text-center">
-                    Aksi
+                    Action
                   </th>
                 </tr>
               </thead>
@@ -280,12 +296,18 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
 
                     <td className="p-3 align-top">
                       <p className="text-xs font-medium text-slate-700">
-                        {reg.event?.title || "—"}
+                        {reg.event?.title || "-"}
                       </p>
                       {reg.event?.is_paid && (
                         <span className="text-[10px] text-blue-600 font-semibold">
-                          💳 Rp{" "}
-                          {Number(reg.event.price).toLocaleString("id-ID")}
+                          <FiCreditCard
+                            style={{
+                              display: "inline",
+                              marginRight: "3px",
+                              fontSize: "0.85em",
+                            }}
+                          />
+                          Rp {Number(reg.event.price).toLocaleString("en-GB")}
                         </span>
                       )}
                     </td>
@@ -303,11 +325,11 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                           onClick={() => setProofModal(reg.payment_proof_url)}
                           className="px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition"
                         >
-                          Lihat Bukti
+                          View Proof
                         </button>
                       ) : (
                         <span className="text-xs text-slate-300">
-                          {reg.event?.is_paid ? "Belum upload" : "—"}
+                          {reg.event?.is_paid ? "Not uploaded" : "-"}
                         </span>
                       )}
                     </td>
@@ -325,7 +347,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                     </td>
 
                     <td className="p-3 align-top text-xs text-slate-500 whitespace-nowrap">
-                      {new Date(reg.created_at).toLocaleDateString("id-ID", {
+                      {new Date(reg.created_at).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
@@ -339,23 +361,23 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                             onClick={() => updateStatus(reg.id, "verified")}
                             className="px-3 py-1.5 rounded text-xs font-medium bg-green-50 text-green-700 hover:bg-green-100 transition"
                           >
-                            ✓ Verify
+                            Verify
                           </button>
                           <button
                             onClick={() => updateStatus(reg.id, "rejected")}
                             className="px-3 py-1.5 rounded text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                           >
-                            ✕ Tolak
+                            Reject
                           </button>
                         </div>
                       ) : (
                         <span className="text-xs text-slate-400">
                           {reg.verified_at
                             ? new Date(reg.verified_at).toLocaleDateString(
-                                "id-ID",
+                                "en-GB",
                                 { day: "numeric", month: "short" },
                               )
-                            : "—"}
+                            : "-"}
                         </span>
                       )}
                     </td>
@@ -367,7 +389,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
         </div>
       )}
 
-      {/* Modal bukti bayar */}
+      {/* Payment proof modal */}
       {proofModal && (
         <Modal maxWidth={520} onClose={() => setProofModal(null)}>
           <div
@@ -386,14 +408,14 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 color: "#272925",
               }}
             >
-              Bukti Pembayaran
+              Payment Proof
             </h3>
           </div>
           <div>
             {proofModal.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
               <img
                 src={proofModal}
-                alt="Bukti pembayaran"
+                alt="Payment proof"
                 style={{
                   width: "100%",
                   borderRadius: 12,
@@ -403,9 +425,17 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               />
             ) : (
               <div style={{ textAlign: "center", padding: "2rem 0" }}>
-                <p style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-                  📄
-                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  <FiFileText
+                    style={{ fontSize: "2.2rem", color: "#94A3B8" }}
+                  />
+                </div>
                 <p
                   style={{
                     color: "#64748B",
@@ -413,7 +443,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                     marginBottom: "1rem",
                   }}
                 >
-                  File tidak bisa dipreview langsung.
+                  This file can't be previewed directly.
                 </p>
                 <a
                   href={proofModal}
@@ -429,7 +459,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                     textDecoration: "none",
                   }}
                 >
-                  Buka File →
+                  Open File →
                 </a>
               </div>
             )}
@@ -451,7 +481,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 textDecoration: "none",
               }}
             >
-              Buka di tab baru ↗
+              Open in new tab ↗
             </a>
           </div>
         </Modal>

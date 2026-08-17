@@ -7,7 +7,7 @@
 -- Jalankan di Supabase: Dashboard → SQL Editor → New query
 -- =============================================================
 
--- STEP 1 — Buat function trigger
+-- STEP 1 - Buat function trigger
 CREATE OR REPLACE FUNCTION enforce_payment_amount()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -19,7 +19,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- STEP 2 — Pasang trigger pada INSERT dan UPDATE
+-- STEP 2 - Pasang trigger pada INSERT dan UPDATE
 DROP TRIGGER IF EXISTS trg_enforce_payment_amount ON public.payments;
 
 CREATE TRIGGER trg_enforce_payment_amount
@@ -27,7 +27,7 @@ CREATE TRIGGER trg_enforce_payment_amount
   FOR EACH ROW
   EXECUTE FUNCTION enforce_payment_amount();
 
--- STEP 3 — Verifikasi trigger terpasang
+-- STEP 3 - Verifikasi trigger terpasang
 SELECT trigger_name, event_manipulation, action_timing
 FROM information_schema.triggers
 WHERE event_object_table = 'payments';

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthProvider";
 import Footer from "../../components/Footer";
+import { FiHome, FiCalendar, FiBook, FiEdit3, FiMusic } from "react-icons/fi";
 
 import TeacherDashboard from "./sections/TeacherDashboard";
 import TeacherAttendance from "./sections/TeacherAttendance";
@@ -10,11 +11,11 @@ import TeacherNotes from "./sections/TeacherNotes";
 import TeacherLessonNotes from "./sections/TeacherLessonNotes";
 
 const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: "🏠" },
-  { key: "attendance", label: "Absensi", icon: "📅" },
-  { key: "materials", label: "Materi", icon: "📚" },
-  { key: "notes", label: "Teacher Notes", icon: "📝" },
-  { key: "lesson-notes", label: "Lesson Notes", icon: "🎵" },
+  { key: "dashboard", label: "Dashboard", Icon: FiHome },
+  { key: "attendance", label: "Attendance", Icon: FiCalendar },
+  { key: "materials", label: "Materials", Icon: FiBook },
+  { key: "notes", label: "Teacher Notes", Icon: FiEdit3 },
+  { key: "lesson-notes", label: "Lesson Notes", Icon: FiMusic },
 ];
 
 export default function TeacherPortal() {
@@ -103,8 +104,10 @@ export default function TeacherPortal() {
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>🎵</div>
-          <p style={{ color: "#50553C", fontWeight: 600 }}>Memuat portal…</p>
+          <FiMusic
+            style={{ fontSize: "2rem", color: "#50553C", marginBottom: "1rem" }}
+          />
+          <p style={{ color: "#50553C", fontWeight: 600 }}>Loading portal…</p>
         </div>
       </div>
     );
@@ -123,12 +126,13 @@ export default function TeacherPortal() {
           gap: "1rem",
         }}
       >
-        <p style={{ fontSize: "3rem" }}>🎵</p>
+        <FiMusic style={{ fontSize: "2.5rem", color: "#D1A799" }} />
         <h2 style={{ color: "#272925", margin: 0 }}>
-          Akun Guru Tidak Ditemukan
+          Teacher account not found
         </h2>
         <p style={{ color: "#64748B", textAlign: "center", maxWidth: "380px" }}>
-          Profil teacher kamu belum terdaftar di sistem. Hubungi admin Gurunada.
+          Your teacher profile hasn't been set up yet. Please contact the Guru
+          Nada admin for help.
         </p>
       </div>
     );
@@ -138,6 +142,8 @@ export default function TeacherPortal() {
     <div
       style={{
         minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
         background: "linear-gradient(180deg, #ECEAE0 0%, #F0EDE4 100%)",
         fontFamily: '"Creato Display", system-ui, sans-serif',
       }}
@@ -174,7 +180,7 @@ export default function TeacherPortal() {
           borderBottom: "1px solid rgba(209,167,153,0.1)",
         }}
       >
-        {/* accent bar kiri */}
+        {/* left accent bar */}
         <div
           style={{
             position: "absolute",
@@ -201,7 +207,7 @@ export default function TeacherPortal() {
               flexShrink: 0,
             }}
           >
-            🎓
+            <FiMusic style={{ color: "#272925", fontSize: "0.85rem" }} />
           </div>
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}
@@ -237,7 +243,7 @@ export default function TeacherPortal() {
             letterSpacing: "0.04em",
           }}
         >
-          Halo, {teacher.name} 👋
+          Hi, {teacher.name}
         </span>
       </div>
 
@@ -247,6 +253,9 @@ export default function TeacherPortal() {
           maxWidth: 1360,
           margin: "0 auto",
           padding: "1.75rem 1.5rem 5rem",
+          flex: 1,
+          width: "100%",
+          boxSizing: "border-box",
         }}
         className="teacher-fade-up"
       >
@@ -294,13 +303,14 @@ export default function TeacherPortal() {
                       : "none",
                 }}
               >
-                <span>{tab.icon}</span> {tab.label}
+                <tab.Icon style={{ fontSize: "0.9rem" }} />
+                {tab.label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Tab content — semua section dapat teacher + students sebagai prop */}
+        {/* Tab content - every section receives teacher + students as props */}
         {activeTab === "dashboard" && (
           <TeacherDashboard teacher={teacher} students={students} />
         )}

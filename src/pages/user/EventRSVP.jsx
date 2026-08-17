@@ -5,7 +5,7 @@ import { supabase } from "../../lib/supabaseClient";
 import Footer from "../../components/Footer";
 
 function fmtDate(dateStr) {
-  if (!dateStr) return "—";
+  if (!dateStr) return "-";
   const d = new Date(dateStr + "T00:00:00");
   return d.toLocaleDateString("id-ID", {
     weekday: "long",
@@ -602,7 +602,7 @@ export default function EventRSVP() {
               />
             </div>
 
-            {/* Upload bukti — hanya muncul kalau event berbayar */}
+            {/* Upload bukti - hanya muncul kalau event berbayar */}
             {event.is_paid && (
               <div>
                 <label

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import toast from "react-hot-toast";
+import { FiImage, FiVideo, FiX, FiPlay } from "react-icons/fi";
 
 const BUCKET = "media-gallery";
 
@@ -31,9 +32,8 @@ export default function AdminMedia() {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!uploadFile) return toast.error("Pilih file terlebih dahulu.");
-    if (!uploadForm.title.trim())
-      return toast.error("Judul tidak boleh kosong.");
+    if (!uploadFile) return toast.error("Please select a file first.");
+    if (!uploadForm.title.trim()) return toast.error("Title cannot be empty.");
 
     setUploading(true);
     try {
@@ -83,20 +83,20 @@ export default function AdminMedia() {
       if (fileRef.current) fileRef.current.value = "";
       if (thumbRef.current) thumbRef.current.value = "";
       await fetchMedia();
-      toast.success("Media berhasil diupload!");
+      toast.success("Media uploaded successfully!");
     } catch (err) {
       console.error(err);
-      toast.error("Upload gagal: " + err.message);
+      toast.error("Upload failed: " + err.message);
     } finally {
       setUploading(false);
     }
   };
 
   const togglePublish = async (item) => {
-    const actionDesc = item.is_published ? "sembunyikan" : "publikasikan";
+    const actionDesc = item.is_published ? "hide" : "publish";
     if (
       !window.confirm(
-        `Apakah Anda yakin ingin ${actionDesc} media "${item.title}"?`,
+        `Are you sure you want to ${actionDesc} media "${item.title}"?`,
       )
     )
       return;
@@ -114,7 +114,7 @@ export default function AdminMedia() {
       .eq("id", item.id);
 
     if (error) {
-      toast.error("Gagal memperbarui status: " + error.message);
+      toast.error("Failed to update status: " + error.message);
       setMediaItems((prev) =>
         prev.map((m) =>
           m.id === item.id ? { ...m, is_published: item.is_published } : m,
@@ -126,7 +126,7 @@ export default function AdminMedia() {
   const deleteMedia = async (item) => {
     if (
       !window.confirm(
-        `Hapus media "${item.title || "ini"}"? Tindakan ini tidak bisa dibatalkan.`,
+        `Delete media "${item.title || "this item"}"? This cannot be undone.`,
       )
     )
       return;
@@ -143,9 +143,9 @@ export default function AdminMedia() {
       const { error } = await supabase.from("media").delete().eq("id", item.id);
       if (error) throw error;
       await fetchMedia();
-      toast.success("Media berhasil dihapus.");
+      toast.success("Media deleted successfully.");
     } catch (err) {
-      toast.error("Gagal hapus: " + err.message);
+      toast.error("Failed to delete: " + err.message);
     }
   };
 
@@ -154,16 +154,16 @@ export default function AdminMedia() {
       {/* Upload Form */}
       <div className="bg-white border rounded-xl shadow-sm p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-4">
-          Upload Media Baru
+          Upload New Media
         </h2>
         <form onSubmit={handleUpload} className="grid md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Judul *
+              Title *
             </label>
             <input
               type="text"
-              placeholder="Contoh: Recital 2024"
+              placeholder="e.g. Recital 2024"
               value={uploadForm.title}
               onChange={(e) =>
                 setUploadForm((s) => ({ ...s, title: e.target.value }))
@@ -175,7 +175,7 @@ export default function AdminMedia() {
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Tipe
+              Type
             </label>
             <select
               value={uploadForm.type}
@@ -184,8 +184,8 @@ export default function AdminMedia() {
               }
               className="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition bg-white"
             >
-              <option value="photo">📷 Foto</option>
-              <option value="video">🎥 Video</option>
+              <option value="photo">Photo</option>
+              <option value="video">Video</option>
             </select>
           </div>
 
@@ -193,7 +193,7 @@ export default function AdminMedia() {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               File{" "}
               {uploadForm.type === "photo"
-                ? "Foto (JPG/PNG/WEBP)"
+                ? "Photo (JPG/PNG/WEBP)"
                 : "Video (MP4/MOV/WEBM)"}{" "}
               *
             </label>
@@ -210,7 +210,7 @@ export default function AdminMedia() {
           {uploadForm.type === "video" && (
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Thumbnail Video (opsional, JPG/PNG)
+                Video Thumbnail (optional, JPG/PNG)
               </label>
               <input
                 ref={thumbRef}
@@ -228,7 +228,7 @@ export default function AdminMedia() {
               disabled={uploading}
               className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[#272925] text-[#F8F6ED] hover:bg-[#50553C] transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {uploading ? "Mengupload…" : "Upload Media"}
+              {uploading ? "Uploading…" : "Upload Media"}
             </button>
           </div>
         </form>
@@ -238,7 +238,7 @@ export default function AdminMedia() {
       <div className="bg-white border rounded-xl shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b">
           <h2 className="text-lg font-semibold text-slate-800">
-            Semua Media
+            All Media
             <span className="ml-2 text-sm font-normal text-slate-500">
               ({mediaItems.length} item)
             </span>
@@ -252,11 +252,13 @@ export default function AdminMedia() {
         </div>
 
         {mediaLoading ? (
-          <div className="p-12 text-center text-slate-500">Memuat media…</div>
+          <div className="p-12 text-center text-slate-500">Loading media…</div>
         ) : mediaItems.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
-            <div className="text-4xl mb-3">🖼️</div>
-            <p>Belum ada media. Upload yang pertama!</p>
+            <div className="text-4xl mb-3 flex justify-center">
+              <FiImage />
+            </div>
+            <p>No media yet. Upload the first one!</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 p-6">
@@ -286,17 +288,14 @@ export default function AdminMedia() {
                         className="w-full h-full object-cover opacity-70"
                       />
                     ) : (
-                      <span className="text-4xl">🎥</span>
+                      <FiVideo className="text-4xl text-white/70" />
                     )}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="#272925"
+                        <FiPlay
                           className="w-4 h-4 ml-0.5"
-                        >
-                          <polygon points="5,3 19,12 5,21" />
-                        </svg>
+                          style={{ color: "#272925" }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -308,9 +307,9 @@ export default function AdminMedia() {
                     <button
                       onClick={() => deleteMedia(item)}
                       className="w-7 h-7 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hover:bg-red-600 transition"
-                      title="Hapus"
+                      title="Delete"
                     >
-                      ✕
+                      <FiX />
                     </button>
                   </div>
                   <div>
@@ -325,7 +324,7 @@ export default function AdminMedia() {
                           : "bg-green-500 text-white hover:bg-green-600"
                       }`}
                     >
-                      {item.is_published ? "Sembunyikan" : "Publikasikan"}
+                      {item.is_published ? "Hide" : "Publish"}
                     </button>
                   </div>
                 </div>
@@ -338,7 +337,7 @@ export default function AdminMedia() {
                       : "bg-slate-200 text-slate-600"
                   }`}
                 >
-                  {item.is_published ? "Publik" : "Draft"}
+                  {item.is_published ? "Public" : "Draft"}
                 </div>
               </div>
             ))}

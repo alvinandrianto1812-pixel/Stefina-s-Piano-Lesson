@@ -145,7 +145,6 @@ export default function StudentInvoices({ student }) {
     } finally {
       setUploading(null);
       setActiveUploadId(null);
-      // Reset file input
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
@@ -276,7 +275,6 @@ export default function StudentInvoices({ student }) {
             <FiClock style={{ fontSize: "3rem", color: "#F8F6ED" }} />
           </div>
         ) : (
-          // Banner hijau — semua lunas
           <div
             style={{
               background: "linear-gradient(135deg, #14532d, #15803d)",
