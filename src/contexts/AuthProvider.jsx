@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
     });
 
     const fallback = setTimeout(() => {
-      console.warn("[AuthProvider] getSession timeout – treating as guest");
+      console.warn("[AuthProvider] getSession timeout - treating as guest");
       resolve(null);
     }, 4000);
 

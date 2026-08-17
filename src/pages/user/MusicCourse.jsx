@@ -1,40 +1,40 @@
-import { useState } from "react";
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import use3DTilt from "../../hooks/use3DTilt";
+import { GiGrandPiano, GiViolin, GiTrumpet, GiGuitar } from "react-icons/gi";
 
-/* ─── HARDCODE DATA - ganti sebelum publish, belum final ──
-   TODO: update harga & instrument sesuai data asli    */
+/* ─── PLACEHOLDER DATA - update before publishing, not final ──
+   TODO: update pricing & instruments with real data    */
 const INSTRUMENTS = [
-  { icon: "🎹", name: "Piano" },
-  { icon: "🎻", name: "Violin" },
-  { icon: "🎻", name: "Cello" },
-  { icon: "🎺", name: "Trumpet" },
-  { icon: "🎸", name: "Gitar" },
+  { Icon: GiGrandPiano, name: "Piano" },
+  { Icon: GiViolin, name: "Violin" },
+  { Icon: GiViolin, name: "Cello" },
+  { Icon: GiTrumpet, name: "Trumpet" },
+  { Icon: GiGuitar, name: "Guitar" },
 ];
 
 const PACKAGES = [
   {
     freq: "1x",
-    label: "1x / Minggu",
+    label: "1x / Week",
     price: 400000,
-    desc: "Cocok buat pemula yang mau coba dulu ritme belajar musik.",
+    desc: "Great for beginners easing into a music-learning routine.",
     highlight: false,
   },
   {
     freq: "2x",
-    label: "2x / Minggu",
+    label: "2x / Week",
     price: 750000,
-    desc: "Progress lebih stabil, paling banyak dipilih murid aktif.",
+    desc: "More consistent progress - our most popular choice.",
     highlight: true,
   },
   {
     freq: "4x",
-    label: "4x / Minggu",
+    label: "4x / Week",
     price: 1400000,
-    desc: "Intensif - buat yang serius kejar target atau persiapan ujian.",
+    desc: "Intensive - for students serious about hitting goals or exam prep.",
     highlight: false,
   },
 ];
@@ -82,7 +82,7 @@ function PackageCard({ pkg }) {
             color: "var(--charcoal)",
           }}
         >
-          Paling Populer
+          Most Popular
         </span>
       )}
 
@@ -116,7 +116,7 @@ function PackageCard({ pkg }) {
           margin: "0 0 1.25rem",
         }}
       >
-        per bulan
+        per month
       </p>
 
       <p
@@ -152,14 +152,14 @@ function PackageCard({ pkg }) {
           e.currentTarget.style.transform = "";
         }}
       >
-        Daftar Paket Ini
+        Choose This Package
       </a>
     </div>
   );
 }
 
-/* ─── Instrument Pill ───────────────────────────────────── */
-function InstrumentPill({ icon, name }) {
+function InstrumentPill(props) {
+  const { name } = props;
   const tilt = use3DTilt({ max: 10, scale: 1.05 });
   return (
     <div
@@ -176,7 +176,17 @@ function InstrumentPill({ icon, name }) {
         willChange: "transform",
       }}
     >
-      <div style={{ fontSize: "2.25rem", marginBottom: "0.6rem" }}>{icon}</div>
+      <div
+        style={{
+          fontSize: "2.25rem",
+          marginBottom: "0.6rem",
+          display: "flex",
+          justifyContent: "center",
+          color: "var(--olive)",
+        }}
+      >
+        <props.Icon />
+      </div>
       <p
         style={{
           fontSize: "0.9rem",
@@ -218,10 +228,10 @@ export default function MusicCourse() {
       <PageHero
         eyebrow="Music Course"
         title="Find Your Perfect Package"
-        subtitle="Pilih instrument dan frekuensi belajar yang sesuai dengan tujuan musikmu - semua paket dibimbing langsung oleh guru profesional."
+        subtitle="Choose the instrument and lesson frequency that fits your musical goals - every package is guided by a professional teacher."
         stats={[
           { num: "5", label: "Instruments" },
-          { num: "3", label: "Paket Frekuensi" },
+          { num: "3", label: "Frequency Options" },
           { num: "1:1", label: "Private Lesson" },
         ]}
       />
@@ -247,7 +257,7 @@ export default function MusicCourse() {
               fontSize: "0.88rem",
             }}
           >
-            Lima instrument, satu pendekatan yang sama - personal & terarah.
+            Five instruments, one shared approach - personal and structured.
           </p>
 
           <div
@@ -295,7 +305,7 @@ export default function MusicCourse() {
               stagger={0.03}
               className="about-section-heading"
             >
-              Paket Belajar
+              Learning Packages
             </ScrollFloat>
             <p
               style={{
@@ -304,7 +314,7 @@ export default function MusicCourse() {
                 fontSize: "0.85rem",
               }}
             >
-              Harga berlaku sama untuk semua instrument di atas.
+              The same pricing applies to every instrument above.
             </p>
           </div>
 
@@ -353,7 +363,7 @@ export default function MusicCourse() {
               marginBottom: "0.75rem",
             }}
           >
-            Belum yakin paket mana yang cocok?
+            Not sure which package fits?
           </h3>
           <p
             style={{
@@ -362,8 +372,8 @@ export default function MusicCourse() {
               marginBottom: "2rem",
             }}
           >
-            Isi form pendaftaran, tim kami bantu rekomendasiin paket sesuai
-            tujuan belajarmu.
+            Fill out the registration form and our team will help recommend the
+            right package for your goals.
           </p>
           <a
             href="/questionnaire"
@@ -388,7 +398,7 @@ export default function MusicCourse() {
               e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.2)";
             }}
           >
-            Daftar Sekarang
+            Register Now
           </a>
         </div>
       </section>

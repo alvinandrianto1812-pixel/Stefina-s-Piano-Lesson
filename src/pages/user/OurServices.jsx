@@ -1,12 +1,11 @@
-// src/pages/user/OurServices.jsx
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
 import MagicRings from "../../components/MagicRings";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import use3DTilt from "../../hooks/use3DTilt";
+import { FiCalendar, FiClock } from "react-icons/fi";
 
-/* ─── Data ──────────────────────────────────────────────── */
 const INSTRUMENTS = [
   { name: "Piano", icon: "♩" },
   { name: "Violin", icon: "♪" },
@@ -23,7 +22,7 @@ const INSTRUMENTS = [
 const LESSON_TYPES = [
   {
     title: "Trial Class",
-    freq: "1× (one-time)",
+    freq: "1x (one-time)",
     duration: "60 minutes",
     desc: "A single introductory session to experience our teaching style before committing to a full program.",
     highlight: false,
@@ -48,8 +47,8 @@ const LESSON_TYPES = [
 ];
 
 const SCHEDULE = [
-  { day: "Monday – Friday", time: "13:00 – 18:00" },
-  { day: "Saturday", time: "09:00 – 14:00" },
+  { day: "Monday - Friday", time: "13:00 - 18:00" },
+  { day: "Saturday", time: "09:00 - 14:00" },
   { day: "Sunday", time: "Closed" },
 ];
 
@@ -58,10 +57,8 @@ const NOTES = [
   "Lesson duration is fixed at 60 minutes per session.",
   "Schedule is arranged on a weekly, fixed-day basis upon enrollment.",
   "Home visit options are available for select teachers (subject to availability).",
-  "Makeup classes are available (max 2× per month, 24h notice required).",
+  "Makeup classes are available (max 2x per month, 24h notice required).",
 ];
-
-/* ─── Sub-components ─────────────────────────────────────── */
 
 function LessonCard({ lt }) {
   const tilt = use3DTilt({ max: 9, scale: 1.03 });
@@ -86,7 +83,7 @@ function LessonCard({ lt }) {
         position: "relative",
       }}
     >
-      {/* Subtle CSS shimmer on highlighted card - no WebGL needed at this scale */}
+      {/* Subtle CSS shimmer on highlighted card */}
       {lt.highlight && (
         <div
           style={{
@@ -160,8 +157,8 @@ function LessonCard({ lt }) {
       >
         {/* Freq + Duration rows */}
         {[
-          { icon: "📅", label: "Frequency", value: lt.freq },
-          { icon: "⏱", label: "Duration", value: lt.duration },
+          { Icon: FiCalendar, label: "Frequency", value: lt.freq },
+          { Icon: FiClock, label: "Duration", value: lt.duration },
         ].map((row) => (
           <div
             key={row.label}
@@ -181,7 +178,7 @@ function LessonCard({ lt }) {
                 fontSize: "1rem",
               }}
             >
-              {row.icon}
+              <row.Icon style={{ color: "var(--cream)" }} />
             </div>
             <div>
               <p
@@ -225,7 +222,6 @@ function LessonCard({ lt }) {
   );
 }
 
-/* ─── Main Page ──────────────────────────────────────────── */
 export default function OurServices() {
   const cardsRef = useScrollReveal({
     from: { opacity: 0, y: 40, scale: 0.97 },
@@ -509,7 +505,7 @@ export default function OurServices() {
             width: "max-content",
           }}
         >
-          {/* Render DUBA KALI untuk seamless loop */}
+          {/* Render TWICE for a seamless loop */}
           {[...INSTRUMENTS, ...INSTRUMENTS].map((inst, i) => (
             <div
               key={i}

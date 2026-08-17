@@ -14,10 +14,10 @@ export default function PendingApproval() {
         background: "#F8F6ED",
       }}
     >
-      <h2 style={{ marginBottom: "1rem" }}>Pendaftaran Sedang Diproses</h2>
+      <h2 style={{ marginBottom: "1rem" }}>Registration Under Review</h2>
       <p style={{ color: "#64748B", textAlign: "center", maxWidth: "400px" }}>
-        Terima kasih telah mendaftar! Admin kami sedang memverifikasi data kamu.
-        Kamu akan mendapat notifikasi setelah akun diaktifkan.
+        Thank you for signing up! Our admin team is reviewing your information.
+        You'll be notified once your account is activated.
       </p>
       <button
         onClick={signOut}

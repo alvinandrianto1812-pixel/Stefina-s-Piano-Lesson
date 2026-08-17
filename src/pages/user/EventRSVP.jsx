@@ -1,13 +1,22 @@
-// src/pages/user/EventRSVP.jsx
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import Footer from "../../components/Footer";
+import {
+  FiMusic,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiCalendar,
+  FiClock,
+  FiMapPin,
+  FiCreditCard,
+  FiPaperclip,
+} from "react-icons/fi";
 
 function fmtDate(dateStr) {
   if (!dateStr) return "-";
   const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("id-ID", {
+  return d.toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -25,7 +34,6 @@ const EMPTY_FORM = {
 
 export default function EventRSVP() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [event, setEvent] = useState(null);
   const [evLoading, setEvLoading] = useState(true);
@@ -35,7 +43,6 @@ export default function EventRSVP() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch event detail
   useEffect(() => {
     if (!id) return;
     supabase
@@ -46,7 +53,7 @@ export default function EventRSVP() {
       .maybeSingle()
       .then(({ data, error }) => {
         if (error || !data) {
-          setError("Event tidak ditemukan.");
+          setError("Event not found.");
         } else {
           setEvent(data);
         }
@@ -59,7 +66,7 @@ export default function EventRSVP() {
     if (!file) return;
     // Max 5MB
     if (file.size > 5 * 1024 * 1024) {
-      setError("Ukuran file maksimal 5MB.");
+      setError("Max file size is 5MB.");
       return;
     }
     setProofFile(file);
@@ -67,6 +74,8 @@ export default function EventRSVP() {
   };
 
   const uploadProof = async () => {
+    if (!proofFile) return null;
+
     const ALLOWED_TYPES = [
       "image/jpeg",
       "image/png",
@@ -75,21 +84,20 @@ export default function EventRSVP() {
     ];
     const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setError("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.");
-      return;
+    if (!ALLOWED_TYPES.includes(proofFile.type)) {
+      setError("Unsupported format. Use JPG, PNG, WEBP, or PDF.");
+      return null;
     }
-    if (file.size > MAX_SIZE) {
-      setError("Ukuran file maksimal 5MB.");
-      return;
+    if (proofFile.size > MAX_SIZE) {
+      setError("Max file size is 5MB.");
+      return null;
     }
-    if (!proofFile) return null;
     const ext = proofFile.name.split(".").pop();
     const fileName = `event_${id}_${Date.now()}.${ext}`;
     const { error: upErr } = await supabase.storage
       .from("payment-proofs")
       .upload(fileName, proofFile, { upsert: false });
-    if (upErr) throw new Error("Gagal upload bukti: " + upErr.message);
+    if (upErr) throw new Error("Failed to upload proof: " + upErr.message);
     const { data } = supabase.storage
       .from("payment-proofs")
       .getPublicUrl(fileName);
@@ -102,14 +110,12 @@ export default function EventRSVP() {
     setSubmitting(true);
 
     try {
-      // Validasi: event berbayar wajib upload bukti
       if (event.is_paid && !proofFile) {
-        setError("Event ini berbayar. Harap upload bukti pembayaran.");
+        setError("This is a paid event. Please upload your payment proof.");
         setSubmitting(false);
         return;
       }
 
-      // Cek kapasitas
       if (event.max_capacity) {
         const { count } = await supabase
           .from("event_registrations")
@@ -117,7 +123,7 @@ export default function EventRSVP() {
           .eq("event_id", id)
           .eq("status", "verified");
         if (count >= event.max_capacity) {
-          setError("Maaf, kapasitas event ini sudah penuh.");
+          setError("Sorry, this event's capacity is full.");
           setSubmitting(false);
           return;
         }
@@ -131,16 +137,14 @@ export default function EventRSVP() {
         .maybeSingle();
 
       if (existing) {
-        setError("Nomor WhatsApp ini sudah terdaftar untuk event ini.");
+        setError("This WhatsApp number is already registered for this event.");
         setSubmitting(false);
         return;
       }
 
-      // Upload bukti jika ada
       let proofUrl = null;
       if (proofFile) proofUrl = await uploadProof();
 
-      // Insert registrasi
       const { error: insertErr } = await supabase
         .from("event_registrations")
         .insert([
@@ -164,7 +168,6 @@ export default function EventRSVP() {
     }
   };
 
-  // ── Loading state ──
   if (evLoading) {
     return (
       <div
@@ -176,12 +179,11 @@ export default function EventRSVP() {
           background: "#F8F6ED",
         }}
       >
-        <p style={{ color: "#94A3B8", fontSize: "14px" }}>Memuat event…</p>
+        <p style={{ color: "#94A3B8", fontSize: "14px" }}>Loading event…</p>
       </div>
     );
   }
 
-  // ── Event tidak ditemukan ──
   if (error && !event) {
     return (
       <div
@@ -195,7 +197,7 @@ export default function EventRSVP() {
           gap: "1rem",
         }}
       >
-        <p style={{ fontSize: "3rem" }}>🎵</p>
+        <FiMusic style={{ fontSize: "2.5rem", color: "#D1A799" }} />
         <p style={{ color: "#64748B" }}>{error}</p>
         <Link
           to="/events"
@@ -205,13 +207,12 @@ export default function EventRSVP() {
             textDecoration: "underline",
           }}
         >
-          ← Kembali ke Events
+          ← Back to Events
         </Link>
       </div>
     );
   }
 
-  // ── Success state ──
   if (submitted) {
     return (
       <div
@@ -235,7 +236,15 @@ export default function EventRSVP() {
             boxShadow: "0 8px 32px rgba(39,41,37,0.1)",
           }}
         >
-          <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🎉</div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginBottom: "1rem",
+            }}
+          >
+            <FiCheckCircle style={{ fontSize: "2.5rem", color: "#15803d" }} />
+          </div>
           <h2
             style={{
               fontFamily: '"Rockdale FREE", serif',
@@ -244,7 +253,7 @@ export default function EventRSVP() {
               marginBottom: "0.75rem",
             }}
           >
-            Pendaftaran Terkirim!
+            Registration Submitted!
           </h2>
           <p
             style={{
@@ -254,8 +263,7 @@ export default function EventRSVP() {
               marginBottom: "0.5rem",
             }}
           >
-            Terima kasih, <strong>{form.full_name}</strong>! Pendaftaran kamu
-            untuk
+            Thank you, <strong>{form.full_name}</strong>! Your registration for
           </p>
           <p
             style={{ color: "#272925", fontWeight: 700, marginBottom: "1rem" }}
@@ -271,8 +279,8 @@ export default function EventRSVP() {
             }}
           >
             {event.is_paid
-              ? "sudah kami terima. Admin akan memverifikasi bukti pembayaran kamu dan mengirimkan konfirmasi segera."
-              : "sudah kami terima. Admin akan segera mengkonfirmasi pendaftaran kamu."}
+              ? "has been received. Our admin will verify your payment proof and send confirmation soon."
+              : "has been received. Our admin will confirm your registration shortly."}
           </p>
           <Link
             to="/events"
@@ -287,14 +295,13 @@ export default function EventRSVP() {
               fontSize: "0.9rem",
             }}
           >
-            Lihat Events Lainnya
+            See More Events
           </Link>
         </div>
       </div>
     );
   }
 
-  // ── Main Form ──
   return (
     <div
       style={{
@@ -323,7 +330,7 @@ export default function EventRSVP() {
             marginBottom: "2rem",
           }}
         >
-          ← Kembali ke Events
+          ← Back to Events
         </Link>
 
         {/* Event info card */}
@@ -346,7 +353,7 @@ export default function EventRSVP() {
               marginBottom: "0.5rem",
             }}
           >
-            Daftar Event
+            Event Registration
           </p>
           <h1
             style={{
@@ -380,16 +387,27 @@ export default function EventRSVP() {
               marginTop: "0.75rem",
             }}
           >
-            {event.event_date && <span>📅 {fmtDate(event.event_date)}</span>}
+            {event.event_date && (
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                <FiCalendar style={{ fontSize: 12 }} />{" "}
+                {fmtDate(event.event_date)}
+              </span>
+            )}
             {event.time_start && (
-              <span>
-                🕐 {event.time_start}
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                <FiClock style={{ fontSize: 12 }} /> {event.time_start}
                 {event.time_end && ` – ${event.time_end}`}
               </span>
             )}
             {event.location && (
-              <span>
-                📍 {event.location}
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                <FiMapPin style={{ fontSize: 12 }} /> {event.location}
                 {event.city && `, ${event.city}`}
               </span>
             )}
@@ -409,8 +427,15 @@ export default function EventRSVP() {
                   color: "#F8F6ED",
                 }}
               >
-                💳 Biaya Pendaftaran: Rp{" "}
-                {Number(event.price).toLocaleString("id-ID")}
+                <FiCreditCard
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 4,
+                  }}
+                />
+                Registration Fee: Rp{" "}
+                {Number(event.price).toLocaleString("en-GB")}
               </span>
             </div>
           )}
@@ -433,7 +458,7 @@ export default function EventRSVP() {
               marginBottom: "1.5rem",
             }}
           >
-            Formulir Pendaftaran
+            Registration Form
           </h2>
 
           {error && (
@@ -448,7 +473,10 @@ export default function EventRSVP() {
                 marginBottom: "1.25rem",
               }}
             >
-              ⚠️ {error}
+              <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <FiAlertCircle style={{ flexShrink: 0 }} />
+                {error}
+              </span>
             </div>
           )}
 
@@ -456,7 +484,7 @@ export default function EventRSVP() {
             onSubmit={handleSubmit}
             style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
           >
-            {/* Nama */}
+            {/* Full Name */}
             <div>
               <label
                 style={{
@@ -467,7 +495,7 @@ export default function EventRSVP() {
                   marginBottom: "0.4rem",
                 }}
               >
-                Nama Lengkap <span style={{ color: "#DC2626" }}>*</span>
+                Full Name <span style={{ color: "#DC2626" }}>*</span>
               </label>
               <input
                 required
@@ -475,7 +503,7 @@ export default function EventRSVP() {
                 onChange={(e) =>
                   setForm((s) => ({ ...s, full_name: e.target.value }))
                 }
-                placeholder="Masukkan nama lengkap"
+                placeholder="Enter your full name"
                 style={{
                   width: "100%",
                   padding: "0.65rem 0.9rem",
@@ -491,7 +519,7 @@ export default function EventRSVP() {
               />
             </div>
 
-            {/* No HP */}
+            {/* Phone */}
             <div>
               <label
                 style={{
@@ -502,7 +530,7 @@ export default function EventRSVP() {
                   marginBottom: "0.4rem",
                 }}
               >
-                Nomor WhatsApp <span style={{ color: "#DC2626" }}>*</span>
+                WhatsApp Number <span style={{ color: "#DC2626" }}>*</span>
               </label>
               <input
                 required
@@ -540,7 +568,7 @@ export default function EventRSVP() {
               >
                 Email{" "}
                 <span style={{ color: "#94A3B8", fontWeight: 400 }}>
-                  (opsional)
+                  (optional)
                 </span>
               </label>
               <input
@@ -549,7 +577,7 @@ export default function EventRSVP() {
                 onChange={(e) =>
                   setForm((s) => ({ ...s, email: e.target.value }))
                 }
-                placeholder="nama@email.com"
+                placeholder="name@email.com"
                 style={{
                   width: "100%",
                   padding: "0.65rem 0.9rem",
@@ -565,7 +593,7 @@ export default function EventRSVP() {
               />
             </div>
 
-            {/* Sosmed */}
+            {/* Social Media */}
             <div>
               <label
                 style={{
@@ -576,9 +604,9 @@ export default function EventRSVP() {
                   marginBottom: "0.4rem",
                 }}
               >
-                Instagram / Sosial Media{" "}
+                Instagram / Social Media{" "}
                 <span style={{ color: "#94A3B8", fontWeight: 400 }}>
-                  (opsional)
+                  (optional)
                 </span>
               </label>
               <input
@@ -602,7 +630,7 @@ export default function EventRSVP() {
               />
             </div>
 
-            {/* Upload bukti - hanya muncul kalau event berbayar */}
+            {/* Payment proof upload */}
             {event.is_paid && (
               <div>
                 <label
@@ -614,8 +642,9 @@ export default function EventRSVP() {
                     marginBottom: "0.4rem",
                   }}
                 >
-                  Bukti Pembayaran <span style={{ color: "#DC2626" }}>*</span>
+                  Payment Proof <span style={{ color: "#DC2626" }}>*</span>
                 </label>
+                {/* Inget ganti rekening sama harga pas nanti */}
                 <p
                   style={{
                     fontSize: "0.75rem",
@@ -623,8 +652,8 @@ export default function EventRSVP() {
                     marginBottom: "0.6rem",
                   }}
                 >
-                  Transfer ke rekening BCA 1234567890 a/n Gurunada · Nominal: Rp{" "}
-                  {Number(event.price).toLocaleString("id-ID")}
+                  Transfer to BCA account 1234567890 a/n Gurunada · Amount: Rp{" "}
+                  {Number(event.price).toLocaleString("en-GB")} 
                 </p>
                 <div
                   style={{
@@ -649,11 +678,16 @@ export default function EventRSVP() {
                   />
                   {proofFile ? (
                     <div>
-                      <p
-                        style={{ fontSize: "1.5rem", marginBottom: "0.25rem" }}
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          marginBottom: "0.25rem",
+                          color: "#16A34A",
+                        }}
                       >
-                        ✅
-                      </p>
+                        <FiCheckCircle style={{ fontSize: "1.5rem" }} />
+                      </div>
                       <p
                         style={{
                           fontSize: "0.8rem",
@@ -670,16 +704,21 @@ export default function EventRSVP() {
                           marginTop: "0.25rem",
                         }}
                       >
-                        Klik untuk ganti file
+                        Click to change file
                       </p>
                     </div>
                   ) : (
                     <div>
-                      <p
-                        style={{ fontSize: "1.5rem", marginBottom: "0.25rem" }}
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          marginBottom: "0.25rem",
+                          color: "#374151",
+                        }}
                       >
-                        📎
-                      </p>
+                        <FiPaperclip style={{ fontSize: "1.5rem" }} />
+                      </div>
                       <p
                         style={{
                           fontSize: "0.8rem",
@@ -687,7 +726,7 @@ export default function EventRSVP() {
                           color: "#374151",
                         }}
                       >
-                        Klik untuk upload bukti
+                        Click to upload proof
                       </p>
                       <p
                         style={{
@@ -696,7 +735,7 @@ export default function EventRSVP() {
                           marginTop: "0.25rem",
                         }}
                       >
-                        JPG, PNG, atau PDF · Maks 5MB
+                        JPG, PNG, or PDF · Max 5MB
                       </p>
                     </div>
                   )}
@@ -721,7 +760,7 @@ export default function EventRSVP() {
                 transition: "background 0.2s",
               }}
             >
-              {submitting ? "Mengirim…" : "Kirim Pendaftaran →"}
+              {submitting ? "Submitting…" : "Submit Registration →"}
             </button>
           </form>
         </div>

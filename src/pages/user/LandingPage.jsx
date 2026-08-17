@@ -1,3 +1,4 @@
+// src/pages/user/LandingPage.jsx
 import { useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -16,6 +17,7 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  /* Scroll-reveal refs */
   const heroLeftRef = useScrollReveal({
     from: { opacity: 0, y: 40 },
     duration: 0.9,
@@ -43,6 +45,7 @@ export default function LandingPage() {
     start: "top 88%",
   });
 
+  /* Scroll to hash anchor from URL */
   useEffect(() => {
     if (location.hash) {
       const el = document.querySelector(location.hash);
@@ -199,7 +202,7 @@ export default function LandingPage() {
                   marginBottom: "2rem",
                 }}
               >
-                From beginner scales to advanced repertoire — personalized
+                From beginner scales to advanced repertoire - personalized
                 curriculum, flexible scheduling, and mentors with 10+ years of
                 teaching experience.
               </p>
@@ -379,7 +382,7 @@ export default function LandingPage() {
                   }}
                 >
                   Basic technique, sight-reading, music theory, and your
-                  favourite repertoire — all in one session.
+                  favourite repertoire - all in one session.
                 </p>
 
                 {/* Tag pills */}
@@ -487,14 +490,12 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════════════════════════════════════════
-          2. BOUNCE ICONS — musical symbol divider
+          2. BOUNCE ICONS - musical symbol divider
       ══════════════════════════════════════════════ */}
       <BounceIcons />
 
       {/* ══════════════════════════════════════════════
-          3. FEATURE EXPLORER — sticky scroll
-          (heading rendered ABOVE the sticky area via
-           a small intro section)
+          3. FEATURE EXPLORER - sticky scroll
       ══════════════════════════════════════════════ */}
       <div
         style={{
@@ -530,7 +531,7 @@ export default function LandingPage() {
       <FeatureExplorer />
 
       {/* ══════════════════════════════════════════════
-          4. TESTIMONIALS — dark slider
+          4. TESTIMONIALS - dark slider
       ══════════════════════════════════════════════ */}
       <TestimonialSlider />
 
@@ -576,7 +577,7 @@ export default function LandingPage() {
               },
               {
                 q: "Can I reschedule a session?",
-                a: "Yes, as long as another slot is available. Simply pick any open time — no penalty, no hassle.",
+                a: "Yes, as long as another slot is available. Simply pick any open time - no penalty, no hassle.",
               },
               {
                 q: "What payment methods are accepted?",
@@ -639,7 +640,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════════════════════════════════════════
-          6. CTA — two-panel
+          6. CTA - two-panel
       ══════════════════════════════════════════════ */}
       <section
         style={{
@@ -680,7 +681,7 @@ export default function LandingPage() {
               gap: "1.5rem",
             }}
           >
-            {/* Panel A — Trial */}
+            {/* Panel A - Trial */}
             <div
               style={{
                 borderRadius: "24px",
@@ -758,7 +759,7 @@ export default function LandingPage() {
                     lineHeight: 1.6,
                   }}
                 >
-                  Fill out a short questionnaire and experience a full session —
+                  Fill out a short questionnaire and experience a full session -
                   no commitment.
                 </p>
                 <a
@@ -782,7 +783,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Panel B — Regular */}
+            {/* Panel B - Regular */}
             <div
               style={{
                 borderRadius: "24px",

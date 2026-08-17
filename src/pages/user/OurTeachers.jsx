@@ -1,4 +1,3 @@
-// src/pages/user/OurTeachers.jsx
 import { useEffect, useState } from "react";
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
@@ -6,8 +5,8 @@ import ScrollFloat from "../../components/ScrollFloat";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import use3DTilt from "../../hooks/use3DTilt";
 import { supabase } from "../../lib/supabaseClient";
+import { FiUsers } from "react-icons/fi";
 
-/* ─── Philosophy Values ─────────────────────────────────── */
 const VALUES = [
   {
     icon: "♩",
@@ -41,7 +40,6 @@ const VALUES = [
   },
 ];
 
-/* ─── 3D Flip Teacher Card ──────────────────────────────── */
 function TeacherCard({ t }) {
   const [flipped, setFlipped] = useState(false);
   const tilt = use3DTilt({ max: 7, scale: 1.02, speed: 600 });
@@ -350,7 +348,6 @@ function TeacherCard({ t }) {
   );
 }
 
-/* ─── Values Tilt Card ──────────────────────────────────── */
 function ValueCard({ icon, title, desc }) {
   const tilt = use3DTilt({ max: 10, scale: 1.03 });
   return (
@@ -400,7 +397,6 @@ function ValueCard({ icon, title, desc }) {
   );
 }
 
-/* ─── Main Page ──────────────────────────────────────────── */
 export default function OurTeachers() {
   const [teachers, setTeachers] = useState([]);
   const [teachersLoading, setLoading] = useState(true);
@@ -504,8 +500,16 @@ export default function OurTeachers() {
                 color: "#94A3B8",
               }}
             >
-              <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>👩‍🏫</div>
-              <p>Belum ada teacher yang dipublikasikan.</p>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  marginBottom: "1rem",
+                }}
+              >
+                <FiUsers style={{ fontSize: "3rem", color: "#CBD5E1" }} />
+              </div>
+              <p>No teachers published yet.</p>
             </div>
           ) : (
             <div

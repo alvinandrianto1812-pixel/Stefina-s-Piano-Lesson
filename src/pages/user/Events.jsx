@@ -205,7 +205,7 @@ function EventCard({ ev, isLast, user }) {
                 </svg>
                 <span style={{ fontSize: "0.78rem", color: "#475569" }}>
                   {ev.time_start}
-                  {ev.time_end && ` – ${ev.time_end}`}
+                  {ev.time_end && ` - ${ev.time_end}`}
                 </span>
               </div>
             )}
@@ -306,7 +306,7 @@ function EventCard({ ev, isLast, user }) {
                   {month} {day}, {year}
                 </strong>
                 {ev.time_start && ` · ${ev.time_start}`}
-                {ev.time_end && ` – ${ev.time_end}`}
+                {ev.time_end && ` - ${ev.time_end}`}
               </p>
               <p
                 style={{

@@ -444,7 +444,7 @@ export default function TeacherNotes({ teacher, students }) {
                           fontWeight: 600,
                         }}
                       >
-                        — {n.title}
+                        - {n.title}
                       </span>
                     )}
                     {n.is_private && (

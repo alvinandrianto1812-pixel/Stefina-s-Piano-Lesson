@@ -16,7 +16,6 @@ const DAYS = [
   { value: "saturday", label: "Saturday" },
 ];
 
-/* ─── Inline style helpers (brand palette) ──────────── */
 const fieldInputStyle = {
   width: "100%",
   borderRadius: 12,
@@ -87,9 +86,7 @@ export default function Questionnaire() {
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Main form state
   const [form, setForm] = useState({
-    // Student
     student_full_name: "",
     student_gender: "male",
     student_dob: "",
@@ -99,7 +96,6 @@ export default function Questionnaire() {
     student_email: "",
     student_instagram: "",
 
-    // Parents
     father_name: "",
     father_phone: "",
     mother_name: "",
@@ -107,7 +103,6 @@ export default function Questionnaire() {
     parents_email: "",
     parents_instagram: "",
 
-    // Instrument & schedule
     instrument: "Piano",
     preferred_day: "monday",
     preferred_time: "",
@@ -124,7 +119,7 @@ export default function Questionnaire() {
   useEffect(() => {
     (async () => {
       const { data } = await supabase.auth.getUser();
-      setUser(data?.user || null); // null kalau tidak login, tidak redirect
+      setUser(data?.user || null); 
 
       if (sessionStorage.getItem(POLICY_KEY) !== "true") {
         navigate("/our-policy", { replace: true });
@@ -145,7 +140,6 @@ export default function Questionnaire() {
     }
   }, [form.preferred_day, timeOpts]);
 
-  // Auto compute age
   useEffect(() => {
     if (!form.student_dob) return;
     const dob = new Date(form.student_dob);
@@ -157,7 +151,6 @@ export default function Questionnaire() {
     setForm((s) => ({ ...s, student_age: String(Math.max(age, 0)) }));
   }, [form.student_dob]);
 
-  // Learned before default/reset
   useEffect(() => {
     if (form.learned_before === "yes" && !form.learned_duration) {
       setForm((s) => ({ ...s, learned_duration: "< 6 months" }));
@@ -173,7 +166,6 @@ export default function Questionnaire() {
     }
   }, [form.learned_before]);
 
-  // Exam default/reset
   useEffect(() => {
     if (form.took_exam_before === "yes") {
       setForm((s) => ({
@@ -186,7 +178,6 @@ export default function Questionnaire() {
     }
   }, [form.took_exam_before]);
 
-  // Keep amount fixed 500k
   useEffect(() => {
     setForm((s) => ({ ...s, amount: "500000" }));
   }, [form.teacher_type]);
@@ -222,12 +213,12 @@ export default function Questionnaire() {
       "image/webp",
     ];
     if (!ALLOWED_TYPES.includes(f.type)) {
-      toast.error("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.");
+      toast.error("Unsupported format. Use JPG, PNG, WEBP, or PDF.");
       e.target.value = "";
       return;
     }
     if (f.size > 10 * 1024 * 1024) {
-      toast.error("Ukuran file maksimal 10MB.");
+      toast.error("Max file size is 10MB.");
       e.target.value = "";
       return;
     }
@@ -236,7 +227,7 @@ export default function Questionnaire() {
 
   async function uploadProof(userId) {
     const ext = file?.name?.split(".").pop() || "dat";
-    const folder = userId || "anonymous"; // ← tambah ini
+    const folder = userId || "anonymous";
     const path = `${folder}/${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
       cacheControl: "3600",
@@ -266,7 +257,6 @@ export default function Questionnaire() {
       const payload = {
         user_id: user?.id || null,
 
-        // Student
         student_full_name: form.student_full_name,
         student_gender: form.student_gender,
         student_dob: form.student_dob,
@@ -275,7 +265,6 @@ export default function Questionnaire() {
         student_email: form.student_email || null,
         student_instagram: form.student_instagram || null,
 
-        // Parents
         father_name: form.father_name || null,
         father_phone: form.father_phone || null,
         mother_name: form.mother_name || null,
@@ -283,7 +272,6 @@ export default function Questionnaire() {
         parents_email: form.parents_email || null,
         parents_instagram: form.parents_instagram || null,
 
-        // Instrument & Schedule
         instrument: form.instrument,
         preferred_day: form.preferred_day,
         preferred_time: form.preferred_time,
@@ -298,7 +286,6 @@ export default function Questionnaire() {
         teacher_type: "junior",
         amount: 500000,
 
-        // Optional JSON trail
         extra: {
           preferred: { day: form.preferred_day, time: form.preferred_time },
         },
@@ -957,7 +944,7 @@ export default function Questionnaire() {
                     marginTop: "0.3rem",
                   }}
                 >
-                  JPG, PNG, atau WEBP. Maks 5MB.
+                  JPG, PNG, or WEBP. Max 5MB.
                 </p>
               </div>
             </div>

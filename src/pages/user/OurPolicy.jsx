@@ -5,6 +5,7 @@ import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import use3DTilt from "../../hooks/use3DTilt";
+import { FiClipboard, FiCheck } from "react-icons/fi";
 
 const POLICY_KEY = "gurunada_policy_accepted";
 
@@ -77,7 +78,7 @@ const POLICIES = [
   },
 ];
 
-function PolicyCard({ pol, index }) {
+function PolicyCard({ pol }) {
   const tilt = use3DTilt({ max: 5, scale: 1.01, speed: 600 });
   return (
     <div
@@ -169,7 +170,6 @@ function PolicyCard({ pol, index }) {
   );
 }
 
-/* ─── Main Page ──────────────────────────────────────────── */
 export default function OurPolicy() {
   const navigate = useNavigate();
   const bottomRef = useRef(null);
@@ -184,7 +184,6 @@ export default function OurPolicy() {
     ease: "power3.out",
   });
 
-  /* Scroll progress + bottom detection */
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
@@ -323,7 +322,15 @@ export default function OurPolicy() {
               boxShadow: "0 4px 16px rgba(39,41,37,0.06)",
             }}
           >
-            <span style={{ fontSize: "1.25rem", marginTop: 2 }}>📋</span>
+            <span
+              style={{
+                fontSize: "1.25rem",
+                marginTop: 2,
+                color: "var(--charcoal)",
+              }}
+            >
+              <FiClipboard />
+            </span>
             <div>
               <p
                 style={{
@@ -349,11 +356,19 @@ export default function OurPolicy() {
               color: "var(--blush)",
               textAlign: "right",
               margin: 0,
+              display: "flex",
+              justifyContent: "flex-end",
+              alignItems: "center",
+              gap: "0.3rem",
             }}
           >
-            {scrolledToBottom
-              ? "✓ You have read all policies"
-              : `${Math.round(scrollProgress * 100)}% read - scroll to the bottom to proceed`}
+            {scrolledToBottom ? (
+              <>
+                <FiCheck /> You have read all policies
+              </>
+            ) : (
+              `${Math.round(scrollProgress * 100)}% read - scroll to the bottom to proceed`
+            )}
           </p>
 
           {/* Policy cards */}
@@ -362,7 +377,7 @@ export default function OurPolicy() {
             style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
           >
             {POLICIES.map((pol, i) => (
-              <PolicyCard key={i} pol={pol} index={i} />
+              <PolicyCard key={i} pol={pol} />
             ))}
           </div>
 

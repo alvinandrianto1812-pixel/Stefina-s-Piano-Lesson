@@ -2,8 +2,8 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
+import { FiX } from "react-icons/fi";
 
-// ─── LIGHTBOX ──────────────────────────────────────────────────────────────────
 function Lightbox({ item, onClose }) {
   useEffect(() => {
     const onKey = (e) => {
@@ -116,7 +116,7 @@ function Lightbox({ item, onClose }) {
           e.currentTarget.style.borderColor = "rgba(209,167,153,0.25)";
         }}
       >
-        ✕
+        <FiX size={18} />
       </button>
 
       <div
@@ -176,7 +176,6 @@ function Lightbox({ item, onClose }) {
   );
 }
 
-// ─── MEDIA CARD ───────────────────────────────────────────────────────────────
 function MediaCard({ item, onClick }) {
   const [imgError, setImgError] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -192,7 +191,6 @@ function MediaCard({ item, onClick }) {
         cursor: "pointer",
         aspectRatio: "4/3",
         position: "relative",
-        // Elegant double-border frame
         boxShadow: hovered
           ? "0 0 0 1px rgba(209,167,153,0.6), 0 0 0 4px rgba(209,167,153,0.08), 0 24px 48px rgba(15,17,16,0.35)"
           : "0 0 0 1px rgba(39,41,37,0.12), 0 0 0 4px rgba(39,41,37,0.03), 0 8px 24px rgba(15,17,16,0.12)",
@@ -237,8 +235,7 @@ function MediaCard({ item, onClick }) {
           </div>
         )
       ) : (
-        /* ── VIDEO CARD - premium treatment ── */
-        <div
+-        <div
           style={{
             width: "100%",
             height: "100%",
@@ -473,7 +470,7 @@ function MediaCard({ item, onClick }) {
         </div>
       )}
 
-      {/* Title overlay for video (always slightly visible) */}
+      {/* Title overlay for video */}
       {item.type === "video" && item.title && (
         <div
           style={{
@@ -529,11 +526,10 @@ function MediaCard({ item, onClick }) {
   );
 }
 
-// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 export default function Media() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all"); // "all" | "photo" | "video"
+  const [filter, setFilter] = useState("all"); 
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {

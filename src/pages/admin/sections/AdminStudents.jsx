@@ -1554,7 +1554,7 @@ export default function AdminStudents() {
                   marginBottom: "0.3rem",
                 }}
               >
-                Tgl Tagihan (1–28)
+                Tgl Tagihan (1-28)
               </label>
               <input
                 type="number"
