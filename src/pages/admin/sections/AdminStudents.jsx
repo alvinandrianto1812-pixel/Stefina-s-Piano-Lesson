@@ -41,8 +41,8 @@ function mapQuestionnaireToStudent(q) {
     parents_email: q.parents_email || null,
     parent_name: parentName,
     parent_phone: parentPhone,
-    monthly_fee: q.amount || null,
-    // level & billing_date → null (diisi manual nanti)
+    // monthly_fee, level & billing_date → null (diisi manual nanti)
+    monthly_fee: null,
     level: null,
     billing_date: null,
   };
@@ -1055,7 +1055,7 @@ export default function AdminStudents() {
                   ["Tanggal Lahir", fmtTgl(detailModal.student_dob)],
                   ["Instrumen", detailModal.instrument],
                   [
-                    "Biaya/Bulan",
+                    "Biaya Pendaftaran (legacy)",
                     detailModal.amount
                       ? "Rp " +
                         Number(detailModal.amount).toLocaleString("id-ID")

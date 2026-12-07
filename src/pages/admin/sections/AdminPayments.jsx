@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import toast from "react-hot-toast";
+import { resolveAdminProof } from "../../../lib/proofs";
 
-const PROOF_BUCKET = "proofs";
 
 export default function AdminPayments({ onStatsUpdate }) {
   const [payments, setPayments] = useState([]);
@@ -97,24 +97,22 @@ export default function AdminPayments({ onStatsUpdate }) {
   // Buka bukti pembayaran via signed URL (bucket private)
   const handleViewProof = async (proofUrl) => {
     if (!proofUrl) return;
-    // Extract storage path: support old (full URL) dan new (path-only)
-    let storagePath = proofUrl;
-    if (proofUrl.startsWith("http")) {
-      const parts = proofUrl.split(`/${PROOF_BUCKET}/`);
-      storagePath = parts.length > 1 ? parts[1] : null;
+    // Support old (full URL) dan new (path-only)
+    const isHttp = /^https?:/i.test(proofUrl);
+    try {
+      const result = await resolveAdminProof({
+        path: isHttp ? null : proofUrl,
+        legacyUrl: isHttp ? proofUrl : null,
+        kind: "payment",
+      });
+      if (result.untrusted) {
+        toast.error("Bukti tidak valid");
+        return;
+      }
+      window.open(result.url, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      toast.error("Gagal membuka bukti: " + err.message);
     }
-    if (!storagePath) {
-      window.open(proofUrl, "_blank");
-      return;
-    }
-    const { data, error } = await supabase.storage
-      .from(PROOF_BUCKET)
-      .createSignedUrl(storagePath, 3600); // valid 1 jam
-    if (error) {
-      toast.error("Gagal membuka bukti: " + error.message);
-      return;
-    }
-    window.open(data.signedUrl, "_blank");
   };
 
   const verifyPayment = async (paymentId) => {

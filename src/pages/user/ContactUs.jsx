@@ -5,7 +5,7 @@ import PageHero from '../../components/PageHero';
 import ScrollFloat from '../../components/ScrollFloat';
 import useScrollReveal from '../../hooks/useScrollReveal';
 import use3DTilt from '../../hooks/use3DTilt';
-import { WA_TRIAL } from '../../lib/waLinks';
+import { WA_GENERAL } from '../../lib/waLinks';
 
 /* ─── Contact info ──────────────────────────────────── */
 const CONTACTS = [
@@ -14,8 +14,8 @@ const CONTACTS = [
     label: 'WhatsApp',
     value: '0818-359-580',
     sub: 'Fastest response - usually within a few hours',
-    href: WA_TRIAL,
-    cta: 'Chat on WhatsApp',
+    href: WA_GENERAL,
+    cta: 'Ask via WhatsApp',
     accent: 'var(--olive)',
     accentLight: 'rgba(80,85,60,0.08)',
   },
@@ -54,7 +54,7 @@ const CONTACTS = [
 const FAQS = [
   { q: 'How fast do you reply?', a: 'We typically reply via WhatsApp within a few hours on business days (Mon-Fri 13:00-18:00, Sat 09:00-14:00).' },
   { q: 'Can I ask about scheduling via WhatsApp?', a: 'Absolutely! WhatsApp is our preferred channel for quick questions about schedules, availability, and anything else.' },
-  { q: 'Do you offer trial classes?', a: 'Yes - and it starts with a conversation. Tap "Chat on WhatsApp" above and we\'ll arrange a trial session that fits your schedule.' },
+  { q: 'How do I join?', a: 'Fill out the registration questionnaire to join our waiting list. Our studio will then contact you to confirm your schedule and number of sessions.' },
   { q: 'Is there a home visit option?', a: 'Home visits are available for select teachers and locations. Ask us on WhatsApp to check availability.' },
 ];
 
@@ -206,7 +206,7 @@ export default function ContactUs() {
                 The fastest way to reach us is via WhatsApp. We're happy to help with class inquiries, scheduling, or anything else.
               </p>
               <a
-                href={WA_TRIAL}
+                href={WA_GENERAL}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -220,7 +220,7 @@ export default function ContactUs() {
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(0,0,0,0.28)'; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)'; }}
               >
-                Chat on WhatsApp
+                Ask via WhatsApp
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 15, height: 15 }}>
                   <polyline points="9,18 15,12 9,6" />
                 </svg>

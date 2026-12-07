@@ -4,6 +4,7 @@ import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
 import MagicRings from "../../components/MagicRings";
 import useScrollReveal from "../../hooks/useScrollReveal";
+import { Link } from "react-router-dom";
 import use3DTilt from "../../hooks/use3DTilt";
 
 /* ─── Data ──────────────────────────────────────────────── */
@@ -22,17 +23,9 @@ const INSTRUMENTS = [
 
 const LESSON_TYPES = [
   {
-    title: "Trial Class",
-    freq: "1× (one-time)",
-    duration: "60 minutes",
-    desc: "A single introductory session to experience our teaching style before committing to a full program.",
-    highlight: false,
-    badge: "Start Here",
-  },
-  {
     title: "Regular Private Lesson",
     freq: "1x per week",
-    duration: "60 minutes / session",
+    duration: "Duration confirmed by the studio",
     desc: "Our standard program - one dedicated session per week with your assigned teacher, following a structured and personalized curriculum.",
     highlight: true,
     badge: "Most Popular",
@@ -40,7 +33,7 @@ const LESSON_TYPES = [
   {
     title: "Intensive Program",
     freq: "2x per week",
-    duration: "60 minutes / session",
+    duration: "Duration confirmed by the studio",
     desc: "For students who want to accelerate progress, prepare for exams, or build consistency faster with two lessons per week.",
     highlight: false,
     badge: "Accelerated",
@@ -55,10 +48,9 @@ const SCHEDULE = [
 
 const NOTES = [
   "All lessons are conducted one-on-one (private) with a dedicated teacher.",
-  "Lesson duration is fixed at 60 minutes per session.",
   "Schedule is arranged on a weekly, fixed-day basis upon enrollment.",
   "Home visit options are available for select teachers (subject to availability).",
-  "Makeup classes are available (max 2× per month, 24h notice required).",
+  "Makeup classes are available (max 2× per month); cancellations must be reported to the admin at least 3 hours before the session.",
 ];
 
 /* ─── Sub-components ─────────────────────────────────────── */
@@ -255,7 +247,7 @@ export default function OurServices() {
         title="Our Services"
         subtitle="Private music lessons tailored to your pace, schedule, and goals - for all ages and levels."
         stats={[
-          { num: "60 min", label: "Per Session" },
+          { num: "Weekly", label: "Fixed-Day Lessons" },
           { num: "1-on-1", label: "Private Only" },
           { num: "5+", label: "Instruments" },
         ]}
@@ -601,10 +593,10 @@ export default function OurServices() {
               marginBottom: "2rem",
             }}
           >
-            Book a trial class and experience our teaching style first-hand.
+            Join our waiting list and the studio will contact you to confirm your schedule.
           </p>
-          <a
-            href="/our-policy"
+          <Link
+            to="/questionnaire"
             style={{
               display: "inline-block",
               padding: "0.85rem 2.25rem",
@@ -626,8 +618,8 @@ export default function OurServices() {
               e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.2)";
             }}
           >
-            Book a Trial Class
-          </a>
+            Join the Waiting List
+          </Link>
         </div>
       </section>
 

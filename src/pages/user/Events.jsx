@@ -8,7 +8,6 @@ import useScrollReveal from "../../hooks/useScrollReveal";
 import use3DTilt from "../../hooks/use3DTilt";
 import { supabase } from "../../lib/supabaseClient";
 import { useAuth } from "../../contexts/AuthProvider";
-import { WA_TRIAL } from "../../lib/waLinks";
 
 /* ─── Helpers ───────────────────────────────────────── */
 function isPast(ev) {
@@ -623,12 +622,10 @@ export default function Events() {
                   marginTop: "0.5rem",
                 }}
               >
-                Contact us on WhatsApp to schedule a trial lesson.
+                Fill out the registration form to join our waiting list.
               </p>
-              <a
-                href={WA_TRIAL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/questionnaire"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -654,8 +651,8 @@ export default function Events() {
                     "0 4px 20px rgba(0,0,0,0.2)";
                 }}
               >
-                Schedule a Trial Lesson
-              </a>
+                Join the Waiting List
+              </Link>
             </div>
           </div>
         </div>

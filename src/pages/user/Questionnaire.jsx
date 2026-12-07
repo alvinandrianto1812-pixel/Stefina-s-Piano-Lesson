@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { mapRpcError } from "../../lib/proofs";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 const ADMIN_WA = import.meta.env.VITE_WA_PHONE || "6281234567890";
-const BUCKET = "proofs";
 const POLICY_KEY = "gurunada_policy_accepted";
 
 const DAYS = [
@@ -16,7 +16,6 @@ const DAYS = [
   { value: "saturday", label: "Saturday" },
 ];
 
-/* ─── Inline style helpers (brand palette) ──────────── */
 const fieldInputStyle = {
   width: "100%",
   borderRadius: 12,
@@ -53,12 +52,14 @@ const labelStyle = {
   textTransform: "uppercase",
 };
 
-const formatIDRDisplay = (n) => {
-  const num = Number(n || 0);
-  const base = new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits: 0,
-  }).format(num);
-  return `Rp ${base},-`;
+const RPC_MESSAGES = {
+  MISSING_FIELD: "Please fill in all required fields.",
+  INVALID_FIELD: "Some fields contain invalid values. Please check your entries.",
+  INVALID_DOB: "Please enter a valid date of birth.",
+  INVALID_PHONE: "Please enter a valid phone number.",
+  INVALID_EMAIL: "Please enter a valid email address.",
+  INVALID_NAME: "Please enter a valid name.",
+  GENERIC: "Submit failed. Please try again.",
 };
 
 function timeOptions(day) {
@@ -83,13 +84,9 @@ const EXAM_GRADES = ["Preparatory", "1", "2", "3", "4", "5", "6", "7", "8"];
 
 export default function Questionnaire() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-  const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Main form state
   const [form, setForm] = useState({
-    // Student
     student_full_name: "",
     student_gender: "male",
     student_dob: "",
@@ -99,7 +96,6 @@ export default function Questionnaire() {
     student_email: "",
     student_instagram: "",
 
-    // Parents
     father_name: "",
     father_phone: "",
     mother_name: "",
@@ -107,7 +103,6 @@ export default function Questionnaire() {
     parents_email: "",
     parents_instagram: "",
 
-    // Instrument & schedule
     instrument: "Piano",
     preferred_day: "monday",
     preferred_time: "",
@@ -116,20 +111,12 @@ export default function Questionnaire() {
     took_exam_before: "no",
     exam_type: "",
     exam_grade: "",
-
-    teacher_type: "junior",
-    amount: "500000",
   });
 
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase.auth.getUser();
-      setUser(data?.user || null); // null kalau tidak login, tidak redirect
-
-      if (sessionStorage.getItem(POLICY_KEY) !== "true") {
-        navigate("/our-policy", { replace: true });
-      }
-    })();
+    if (sessionStorage.getItem(POLICY_KEY) !== "true") {
+      navigate("/our-policy", { replace: true });
+    }
   }, [navigate]);
 
   const timeOpts = useMemo(
@@ -145,7 +132,6 @@ export default function Questionnaire() {
     }
   }, [form.preferred_day, timeOpts]);
 
-  // Auto compute age
   useEffect(() => {
     if (!form.student_dob) return;
     const dob = new Date(form.student_dob);
@@ -157,7 +143,6 @@ export default function Questionnaire() {
     setForm((s) => ({ ...s, student_age: String(Math.max(age, 0)) }));
   }, [form.student_dob]);
 
-  // Learned before default/reset
   useEffect(() => {
     if (form.learned_before === "yes" && !form.learned_duration) {
       setForm((s) => ({ ...s, learned_duration: "< 6 months" }));
@@ -173,7 +158,6 @@ export default function Questionnaire() {
     }
   }, [form.learned_before]);
 
-  // Exam default/reset
   useEffect(() => {
     if (form.took_exam_before === "yes") {
       setForm((s) => ({
@@ -186,87 +170,36 @@ export default function Questionnaire() {
     }
   }, [form.took_exam_before]);
 
-  // Keep amount fixed 500k
-  useEffect(() => {
-    setForm((s) => ({ ...s, amount: "500000" }));
-  }, [form.teacher_type]);
-
   const isValid = useMemo(() => {
-    const amt = Number(form.amount);
     return (
       !!form.student_full_name &&
       !!form.student_gender &&
       !!form.student_dob &&
       !!form.student_phone &&
-      !!form.instrument &&
       !!form.preferred_day &&
-      !!form.preferred_time &&
-      !!file &&
-      Number.isFinite(amt) &&
-      amt > 0
+      !!form.preferred_time
     );
-  }, [form, file]);
+  }, [form]);
 
   const onChange = (e) => {
     const { name, value } = e.target;
     setForm((s) => ({ ...s, [name]: value }));
   };
 
-  const onFile = (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const ALLOWED_TYPES = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/webp",
-    ];
-    if (!ALLOWED_TYPES.includes(f.type)) {
-      toast.error("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.");
-      e.target.value = "";
-      return;
-    }
-    if (f.size > 10 * 1024 * 1024) {
-      toast.error("Ukuran file maksimal 10MB.");
-      e.target.value = "";
-      return;
-    }
-    setFile(f);
-  };
-
-  async function uploadProof(userId) {
-    const ext = file?.name?.split(".").pop() || "dat";
-    const folder = userId || "anonymous"; // ← tambah ini
-    const path = `${folder}/${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-      cacheControl: "3600",
-      contentType: file?.type || "application/octet-stream",
-      upsert: false,
-    });
-    if (error) throw error;
-    return path;
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     if (submitting) return;
     if (!isValid)
-      return toast.error(
-        "Please complete all required fields and upload the proof of payment.",
-      );
+      return toast.error("Please complete all required fields.");
     const waWindow = window.open("", "_blank");
 
     setSubmitting(true);
+    let keepLocked = false;
     try {
-      const proofUrl = await uploadProof(user?.id);
-
       const learnedYes = form.learned_before === "yes";
       const examYes = form.took_exam_before === "yes";
 
       const payload = {
-        user_id: user?.id || null,
-
-        // Student
         student_full_name: form.student_full_name,
         student_gender: form.student_gender,
         student_dob: form.student_dob,
@@ -275,7 +208,6 @@ export default function Questionnaire() {
         student_email: form.student_email || null,
         student_instagram: form.student_instagram || null,
 
-        // Parents
         father_name: form.father_name || null,
         father_phone: form.father_phone || null,
         mother_name: form.mother_name || null,
@@ -283,8 +215,7 @@ export default function Questionnaire() {
         parents_email: form.parents_email || null,
         parents_instagram: form.parents_instagram || null,
 
-        // Instrument & Schedule
-        instrument: form.instrument,
+        instrument: "Piano",
         preferred_day: form.preferred_day,
         preferred_time: form.preferred_time,
 
@@ -294,33 +225,12 @@ export default function Questionnaire() {
         learned_duration: learnedYes ? form.learned_duration : "-",
         exam_type: examYes ? form.exam_type : "-",
         exam_grade: examYes ? form.exam_grade : "-",
-
-        teacher_type: "junior",
-        amount: 500000,
-
-        // Optional JSON trail
-        extra: {
-          preferred: { day: form.preferred_day, time: form.preferred_time },
-        },
       };
 
-      const { data: q, error: qErr } = await supabase
-        .from("questionnaire")
-        .insert([payload])
-        .select()
-        .single();
-      if (qErr) throw qErr;
-
-      const { error: pErr } = await supabase.from("payments").insert([
-        {
-          user_id: user?.id || null,
-          questionnaire_id: q.id,
-          amount: 500000,
-          proof_url: proofUrl,
-          status: "pending",
-        },
-      ]);
-      if (pErr) throw pErr;
+      const { error: rpcErr } = await supabase.rpc("submit_registration", {
+        p_payload: payload,
+      });
+      if (rpcErr) throw rpcErr;
 
       // Redirect WA
       const hasExperience = form.learned_before === "yes";
@@ -335,29 +245,32 @@ export default function Questionnaire() {
         form.preferred_day.slice(1);
 
       const msg =
-        `REGISTRATION:\n\n` +
-        `Thank you for your registration with Guru Nada. Your information has been received.\n\n` +
+        `Hello Guru Nada, I have just submitted a waiting list registration through your website. Here are the details:\n\n` +
         `*Student's Full Name:* ${form.student_full_name}\n` +
         `*Student's Age:* ${form.student_age || "-"}\n` +
         `*Instrument of Interest:* ${form.instrument}\n` +
         `*Any Previous Musical Experience:* ${experienceDetail}\n` +
         `*Preferred Day and Time:* ${dayLabel}, ${form.preferred_time}\n\n` +
-        `To complete your registration, please:\n\n` +
-        `1. Sign the Parent Agreement: [Insert Link to Agreement]\n` +
-        `2. Reply to this chat with your payment confirmation screenshot.\n\n` +
-        `Our admin will process your registration and confirm your lesson schedule soon.\n\n` +
-        `Thank you,\n` +
-        `Guru Nada\n` +
-        `www.gurunada.com`;
+        `I understand this is a waiting list registration. I will wait for the studio to contact me to confirm the schedule and number of sessions.\n\n` +
+        `Thank you.`;
 
-      waWindow.location.href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`;
-      navigate("/", { replace: true });
+      const waUrl = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`;
+      // window.open can return null (popup blocked / in-app browser); the
+      // registration is already saved, so fall back to same-tab navigation.
+      if (waWindow && !waWindow.closed) {
+        waWindow.location.href = waUrl;
+        navigate("/", { replace: true });
+      } else {
+        // Keep the button disabled (no reset in finally) so Back/bfcache
+        // cannot resubmit an already-saved registration.
+        keepLocked = true;
+        window.location.replace(waUrl);
+      }
     } catch (err) {
       waWindow?.close();
-      console.error(err);
-      toast.error(err.message || "Submit failed. Please try again.");
+      toast.error(mapRpcError(err, RPC_MESSAGES));
     } finally {
-      setSubmitting(false);
+      if (!keepLocked) setSubmitting(false);
     }
   }
 
@@ -427,8 +340,8 @@ export default function Questionnaire() {
               lineHeight: 1.7,
             }}
           >
-            Fill in the information below to help us understand your needs and
-            schedule your lessons.
+            Fill in the information below to join our waiting list. The studio
+            will contact you to confirm the schedule and number of sessions.
           </p>
         </div>
       </div>
@@ -501,6 +414,7 @@ export default function Questionnaire() {
                 <label style={labelStyle}>Date of Birth *</label>
                 <input
                   type="date"
+                  max={new Date().toLocaleDateString("en-CA")}
                   name="student_dob"
                   style={fieldInputStyle}
                   value={form.student_dob}
@@ -542,6 +456,7 @@ export default function Questionnaire() {
                 <label style={labelStyle}>Phone Number *</label>
                 <input
                   name="student_phone"
+                  inputMode="tel"
                   style={fieldInputStyle}
                   value={form.student_phone}
                   onChange={onChange}
@@ -715,25 +630,10 @@ export default function Questionnaire() {
                 <select
                   name="instrument"
                   style={fieldSelectStyle}
-                  value={form.instrument}
-                  onChange={onChange}
-                  onFocus={(e) => (e.target.style.borderColor = "var(--blush)")}
-                  onBlur={(e) =>
-                    (e.target.style.borderColor = "rgba(39,41,37,0.15)")
-                  }
+                  value="Piano"
+                  onChange={() => {}}
                 >
-                  {[
-                    "Piano",
-                    "Violin",
-                    "Cello",
-                    "Vocal",
-                    "Drum/Percussion",
-                    "Digital Music Producing",
-                  ].map((i) => (
-                    <option key={i} value={i}>
-                      {i}
-                    </option>
-                  ))}
+                  <option value="Piano">Piano</option>
                 </select>
               </div>
               <div>
@@ -893,76 +793,6 @@ export default function Questionnaire() {
             </div>
           </section>
 
-          {/* Payment & Proof */}
-          <section style={panelStyle}>
-            <h2
-              style={{
-                fontFamily: '"Rockdale FREE", serif',
-                fontSize: "1.15rem",
-                color: "var(--olive)",
-                margin: "0 0 1.25rem",
-                borderBottom: "1px solid rgba(209,167,153,0.2)",
-                paddingBottom: "0.75rem",
-              }}
-            >
-              Payment
-            </h2>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(220px,1fr))",
-                gap: "1.25rem",
-                alignItems: "start",
-              }}
-            >
-              <div>
-                <label style={labelStyle}>Amount (IDR)</label>
-                <input
-                  name="amount_display"
-                  type="text"
-                  style={{
-                    ...fieldInputStyle,
-                    background: "var(--cream)",
-                    cursor: "not-allowed",
-                  }}
-                  value={formatIDRDisplay(form.amount)}
-                  readOnly
-                />
-                <p
-                  style={{
-                    fontSize: "0.72rem",
-                    color: "#94A3B8",
-                    marginTop: "0.3rem",
-                  }}
-                >
-                  Fixed trial class fee.
-                </p>
-              </div>
-              <div>
-                <label style={labelStyle}>Upload Payment Proof *</label>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={onFile}
-                  style={{
-                    ...fieldInputStyle,
-                    padding: "0.5rem",
-                    cursor: "pointer",
-                  }}
-                />
-                <p
-                  style={{
-                    fontSize: "0.72rem",
-                    color: "#94A3B8",
-                    marginTop: "0.3rem",
-                  }}
-                >
-                  JPG, PNG, atau WEBP. Maks 5MB.
-                </p>
-              </div>
-            </div>
-          </section>
-
           {/* Submit */}
           <div
             style={{
@@ -977,9 +807,7 @@ export default function Questionnaire() {
               type="submit"
               disabled={submitting}
               title={
-                !isValid
-                  ? "Please complete all required fields and upload payment proof."
-                  : ""
+                !isValid ? "Please complete all required fields." : ""
               }
               style={{
                 display: "inline-flex",
@@ -1038,8 +866,8 @@ export default function Questionnaire() {
                 textAlign: "center",
               }}
             >
-              After submitting, you'll be redirected to WhatsApp for
-              registration confirmation.
+              After submitting, you'll be redirected to WhatsApp to send your
+              waiting list registration to the studio.
             </p>
           </div>
         </form>

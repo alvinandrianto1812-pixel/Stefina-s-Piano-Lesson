@@ -11,12 +11,11 @@ const POLICY_KEY = "gurunada_policy_accepted";
 const POLICIES = [
   {
     section: "01",
-    title: "Trial & Registration",
+    title: "Registration",
     icon: "♩",
     items: [
-      "A trial class is required before full enrollment to ensure the program is a good fit.",
-      "Registration is completed by filling out the student questionnaire and uploading proof of payment.",
-      "Enrollment is confirmed only after admin verification of the payment.",
+      "Registration is done by filling out the student questionnaire, which places the student on our waiting list. No payment is required at registration.",
+      "Enrollment is confirmed only after the studio contacts you to confirm the schedule and number of sessions.",
       "Each student is registered individually; siblings require separate registration forms.",
     ],
   },
@@ -36,7 +35,7 @@ const POLICIES = [
     title: "Rescheduling & Makeup Classes",
     icon: "↺",
     items: [
-      "Reschedule requests must be submitted at least 24 hours in advance via WhatsApp.",
+      "Cancellations and reschedule requests must be reported to the admin at least 3 hours before the session, via portal chat, email, or WhatsApp. Sessions are not forfeited and no penalty applies.",
       "Makeup classes are available subject to teacher and slot availability.",
       "A maximum of 2 makeup classes per month is allowed.",
       "Last-minute cancellations (under 2 hours notice) are not eligible for makeup.",
@@ -47,9 +46,9 @@ const POLICIES = [
     title: "Payment",
     icon: "◈",
     items: [
-      "Monthly tuition is due in advance at the beginning of each month.",
-      "Payment is made via bank transfer; proof of payment must be uploaded through the website.",
-      "A late payment fee may apply after a grace period of 5 days.",
+      "Lessons are billed per session through an invoice.",
+      "Invoices are due at the end of each month (the 30th, or the last day of the month for shorter months).",
+      "Payment is made via bank transfer; proof of payment must be uploaded through the portal.",
       "No refund will be issued for missed lessons without prior notice.",
     ],
   },
