@@ -3,8 +3,8 @@ import { supabase } from "../../lib/supabaseClient";
 import { mapRpcError } from "../../lib/proofs";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { WA_NUMBER } from "../../lib/waLinks";
 
-const ADMIN_WA = import.meta.env.VITE_WA_PHONE || "6281234567890";
 const POLICY_KEY = "gurunada_policy_accepted";
 
 const DAYS = [
@@ -254,7 +254,7 @@ export default function Questionnaire() {
         `I understand this is a waiting list registration. I will wait for the studio to contact me to confirm the schedule and number of sessions.\n\n` +
         `Thank you.`;
 
-      const waUrl = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`;
+      const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
       // window.open can return null (popup blocked / in-app browser); the
       // registration is already saved, so fall back to same-tab navigation.
       if (waWindow && !waWindow.closed) {
