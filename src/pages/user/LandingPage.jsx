@@ -1,6 +1,6 @@
 // src/pages/user/LandingPage.jsx
 import { useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import TypingText from "../../components/TypingText";
@@ -11,7 +11,7 @@ import BounceIcons from "../../components/BounceIcons";
 import FeatureExplorer from "../../components/FeatureExplorer";
 import TestimonialSlider from "../../components/TestimonialSlider";
 import useScrollReveal from "../../hooks/useScrollReveal";
-import { WA_TRIAL, WA_REGISTER } from "../../lib/waLinks";
+import { WA_GENERAL } from "../../lib/waLinks";
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -216,10 +216,8 @@ export default function LandingPage() {
                   marginBottom: "2.5rem",
                 }}
               >
-                <a
-                  href={WA_TRIAL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to="/questionnaire"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -245,8 +243,8 @@ export default function LandingPage() {
                       "0 4px 16px rgba(209,167,153,0.4)";
                   }}
                 >
-                  ♪ &nbsp; Try a Trial Class
-                </a>
+                  ♪ &nbsp; Join the Waiting List
+                </Link>
                 <a
                   href="#features"
                   style={{
@@ -426,7 +424,7 @@ export default function LandingPage() {
                   }}
                 >
                   {[
-                    { label: "Duration", val: "60 min/session" },
+                    { label: "Duration", val: "Set by the studio" },
                     { label: "Format", val: "Private 1-on-1" },
                     { label: "Level", val: "All levels" },
                     { label: "Start", val: "Any week" },
@@ -481,7 +479,7 @@ export default function LandingPage() {
                     e.currentTarget.style.transform = "";
                   }}
                 >
-                  Book a Trial →
+                  Join the Waiting List →
                 </button>
               </div>
             </div>
@@ -574,16 +572,16 @@ export default function LandingPage() {
           >
             {[
               {
-                q: "Can I try a class first?",
-                a: "Yes. Fill out the questionnaire & choose a trial slot, then upload your payment proof. Our admin will verify and confirm via WhatsApp.",
+                q: "How do I get started?",
+                a: "Fill out the questionnaire to join our waiting list. No payment is needed when you register. Our studio will contact you to confirm the schedule and number of sessions.",
               },
               {
                 q: "Can I reschedule a session?",
-                a: "Yes, as long as another slot is available. Simply pick any open time — no penalty, no hassle.",
+                a: "Yes. Let the admin know at least 3 hours before your session, via portal chat, email, or WhatsApp. Your session is not forfeited and there is no penalty.",
               },
               {
-                q: "What payment methods are accepted?",
-                a: "Bank transfer. Upload your transfer proof (jpg / png / webp / pdf, max 5 MB) when submitting the questionnaire.",
+                q: "Do I need to pay when I register?",
+                a: "No. The registration form is a waiting list only, with no payment or proof of transfer required. After the studio confirms your schedule and number of sessions, you will be billed per session through an invoice.",
               },
               {
                 q: "Is this for beginners or advanced students?",
@@ -683,7 +681,7 @@ export default function LandingPage() {
               gap: "1.5rem",
             }}
           >
-            {/* Panel A — Trial */}
+            {/* Panel A — Waiting list */}
             <div
               style={{
                 borderRadius: "24px",
@@ -741,7 +739,7 @@ export default function LandingPage() {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  Available at no charge
+                  Waiting list
                 </div>
                 <h3
                   style={{
@@ -751,7 +749,7 @@ export default function LandingPage() {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  Try a Trial Class
+                  Join the Waiting List
                 </h3>
                 <p
                   style={{
@@ -761,13 +759,11 @@ export default function LandingPage() {
                     lineHeight: 1.6,
                   }}
                 >
-                  Fill out a short questionnaire and experience a full session —
-                  no commitment.
+                  Fill out a short questionnaire to join our waiting list. The
+                  studio will contact you to confirm your schedule.
                 </p>
-                <a
-                  href={WA_TRIAL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to="/questionnaire"
                   style={{
                     display: "inline-block",
                     padding: "0.75rem 1.5rem",
@@ -780,8 +776,8 @@ export default function LandingPage() {
                     transition: "opacity 0.2s",
                   }}
                 >
-                  Book via WhatsApp →
-                </a>
+                  Join the Waiting List →
+                </Link>
               </div>
             </div>
 
@@ -842,7 +838,7 @@ export default function LandingPage() {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  Regular enrollment
+                  Questions?
                 </div>
                 <h3
                   style={{
@@ -852,7 +848,7 @@ export default function LandingPage() {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  Join Regular Classes
+                  Chat on WhatsApp
                 </h3>
                 <p
                   style={{
@@ -862,11 +858,11 @@ export default function LandingPage() {
                     lineHeight: 1.6,
                   }}
                 >
-                  Choose your weekly schedule and start your musical journey
-                  with a dedicated mentor.
+                  Have a question before you register? Send us a message and
+                  we will be happy to help.
                 </p>
                 <a
-                  href={WA_REGISTER}
+                  href={WA_GENERAL}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -883,7 +879,7 @@ export default function LandingPage() {
                   onMouseOver={(e) => (e.currentTarget.style.opacity = "0.9")}
                   onMouseOut={(e) => (e.currentTarget.style.opacity = "1")}
                 >
-                  Enroll Now →
+                  Ask via WhatsApp →
                 </a>
               </div>
             </div>

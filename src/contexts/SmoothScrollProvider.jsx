@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { getLenis, setLenis } from "../lib/lenisRef";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -15,6 +16,7 @@ export default function SmoothScrollProvider({ children }) {
       touchMultiplier: 2,
     });
 
+    setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
 
     const tick = (time) => lenis.raf(time * 1000);
@@ -22,6 +24,7 @@ export default function SmoothScrollProvider({ children }) {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      if (getLenis() === lenis) setLenis(null);
       lenis.destroy();
       gsap.ticker.remove(tick);
     };

@@ -52,7 +52,7 @@ export default function OwnerFinance() {
       const dateFromDate = `${year}-${month}-01`;
       const dateToDate = new Date(+year, +month, 0).toISOString().slice(0, 10);
 
-      // 1. Payments verified (trial)
+      // 1. Payments verified (legacy registration)
       const { data: payments, error: errPay } = await supabase
         .from("payments")
         .select("id, amount, created_at")
@@ -116,7 +116,7 @@ export default function OwnerFinance() {
           id: p.id,
           date: new Date(p.created_at),
           type: "income",
-          description: "Pembayaran Trial (Verified)",
+          description: "Pembayaran Pendaftaran (legacy)",
           amount: amt,
         });
       }

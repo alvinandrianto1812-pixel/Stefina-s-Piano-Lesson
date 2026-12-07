@@ -79,7 +79,7 @@ function ScheduleCard() {
             fontWeight: 700,
           }}
         >
-          ● Selected - Thu 14:00 &nbsp;|&nbsp; Easy to reschedule anytime
+          ● Selected - Thu 14:00 &nbsp;|&nbsp; Reschedule with 3 hours notice
         </div>
       </div>
     </div>
@@ -184,7 +184,7 @@ const FEATURES = [
   {
     num: "02",
     title: "Flexible Scheduling",
-    desc: "Pick any open slot that fits your week. Need to reschedule? Simply choose another available time - hassle-free, no penalty.",
+    desc: "Pick any open slot that fits your week. Need to reschedule? Let the admin know at least 3 hours before your session - sessions are not forfeited and there is no penalty.",
     visual: <ScheduleCard />,
   },
   {

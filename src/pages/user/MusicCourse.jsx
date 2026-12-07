@@ -1,5 +1,6 @@
 // src/pages/user/MusicCourse.jsx
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
@@ -39,6 +40,10 @@ const PACKAGES = [
     highlight: false,
   },
 ];
+
+/* Harga belum final: set true setelah pemilik menetapkan harga. */
+/* Sebelum SHOW_PRICES = true, ubah label "per bulan" (model tagihan per sesi). */
+const SHOW_PRICES = false;
 
 const fmtRp = (n) => "Rp " + n.toLocaleString("id-ID");
 
@@ -109,7 +114,7 @@ function PackageCard({ pkg }) {
           color: pkg.highlight ? "var(--cream)" : "var(--charcoal)",
         }}
       >
-        {fmtRp(pkg.price)}
+        {SHOW_PRICES ? fmtRp(pkg.price) : "Harga menyusul"}
       </h3>
       <p
         style={{
@@ -118,7 +123,7 @@ function PackageCard({ pkg }) {
           margin: "0 0 1.25rem",
         }}
       >
-        per bulan
+        {SHOW_PRICES ? "per bulan" : null}
       </p>
 
       <p
@@ -133,8 +138,8 @@ function PackageCard({ pkg }) {
         {pkg.desc}
       </p>
 
-      <a
-        href="/questionnaire"
+      <Link
+        to="/questionnaire"
         style={{
           display: "block",
           textAlign: "center",
@@ -155,7 +160,7 @@ function PackageCard({ pkg }) {
         }}
       >
         Daftar Paket Ini
-      </a>
+      </Link>
     </div>
   );
 }
@@ -368,8 +373,8 @@ export default function MusicCourse() {
             Isi form pendaftaran, tim kami bantu rekomendasiin paket sesuai
             tujuan belajarmu.
           </p>
-          <a
-            href="/questionnaire"
+          <Link
+            to="/questionnaire"
             style={{
               display: "inline-block",
               padding: "0.85rem 2.25rem",
@@ -392,7 +397,7 @@ export default function MusicCourse() {
             }}
           >
             Daftar Sekarang
-          </a>
+          </Link>
         </div>
       </section>
 

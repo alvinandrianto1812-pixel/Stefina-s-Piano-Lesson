@@ -47,7 +47,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How do I get started?",
-    a: "Fill out the student questionnaire, choose a trial slot, and upload your payment. Our admin will confirm your spot via WhatsApp within 24 hours.",
+    a: "Fill out the student questionnaire to join our waiting list. No payment is needed at registration. Our studio will contact you to confirm the schedule and number of sessions.",
   },
 ];
 

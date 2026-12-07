@@ -1,8 +1,9 @@
 // src/pages/admin/sections/AdminEventRegistrations.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import { resolveAdminProof } from "../../../lib/proofs";
 
 const STATUS_STYLES = {
   pending: { bg: "rgba(234,179,8,0.1)", color: "#92400e", label: "⏳ Pending" },
@@ -25,6 +26,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
   const [loading, setLoading] = useState(false);
   const [filterStatus, setFilterStatus] = useState("all");
   const [proofModal, setProofModal] = useState(null);
+  const proofReqRef = useRef(0); // only the latest "Lihat Bukti" may open the modal
 
   useEffect(() => {
     supabase
@@ -59,6 +61,32 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
     setRegistrations(data || []);
     if (onCountUpdate) onCountUpdate(data?.length || 0);
     setLoading(false);
+  };
+
+  const openProof = async (reg) => {
+    const reqId = ++proofReqRef.current;
+    try {
+      const result = await resolveAdminProof({
+        path: reg.payment_proof_path,
+        legacyUrl: reg.payment_proof_url,
+        kind: "event",
+        eventId: reg.event_id,
+      });
+      if (reqId !== proofReqRef.current) return; // stale response
+      setProofModal({
+        ...result,
+        fullName: reg.full_name,
+        eventTitle: reg.event?.title,
+      });
+    } catch (err) {
+      if (reqId !== proofReqRef.current) return;
+      toast.error("Gagal membuka bukti: " + err.message);
+    }
+  };
+
+  const closeProof = () => {
+    proofReqRef.current++; // drop any request still in flight
+    setProofModal(null);
   };
 
   const updateStatus = async (id, newStatus) => {
@@ -298,9 +326,9 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                     </td>
 
                     <td className="p-3 align-top">
-                      {reg.payment_proof_url ? (
+                      {reg.payment_proof_path || reg.payment_proof_url ? (
                         <button
-                          onClick={() => setProofModal(reg.payment_proof_url)}
+                          onClick={() => openProof(reg)}
                           className="px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition"
                         >
                           Lihat Bukti
@@ -369,7 +397,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
 
       {/* Modal bukti bayar */}
       {proofModal && (
-        <Modal maxWidth={520} onClose={() => setProofModal(null)}>
+        <Modal maxWidth={520} onClose={closeProof}>
           <div
             style={{
               display: "flex",
@@ -378,21 +406,55 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               marginBottom: "1rem",
             }}
           >
-            <h3
-              style={{
-                margin: 0,
-                fontWeight: 700,
-                fontSize: "0.95rem",
-                color: "#272925",
-              }}
-            >
-              Bukti Pembayaran
-            </h3>
+            <div>
+              <h3
+                style={{
+                  margin: 0,
+                  fontWeight: 700,
+                  fontSize: "0.95rem",
+                  color: "#272925",
+                }}
+              >
+                Bukti Pembayaran
+              </h3>
+              <p
+                style={{
+                  margin: "0.2rem 0 0",
+                  fontSize: "0.8rem",
+                  color: "#64748B",
+                  wordBreak: "break-word",
+                }}
+              >
+                {proofModal.fullName || "—"} · {proofModal.eventTitle || "—"}
+              </p>
+            </div>
           </div>
           <div>
-            {proofModal.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+            {proofModal.untrusted ? (
+              <div style={{ padding: "1rem 0" }}>
+                <p
+                  style={{
+                    color: "#DC2626",
+                    fontSize: "0.85rem",
+                    fontWeight: 600,
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  URL bukti bukan dari storage Gurunada, jangan dibuka
+                </p>
+                <p
+                  style={{
+                    color: "#64748B",
+                    fontSize: "0.8rem",
+                    wordBreak: "break-all",
+                  }}
+                >
+                  {proofModal.raw}
+                </p>
+              </div>
+            ) : proofModal.isImage ? (
               <img
-                src={proofModal}
+                src={proofModal.url}
                 alt="Bukti pembayaran"
                 style={{
                   width: "100%",
@@ -416,7 +478,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                   File tidak bisa dipreview langsung.
                 </p>
                 <a
-                  href={proofModal}
+                  href={proofModal.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
@@ -434,26 +496,28 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               </div>
             )}
           </div>
-          <div
-            style={{
-              marginTop: "1rem",
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-          >
-            <a
-              href={proofModal}
-              target="_blank"
-              rel="noopener noreferrer"
+          {!proofModal.untrusted && (
+            <div
               style={{
-                fontSize: "0.8rem",
-                color: "#64748B",
-                textDecoration: "none",
+                marginTop: "1rem",
+                display: "flex",
+                justifyContent: "flex-end",
               }}
             >
-              Buka di tab baru ↗
-            </a>
-          </div>
+              <a
+                href={proofModal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  fontSize: "0.8rem",
+                  color: "#64748B",
+                  textDecoration: "none",
+                }}
+              >
+                Buka di tab baru ↗
+              </a>
+            </div>
+          )}
         </Modal>
       )}
     </section>

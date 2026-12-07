@@ -4,6 +4,7 @@ import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
 import useScrollReveal from "../../hooks/useScrollReveal";
+import { Link } from "react-router-dom";
 import use3DTilt from "../../hooks/use3DTilt";
 import { supabase } from "../../lib/supabaseClient";
 
@@ -611,10 +612,10 @@ export default function OurTeachers() {
               marginBottom: "2rem",
             }}
           >
-            Book a trial class and we'll match you with the right teacher.
+            Join our waiting list and the studio will match you with the right teacher.
           </p>
-          <a
-            href="/our-policy"
+          <Link
+            to="/questionnaire"
             style={{
               display: "inline-block",
               padding: "0.85rem 2.25rem",
@@ -636,8 +637,8 @@ export default function OurTeachers() {
               e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.2)";
             }}
           >
-            Book a Trial Class
-          </a>
+            Join the Waiting List
+          </Link>
         </div>
       </section>
 

@@ -1,8 +1,15 @@
 // src/pages/user/EventRSVP.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import Footer from "../../components/Footer";
+import {
+  ALLOWED_TYPES,
+  MAX_SIZE,
+  uploadPublicProof,
+  ProofError,
+  mapRpcError,
+} from "../../lib/proofs";
 
 function fmtDate(dateStr) {
   if (!dateStr) return "—";
@@ -15,12 +22,26 @@ function fmtDate(dateStr) {
   });
 }
 
+const RPC_MESSAGES = {
+  MISSING_FIELD: "Mohon lengkapi semua data yang wajib diisi.",
+  INVALID_FIELD: "Ada data yang tidak valid. Periksa kembali isian kamu.",
+  INVALID_NAME: "Nama tidak valid.",
+  INVALID_PHONE: "Nomor WhatsApp tidak valid.",
+  INVALID_EMAIL: "Alamat email tidak valid.",
+  INVALID_PROOF: "Bukti pembayaran tidak valid.",
+  PROOF_REQUIRED: "Event ini berbayar. Harap upload bukti pembayaran.",
+  EVENT_NOT_FOUND: "Event tidak ditemukan.",
+  EVENT_CLOSED: "Pendaftaran event ini sudah ditutup.",
+  EVENT_FULL: "Maaf, kapasitas event ini sudah penuh.",
+  DUPLICATE_PHONE: "Nomor WhatsApp ini sudah terdaftar untuk event ini.",
+  GENERIC: "Gagal mengirim pendaftaran. Silakan coba lagi.",
+};
+
 const EMPTY_FORM = {
   full_name: "",
   phone: "",
   email: "",
   social_media: "",
-  payment_proof_url: "",
 };
 
 export default function EventRSVP() {
@@ -31,6 +52,10 @@ export default function EventRSVP() {
   const [evLoading, setEvLoading] = useState(true);
   const [form, setForm] = useState(EMPTY_FORM);
   const [proofFile, setProofFile] = useState(null);
+  // { file, eventId, path } of the last finished upload; reused on retry only
+  // for the same file and event (avoids orphan files).
+  const uploadedRef = useRef(null);
+  const fileGenRef = useRef(0); // bumped on every file change; stale uploads are ignored
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
@@ -57,43 +82,37 @@ export default function EventRSVP() {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    // Max 5MB
-    if (file.size > 5 * 1024 * 1024) {
+    fileGenRef.current++;
+    uploadedRef.current = null;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.");
+      e.target.value = "";
+      setProofFile(null);
+      return;
+    }
+    if (file.size > MAX_SIZE) {
       setError("Ukuran file maksimal 5MB.");
+      e.target.value = "";
+      setProofFile(null);
       return;
     }
     setProofFile(file);
     setError(null);
   };
 
-  const uploadProof = async () => {
-    const ALLOWED_TYPES = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "application/pdf",
-    ];
-    const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setError("Format tidak didukung. Gunakan JPG, PNG, WEBP, atau PDF.");
-      return;
+  const uploadProof = async (file, eventId) => {
+    const done = uploadedRef.current;
+    if (done && done.file === file && done.eventId === eventId) {
+      return done.path;
     }
-    if (file.size > MAX_SIZE) {
-      setError("Ukuran file maksimal 5MB.");
-      return;
+    const gen = fileGenRef.current;
+    const path = await uploadPublicProof(file, `event/${eventId}`);
+    if (gen !== fileGenRef.current) {
+      // File was changed while this upload was running: drop the result.
+      throw new ProofError("File bukti berubah. Silakan kirim ulang.");
     }
-    if (!proofFile) return null;
-    const ext = proofFile.name.split(".").pop();
-    const fileName = `event_${id}_${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage
-      .from("payment-proofs")
-      .upload(fileName, proofFile, { upsert: false });
-    if (upErr) throw new Error("Gagal upload bukti: " + upErr.message);
-    const { data } = supabase.storage
-      .from("payment-proofs")
-      .getPublicUrl(fileName);
-    return data.publicUrl;
+    uploadedRef.current = { file, eventId, path };
+    return path;
   };
 
   const handleSubmit = async (e) => {
@@ -109,56 +128,36 @@ export default function EventRSVP() {
         return;
       }
 
-      // Cek kapasitas
-      if (event.max_capacity) {
-        const { count } = await supabase
-          .from("event_registrations")
-          .select("*", { count: "exact", head: true })
-          .eq("event_id", id)
-          .eq("status", "verified");
-        if (count >= event.max_capacity) {
-          setError("Maaf, kapasitas event ini sudah penuh.");
-          setSubmitting(false);
-          return;
-        }
-      }
+      // Pakai id kanonik dari DB, sama untuk prefix path dan RPC.
+      const eventId = event.id;
 
-      const { data: existing } = await supabase
-        .from("event_registrations")
-        .select("id")
-        .eq("event_id", id)
-        .eq("phone", form.phone.trim())
-        .maybeSingle();
+      // Upload bukti jika ada (mengembalikan PATH storage)
+      let proofPath = null;
+      if (proofFile) proofPath = await uploadProof(proofFile, eventId);
 
-      if (existing) {
-        setError("Nomor WhatsApp ini sudah terdaftar untuk event ini.");
-        setSubmitting(false);
+      const { error: rpcErr } = await supabase.rpc("register_event", {
+        p_event_id: eventId,
+        p_full_name: form.full_name.trim(),
+        p_phone: form.phone.trim(),
+        p_email: form.email.trim() || null,
+        p_social_media: form.social_media.trim() || null,
+        p_proof_path: proofPath,
+      });
+      if (rpcErr) {
+        // Server rejected this object (expired/used/not found): upload anew next time.
+        if (rpcErr.message === "INVALID_PROOF") uploadedRef.current = null;
+        setError(mapRpcError(rpcErr, RPC_MESSAGES));
         return;
       }
-
-      // Upload bukti jika ada
-      let proofUrl = null;
-      if (proofFile) proofUrl = await uploadProof();
-
-      // Insert registrasi
-      const { error: insertErr } = await supabase
-        .from("event_registrations")
-        .insert([
-          {
-            event_id: id,
-            full_name: form.full_name.trim(),
-            phone: form.phone.trim(),
-            email: form.email.trim() || null,
-            social_media: form.social_media.trim() || null,
-            payment_proof_url: proofUrl,
-            status: "pending",
-          },
-        ]);
-
-      if (insertErr) throw new Error(insertErr.message);
       setSubmitted(true);
     } catch (err) {
-      setError(err.message);
+      // Hanya ProofError yang pesannya aman ditampilkan.
+      if (!(err instanceof ProofError)) {
+        console.error("register_event failed:", err?.code, err?.message);
+      }
+      setError(
+        err instanceof ProofError ? err.message : RPC_MESSAGES.GENERIC,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -295,6 +294,11 @@ export default function EventRSVP() {
   }
 
   // ── Main Form ──
+  const todayWIB = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+  const isClosed = !!event.event_date && event.event_date < todayWIB;
+
   return (
     <div
       style={{
@@ -416,7 +420,24 @@ export default function EventRSVP() {
           )}
         </div>
 
+        {isClosed && (
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: "20px",
+              padding: "2rem",
+              textAlign: "center",
+              fontWeight: 700,
+              color: "#272925",
+              boxShadow: "0 4px 20px rgba(39,41,37,0.06)",
+            }}
+          >
+            Pendaftaran ditutup
+          </div>
+        )}
+
         {/* Form */}
+        {!isClosed && (
         <div
           style={{
             background: "#fff",
@@ -632,19 +653,22 @@ export default function EventRSVP() {
                     borderRadius: "12px",
                     padding: "1.5rem",
                     textAlign: "center",
-                    cursor: "pointer",
                     background: proofFile ? "#F0FDF4" : "#F8FAFC",
                     transition: "all 0.2s",
+                    cursor: submitting ? "not-allowed" : "pointer",
                   }}
-                  onClick={() =>
-                    document.getElementById("proof-upload").click()
-                  }
+                  onClick={() => {
+                    if (!submitting) {
+                      document.getElementById("proof-upload").click();
+                    }
+                  }}
                 >
                   <input
                     id="proof-upload"
                     type="file"
-                    accept="image/*,.pdf"
+                    accept={ALLOWED_TYPES.join(",")}
                     onChange={handleFileChange}
+                    disabled={submitting}
                     style={{ display: "none" }}
                   />
                   {proofFile ? (
@@ -696,7 +720,7 @@ export default function EventRSVP() {
                           marginTop: "0.25rem",
                         }}
                       >
-                        JPG, PNG, atau PDF · Maks 5MB
+                        JPG, PNG, WEBP, atau PDF · Maks 5MB
                       </p>
                     </div>
                   )}
@@ -725,6 +749,7 @@ export default function EventRSVP() {
             </button>
           </form>
         </div>
+        )}
       </div>
       <Footer />
     </div>

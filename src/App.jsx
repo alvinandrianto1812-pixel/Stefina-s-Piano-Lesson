@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import AuthCallback from "./pages/AuthCallback";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
+import ScrollToTop from "./components/ScrollToTop";
 import LandingPage from "./pages/user/LandingPage";
 import Auth from "./pages/Auth";
 import Questionnaire from "./pages/user/Questionnaire";
@@ -30,6 +31,7 @@ import TeacherRoute from "./components/TeacherRoute";
 export default function App() {
   return (
     <>
+      <ScrollToTop />
       <Navbar />
       <main>
         <Routes>
