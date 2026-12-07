@@ -4,6 +4,7 @@ import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 import { resolveAdminProof } from "../../../lib/proofs";
+import { WA_NUMBER } from "../../../lib/waLinks";
 
 const STATUS_STYLES = {
   pending: { bg: "rgba(234,179,8,0.1)", color: "#92400e", label: "⏳ Pending" },
@@ -185,7 +186,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
         <p style="color: #475569;">Mohon maaf, pendaftaran kamu untuk event <strong>${eventTitle}</strong> tidak dapat kami konfirmasi saat ini.</p>
         <p style="color: #475569;">Silakan hubungi kami via WhatsApp untuk informasi lebih lanjut atau pendaftaran ulang.</p>
         <div style="text-align: center; margin-top: 1.5rem;">
-          <a href="https://wa.me/6281234567890" style="background: #272925; color: #F8F6ED; padding: 0.75rem 2rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+          <a href="https://wa.me/${WA_NUMBER}" style="background: #272925; color: #F8F6ED; padding: 0.75rem 2rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
             Hubungi via WhatsApp →
           </a>
         </div>

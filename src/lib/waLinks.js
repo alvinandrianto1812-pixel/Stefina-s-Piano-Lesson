@@ -1,6 +1,6 @@
 // src/lib/waLinks.js
 // ─── WhatsApp number ────────────────────────────────────────
-const WA_NUMBER = '6287848441575';
+export const WA_NUMBER = '6287848441575';
 
 // ─── Template: General question ─────────────────────────────
 const GENERAL_MSG = `Hello Guru Nada, I have a question.`;
