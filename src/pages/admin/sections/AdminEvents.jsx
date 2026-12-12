@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import {
+  HOUR_OPTIONS,
+  joinTime,
+  minuteOptions,
+  splitLegacyTime,
+  timeForSave,
+} from "../../../lib/eventTime";
 
 const EMPTY_EV = {
   title: "",
@@ -9,6 +16,9 @@ const EMPTY_EV = {
   event_date: "",
   time_start: "",
   time_end: "",
+  // Teks jam lama yang tidak bisa dibaca sebagai "HH:MM"; tetap disimpan.
+  time_start_legacy: null,
+  time_end_legacy: null,
   location: "",
   location_detail: "",
   city: "Jakarta, Indonesia",
@@ -21,6 +31,78 @@ const EMPTY_EV = {
   price: "",
   max_capacity: "",
 };
+
+// Input jam 24 jam ("HH:MM") dari dua <select> native (jam + menit), agar
+// tampilannya selalu 24 jam di semua browser (input type="time" mengikuti
+// locale dan bisa menampilkan AM/PM). Bila event lama menyimpan teks jam yang
+// tidak bisa dibaca, teks itu ditampilkan dan tetap disimpan sampai admin
+// memilih jam baru atau menghapusnya secara eksplisit.
+function TimeField({ id, label, field, form, setForm }) {
+  const legacyKey = `${field}_legacy`;
+  const legacy = form[legacyKey];
+  const noteId = `${id}-legacy`;
+  const [hour = "", minute = ""] = (form[field] || "").split(":");
+  const setTime = (h, m) =>
+    setForm((s) => ({ ...s, [field]: joinTime(h, m) }));
+  const selectClass =
+    "w-full px-2 py-2 border-2 border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-[#272925] transition disabled:bg-slate-50 disabled:text-slate-400";
+  return (
+    <fieldset
+      className="flex-1 min-w-0"
+      aria-describedby={legacy && !form[field] ? noteId : undefined}
+    >
+      <legend className="block text-sm font-medium text-slate-700 mb-1">
+        {label}
+      </legend>
+      <div className="flex items-center gap-1">
+        <select
+          id={`${id}-hour`}
+          aria-label={`${label}: jam`}
+          value={hour}
+          onChange={(e) => setTime(e.target.value, minute)}
+          className={selectClass}
+        >
+          <option value="">--</option>
+          {HOUR_OPTIONS.map((h) => (
+            <option key={h} value={h}>
+              {h}
+            </option>
+          ))}
+        </select>
+        <span aria-hidden="true" className="text-slate-500">
+          :
+        </span>
+        <select
+          id={`${id}-minute`}
+          aria-label={`${label}: menit`}
+          value={hour ? minute || "00" : ""}
+          disabled={!hour}
+          onChange={(e) => setTime(hour, e.target.value)}
+          className={selectClass}
+        >
+          {!hour && <option value="">--</option>}
+          {minuteOptions(minute).map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </div>
+      {legacy && !form[field] && (
+        <p id={noteId} className="mt-1 text-xs text-amber-700">
+          Tersimpan: &ldquo;{legacy}&rdquo; (tidak dikenali, tetap disimpan).{" "}
+          <button
+            type="button"
+            onClick={() => setForm((s) => ({ ...s, [legacyKey]: null }))}
+            className="underline hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded"
+          >
+            Hapus
+          </button>
+        </p>
+      )}
+    </fieldset>
+  );
+}
 
 export default function AdminEvents({ onCountUpdate }) {
   const [eventsData, setEventsData] = useState([]);
@@ -53,12 +135,16 @@ export default function AdminEvents({ onCountUpdate }) {
 
   const openEditEvent = (ev) => {
     setEvEditing(ev);
+    const start = splitLegacyTime(ev.time_start);
+    const end = splitLegacyTime(ev.time_end);
     setEvForm({
       title: ev.title || "",
       subtitle: ev.subtitle || "",
       event_date: ev.event_date || "",
-      time_start: ev.time_start || "",
-      time_end: ev.time_end || "",
+      time_start: start.value,
+      time_end: end.value,
+      time_start_legacy: start.legacy,
+      time_end_legacy: end.legacy,
       location: ev.location || "",
       location_detail: ev.location_detail || "",
       city: ev.city || "Jakarta, Indonesia",
@@ -83,8 +169,8 @@ export default function AdminEvents({ onCountUpdate }) {
       title: evForm.title.trim(),
       subtitle: evForm.subtitle?.trim() || null,
       event_date: evForm.event_date || null,
-      time_start: evForm.time_start?.trim() || null,
-      time_end: evForm.time_end?.trim() || null,
+      time_start: timeForSave(evForm.time_start, evForm.time_start_legacy),
+      time_end: timeForSave(evForm.time_end, evForm.time_end_legacy),
       location: evForm.location?.trim() || null,
       location_detail: evForm.location_detail?.trim() || null,
       city: evForm.city?.trim() || null,
@@ -356,32 +442,20 @@ export default function AdminEvents({ onCountUpdate }) {
               />
             </div>
             <div className="flex gap-2">
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Mulai
-                </label>
-                <input
-                  value={evForm.time_start}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, time_start: e.target.value }))
-                  }
-                  placeholder="7:00 PM"
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                />
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Selesai
-                </label>
-                <input
-                  value={evForm.time_end}
-                  onChange={(e) =>
-                    setEvForm((s) => ({ ...s, time_end: e.target.value }))
-                  }
-                  placeholder="9:30 PM"
-                  className="w-full px-3 py-2 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition"
-                />
-              </div>
+              <TimeField
+                id="ev-time-start"
+                label="Mulai"
+                field="time_start"
+                form={evForm}
+                setForm={setEvForm}
+              />
+              <TimeField
+                id="ev-time-end"
+                label="Selesai"
+                field="time_end"
+                form={evForm}
+                setForm={setEvForm}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">

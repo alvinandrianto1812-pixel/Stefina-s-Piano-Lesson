@@ -12,6 +12,9 @@ export default function Modal({ children, maxWidth = 480, onClose }) {
 
   return createPortal(
     <div
+      // Lenis (SmoothScrollProvider) intercepts wheel events on the page;
+      // this lets the modal's own content scroll natively instead.
+      data-lenis-prevent
       style={{
         position: "fixed",
         inset: 0,
