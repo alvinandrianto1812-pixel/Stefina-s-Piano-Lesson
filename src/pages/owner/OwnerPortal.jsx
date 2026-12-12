@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
 import OwnerFinance from "./sections/OwnerFinance";
 import OwnerLessonNotes from "./sections/OwnerLessonNotes";
+// Same component as the admin "Registrations" tab; access is enforced by RLS
+// (event_registrations + proof buckets allow admin and owner).
+import AdminEventRegistrations from "../admin/sections/AdminEventRegistrations";
 
 const TABS = [
   { key: "finance", label: "Finance", icon: "💰" },
   { key: "lessonnotes", label: "Lesson Notes", icon: "📝" },
+  { key: "registrations", label: "Registrations", icon: "📋" },
 ];
 
 export default function OwnerPortal() {
@@ -164,6 +168,7 @@ export default function OwnerPortal() {
         {/* Tab content */}
         {activeTab === "finance" && <OwnerFinance />}
         {activeTab === "lessonnotes" && <OwnerLessonNotes />}
+        {activeTab === "registrations" && <AdminEventRegistrations />}
       </div>
     </div>
   );

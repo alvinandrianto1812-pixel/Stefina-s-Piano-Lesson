@@ -1,21 +1,22 @@
 // src/pages/admin/AdminFinance.jsx
-// Tab keuangan: presensi_guru + pengeluaran (via finance_records).
+// Tab keuangan: teacher_attendance (dulu presensi_guru) + pengeluaran (via finance_records).
 // Controller insert hanya return { message: "success" } - tanpa data kalkulasi.
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { lastDayOfMonth } from "../../../lib/monthRange";
 
 // ─────────────────────────────────────────────────────────────
 // Controllers - return HANYA { message: "success" }
 // ─────────────────────────────────────────────────────────────
 
 async function insertPresensi(payload) {
-  const { error } = await supabase.from("presensi_guru").insert([payload]);
+  const { error } = await supabase.from("teacher_attendance").insert([payload]);
   if (error) throw error;
   return { message: "success" };
 }
 
 async function deletePresensi(id) {
-  const { error } = await supabase.from("presensi_guru").delete().eq("id", id);
+  const { error } = await supabase.from("teacher_attendance").delete().eq("id", id);
   if (error) throw error;
   return { message: "success" };
 }
@@ -99,7 +100,7 @@ export default function AdminFinance() {
   const [year, month] = isBulanValid ? filterBulan.split("-") : ["", ""];
   const dateFrom = isBulanValid ? `${year}-${month}-01` : "";
   const dateTo = isBulanValid
-    ? new Date(+year, +month, 0).toISOString().slice(0, 10)
+    ? lastDayOfMonth(year, month)
     : "";
 
   async function fetchTeachers() {
@@ -114,7 +115,7 @@ export default function AdminFinance() {
     if (!isBulanValid) return;
     setPresensiLoading(true);
     const { data, error } = await supabase
-      .from("presensi_guru")
+      .from("teacher_attendance")
       .select("*, teachers(name)")
       .gte("tanggal", dateFrom)
       .lte("tanggal", dateTo)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { lastDayOfMonth } from "../../../lib/monthRange";
 import toast from "react-hot-toast";
 
 const MONTH_NAMES = [
@@ -50,7 +51,7 @@ export default function OwnerFinance() {
       const dateToRaw = new Date(parseInt(year, 10), parseInt(month, 10), 1);
       const dateTo = `${dateToRaw.getFullYear()}-${String(dateToRaw.getMonth() + 1).padStart(2, "0")}-01T00:00:00Z`;
       const dateFromDate = `${year}-${month}-01`;
-      const dateToDate = new Date(+year, +month, 0).toISOString().slice(0, 10);
+      const dateToDate = lastDayOfMonth(year, month);
 
       // 1. Payments verified (legacy registration)
       const { data: payments, error: errPay } = await supabase
@@ -98,7 +99,7 @@ export default function OwnerFinance() {
 
       // 4. Presensi guru → salary
       const { data: presensi, error: errPres } = await supabase
-        .from("presensi_guru")
+        .from("teacher_attendance")
         .select("id, tanggal, teachers(name)")
         .eq("hadir", true)
         .gte("tanggal", dateFromDate)

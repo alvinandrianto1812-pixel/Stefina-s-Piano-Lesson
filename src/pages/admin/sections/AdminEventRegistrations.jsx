@@ -20,14 +20,47 @@ const STATUS_STYLES = {
   },
 };
 
+// Payment state shown to admin/owner. Paid event: status verified = Lunas,
+// pending = Menunggu Verifikasi, rejected = Ditolak. Free event: Gratis.
+const PAYMENT_STYLES = {
+  lunas: { bg: "rgba(22,163,74,0.08)", color: "#15803d", label: "Lunas" },
+  menunggu: {
+    bg: "rgba(234,179,8,0.1)",
+    color: "#92400e",
+    label: "Menunggu Verifikasi",
+  },
+  ditolak: { bg: "rgba(220,38,38,0.08)", color: "#DC2626", label: "Ditolak" },
+  gratis: { bg: "#F1F5F9", color: "#64748B", label: "Gratis" },
+  unknown: { bg: "#F1F5F9", color: "#64748B", label: "—" },
+};
+
+const PAID_STATUS_KEY = {
+  verified: "lunas",
+  pending: "menunggu",
+  rejected: "ditolak",
+};
+
+// A row whose event data is missing is never reported as free or paid.
+function paymentInfo(reg) {
+  const isPaid = reg.event?.is_paid;
+  if (isPaid === false) return { key: "gratis", noProof: false };
+  if (isPaid !== true) return { key: "unknown", noProof: false };
+  return {
+    key: PAID_STATUS_KEY[reg.status] || "unknown",
+    noProof: !reg.payment_proof_path && !reg.payment_proof_url,
+  };
+}
+
 export default function AdminEventRegistrations({ onCountUpdate }) {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState("all");
   const [registrations, setRegistrations] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
   const [filterStatus, setFilterStatus] = useState("all");
   const [proofModal, setProofModal] = useState(null);
   const proofReqRef = useRef(0); // only the latest "Lihat Bukti" may open the modal
+  const fetchReqRef = useRef(0); // only the latest fetch may set the list
 
   useEffect(() => {
     supabase
@@ -37,12 +70,15 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
       .then(({ data }) => setEvents(data || []));
   }, []);
 
+  // All statuses are loaded; the status filter only narrows the table, so the
+  // payment counts always cover every registration of the selected event.
   useEffect(() => {
     fetchRegistrations();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedEvent, filterStatus]);
+  }, [selectedEvent]);
 
   const fetchRegistrations = async () => {
+    const reqId = ++fetchReqRef.current;
     setLoading(true);
     let query = supabase
       .from("event_registrations")
@@ -55,10 +91,11 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
       .order("created_at", { ascending: false });
 
     if (selectedEvent !== "all") query = query.eq("event_id", selectedEvent);
-    if (filterStatus !== "all") query = query.eq("status", filterStatus);
 
     const { data, error } = await query;
+    if (reqId !== fetchReqRef.current) return; // stale response
     if (error) console.error("fetch registrations error:", error);
+    setFetchError(!!error);
     setRegistrations(data || []);
     if (onCountUpdate) onCountUpdate(data?.length || 0);
     setLoading(false);
@@ -95,17 +132,29 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
     if (!window.confirm(`${label} pendaftaran ini?`)) return;
 
     const { data: userData } = await supabase.auth.getUser();
-    const { error } = await supabase
+    // Only a still-pending row may change: admin and owner can both act on
+    // this list, and a stale screen must not overwrite the other's decision.
+    const { data: updated, error } = await supabase
       .from("event_registrations")
       .update({
         status: newStatus,
         verified_by: userData.user?.id,
         verified_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id");
 
     if (error) {
       toast.error("Gagal update status: " + error.message);
+      return;
+    }
+    if (!updated || updated.length === 0) {
+      // No email: nothing changed (already processed, or no access).
+      toast.error(
+        "Status tidak berubah: pendaftaran ini sudah diproses atau Anda tidak punya akses. Data dimuat ulang.",
+      );
+      fetchRegistrations();
       return;
     }
 
@@ -132,6 +181,56 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
   const pendingCount = registrations.filter(
     (r) => r.status === "pending",
   ).length;
+
+  const visibleRegistrations =
+    filterStatus === "all"
+      ? registrations
+      : registrations.filter((r) => r.status === filterStatus);
+
+  // Counts over every registration of the selected event (status filter ignored).
+  const summary = registrations.reduce(
+    (acc, reg) => {
+      const p = paymentInfo(reg);
+      acc[p.key] += 1;
+      if (p.noProof) acc.noProof += 1;
+      return acc;
+    },
+    { lunas: 0, menunggu: 0, ditolak: 0, gratis: 0, unknown: 0, noProof: 0 },
+  );
+  const selectedEventInfo = events.find((ev) => ev.id === selectedEvent);
+  const showPaidCounts =
+    selectedEvent === "all" || selectedEventInfo?.is_paid !== false;
+  const showFreeCount =
+    selectedEvent === "all" || selectedEventInfo?.is_paid !== true;
+  // Filter buttons use the payment labels only when a paid event is selected;
+  // "Semua Event" mixes free and paid rows, so it keeps the status labels.
+  const paidEventSelected = selectedEventInfo?.is_paid === true;
+  const filterLabel = (s) => {
+    if (s === "all") return "Semua";
+    if (paidEventSelected) return PAYMENT_STYLES[PAID_STATUS_KEY[s]].label;
+    return STATUS_STYLES[s]?.label;
+  };
+  // Row badge: paid event -> payment label; free/unknown -> registration status.
+  const rowBadge = (reg) => {
+    const key = paymentInfo(reg).key;
+    if (key !== "gratis" && key !== "unknown") return PAYMENT_STYLES[key];
+    return (
+      STATUS_STYLES[reg.status] || {
+        bg: "#F1F5F9",
+        color: "#64748B",
+        label: reg.status,
+      }
+    );
+  };
+  const countChip = (label, value, style) => (
+    <span
+      key={label}
+      className="px-2.5 py-1 rounded-full font-semibold"
+      style={{ background: style.bg, color: style.color }}
+    >
+      {label}: {value}
+    </span>
+  );
 
   const sendEmail = async (reg, newStatus) => {
     if (!reg.email) return;
@@ -254,16 +353,66 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 color: filterStatus === s ? "#F8F6ED" : "#64748B",
               }}
             >
-              {s === "all" ? "Semua" : STATUS_STYLES[s]?.label}
+              {filterLabel(s)}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Ringkasan pembayaran (tidak terpengaruh filter status) */}
+      {!loading && !fetchError && (
+        <div className="flex gap-2 flex-wrap items-center text-xs">
+          {countChip("Total pendaftar", registrations.length, {
+            bg: "#F1F5F9",
+            color: "#272925",
+          })}
+          {showPaidCounts && (
+            <>
+              {selectedEvent === "all" && (
+                <span className="text-slate-500 font-medium">
+                  Event berbayar:
+                </span>
+              )}
+              {countChip("Lunas", summary.lunas, PAYMENT_STYLES.lunas)}
+              {countChip(
+                "Menunggu Verifikasi",
+                summary.menunggu,
+                PAYMENT_STYLES.menunggu,
+              )}
+              {countChip("Ditolak", summary.ditolak, PAYMENT_STYLES.ditolak)}
+              {countChip("Belum ada bukti", summary.noProof, {
+                bg: "#fff",
+                color: "#DC2626",
+              })}
+            </>
+          )}
+          {showFreeCount && (
+            <>
+              {selectedEvent === "all" && (
+                <span className="text-slate-500 font-medium">
+                  Event gratis:
+                </span>
+              )}
+              {countChip(
+                selectedEvent === "all" ? "Pendaftar" : "Gratis",
+                summary.gratis,
+                PAYMENT_STYLES.gratis,
+              )}
+            </>
+          )}
+          {summary.unknown > 0 &&
+            countChip("Tidak diketahui", summary.unknown, PAYMENT_STYLES.unknown)}
+        </div>
+      )}
+
       {/* Table */}
       {loading ? (
         <div className="p-12 text-center text-slate-500">Memuat data…</div>
-      ) : registrations.length === 0 ? (
+      ) : fetchError ? (
+        <div className="p-12 text-center text-red-600">
+          Gagal memuat pendaftaran. Tekan Refresh untuk mencoba lagi.
+        </div>
+      ) : visibleRegistrations.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
           <div className="text-4xl mb-3">📋</div>
           <p>
@@ -294,7 +443,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {registrations.map((reg) => (
+                {visibleRegistrations.map((reg) => (
                   <tr key={reg.id} className="hover:bg-slate-50/50">
                     <td className="p-3 align-top">
                       <p className="font-semibold text-slate-800">
@@ -317,6 +466,11 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                           {Number(reg.event.price).toLocaleString("id-ID")}
                         </span>
                       )}
+                      {reg.event?.is_paid === false && (
+                        <span className="text-[10px] text-slate-500 font-semibold">
+                          Gratis
+                        </span>
+                      )}
                     </td>
 
                     <td className="p-3 align-top">
@@ -334,22 +488,24 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                         >
                           Lihat Bukti
                         </button>
-                      ) : (
-                        <span className="text-xs text-slate-300">
-                          {reg.event?.is_paid ? "Belum upload" : "—"}
+                      ) : reg.event?.is_paid ? (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold text-red-600 border border-red-200 whitespace-nowrap">
+                          Belum ada bukti
                         </span>
+                      ) : (
+                        <span className="text-xs text-slate-300">—</span>
                       )}
                     </td>
 
                     <td className="p-3 align-top">
                       <span
-                        className="px-2.5 py-1 rounded-full text-xs font-semibold"
+                        className="px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
                         style={{
-                          background: STATUS_STYLES[reg.status]?.bg,
-                          color: STATUS_STYLES[reg.status]?.color,
+                          background: rowBadge(reg).bg,
+                          color: rowBadge(reg).color,
                         }}
                       >
-                        {STATUS_STYLES[reg.status]?.label || reg.status}
+                        {rowBadge(reg).label}
                       </span>
                     </td>
 
