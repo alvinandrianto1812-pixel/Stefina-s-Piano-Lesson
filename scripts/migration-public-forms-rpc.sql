@@ -28,6 +28,12 @@
 --   tidak menampilkannya); andalkan baris SELECT verifikasi di akhir file.
 -- Jalankan file UTUH (jangan highlight sebagian, kecuali blok yang memang
 --   ditandai "highlight & run sendiri").
+-- !!! PERINGATAN: JANGAN dijalankan ulang di produksi setelah
+--   migration-public-forms-revoke.sql. STEP 6 di file ini memberi EXECUTE ke anon
+--   untuk normalize_phone_id (yang sudah dicabut revoke, R3), dan CREATE OR REPLACE
+--   di sini akan menimpa perubahan produksi berikutnya (mis. daftar 'Diploma' dari
+--   migration-diploma-option.sql sudah tercermin di file ini, tetapi perubahan
+--   lain tidak). Untuk mengubah RPC di produksi pakai file migrasi kecil baru.
 -- Jalankan di Supabase: Dashboard → SQL Editor → New query
 --
 -- URUTAN EKSEKUSI KESELURUHAN:
@@ -286,7 +292,9 @@ DECLARE
   -- Nilai persis dari Questionnaire.jsx. "1-3 years" memakai EN DASH U+2013 = chr(8211).
   c_durations   constant text[] := ARRAY['< 6 months', '1' || chr(8211) || '3 years', '> 3 years'];
   c_exam_types  constant text[] := ARRAY['ABRSM', 'LCM', 'Trinity', 'Other'];
-  c_exam_grades constant text[] := ARRAY['Preparatory', '1', '2', '3', '4', '5', '6', '7', '8'];
+  -- Daftar ini mengikuti scripts/migration-diploma-option.sql ('Diploma' ditambah
+  -- 2026-12-13); ubah keduanya bersamaan. Produksi diubah lewat file itu, bukan file ini.
+  c_exam_grades constant text[] := ARRAY['Preparatory', '1', '2', '3', '4', '5', '6', '7', '8', 'Diploma'];
   c_email_re    constant text := '^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$';
   c_phone_raw_re constant text := '^[0-9 +().-]{1,30}$';                 -- [ASUMSI-7]
   c_phone_re    constant text := '^628[0-9]{7,11}$';                     -- [ASUMSI-1]

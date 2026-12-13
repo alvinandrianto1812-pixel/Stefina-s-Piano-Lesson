@@ -36,7 +36,11 @@
 -- Jalankan di Supabase: Dashboard → SQL Editor → New query
 -- =============================================================
 
-SELECT set_config('test.phase', 'pre', false);   -- <<< ganti 'pre' menjadi 'post' setelah revoke
+-- Default 'post': migration-public-forms-revoke.sql SUDAH live di produksi (akses
+-- langsung anon/user sudah ditutup), jadi fase 'pre' (yang mengharapkan akses
+-- langsung BOLEH) pasti FAIL di produksi. Ganti ke 'pre' hanya di branch/staging
+-- sebelum revoke.
+SELECT set_config('test.phase', 'post', false);   -- <<< 'pre' hanya untuk database SEBELUM revoke
 
 BEGIN;
 
@@ -114,6 +118,7 @@ DECLARE
   r record;
   v_id uuid;
   v_got text;
+  v_det text;
   v_log text := '';
 BEGIN
   FOR r IN
@@ -178,9 +183,13 @@ BEGIN
       (43, 'S43 telepon hanya spasi',     base || '{"student_phone":"   "}', 'MISSING_FIELD'),
       (44, 'S44 DOB tepat 100 tahun',     base || jsonb_build_object('student_dob', to_char(v_today - interval '100 years', 'YYYY-MM-DD')), 'OK'),
       (45, 'S45 took_exam_before string', base || exp_on || '{"took_exam_before":"yes"}', 'INVALID_FIELD'),
-      (46, 'S46 exam_grade tidak valid',  base || exp_on || '{"exam_grade":"9"}', 'INVALID_FIELD'),
+      (46, 'S46 exam_grade tidak valid (detail exam_grade)',  base || exp_on || '{"exam_grade":"9"}', 'INVALID_FIELD/exam_grade'),
       (47, 'S47 mother_phone tidak valid', base || '{"mother_phone":"0812"}', 'INVALID_PHONE'),
-      (48, 'S48 parents_email tidak valid', base || '{"parents_email":"x@y"}', 'INVALID_EMAIL')
+      (48, 'S48 parents_email tidak valid', base || '{"parents_email":"x@y"}', 'INVALID_EMAIL'),
+      (49, 'S49 exam_grade Diploma diterima (FAIL bila migration-diploma-option.sql belum dijalankan; PASS pada DB hasil migrasi atau dibangun dari migration-public-forms-rpc.sql terbaru)',
+           base || exp_on || '{"exam_grade":"Diploma"}', 'OK'),
+      (50, 'S50 exam_grade "diploma" huruf kecil ditolak (INVALID_FIELD, detail exam_grade)',
+           base || exp_on || '{"exam_grade":"diploma"}', 'INVALID_FIELD/exam_grade')
     ) AS t(n, label, payload, expected)
     ORDER BY n
   LOOP
@@ -189,7 +198,12 @@ BEGIN
       v_id := public.submit_registration(r.payload);
       v_got := 'OK';
     EXCEPTION WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_det = PG_EXCEPTION_DETAIL;
       v_got := CASE WHEN SQLSTATE = 'P0001' THEN SQLERRM ELSE SQLSTATE || ':' || SQLERRM END;
+      -- S46/S50: detail (nama field) ikut diperiksa
+      IF r.n IN (46, 50) AND SQLSTATE = 'P0001' THEN
+        v_got := v_got || '/' || coalesce(v_det, '-');
+      END IF;
     END;
     IF v_id IS NOT NULL THEN
       PERFORM set_config('test.sid_' || r.n, v_id::text, true);
@@ -605,10 +619,20 @@ BEGIN
   SELECT array_agg(nullif(current_setting(k, true), '')::uuid) INTO v_ids
     FROM unnest(ARRAY['test.sid_1', 'test.sid_2', 'test.sid_3', 'test.sid_21', 'test.sid_28',
                       'test.sid_29', 'test.sid_30', 'test.sid_31', 'test.sid_32', 'test.sid_35',
-                      'test.sid_37', 'test.sid_44']) AS k;
+                      'test.sid_37', 'test.sid_44', 'test.sid_49']) AS k;
   SELECT count(*) INTO v_n FROM public.payments WHERE questionnaire_id = ANY (v_ids);
   v_log := v_log || E'\n' || CASE WHEN v_n = 0 THEN 'PASS ' ELSE 'FAIL ' END
            || 'V05 tidak ada baris payments untuk questionnaire uji [' || v_n || ']';
+
+  -- V17 S49: Diploma tersimpan apa adanya (SKIP bila S49 gagal; S49 sudah melaporkan FAIL)
+  IF coalesce(current_setting('test.sid_49', true), '') = '' THEN
+    v_log := v_log || E'\nSKIP V17 S49 tidak membuat baris (lihat hasil S49)';
+  ELSE
+    SELECT * INTO q FROM public.questionnaire WHERE id = nullif(current_setting('test.sid_49', true), '')::uuid;
+    ok := FOUND AND q.exam_grade = 'Diploma' AND q.exam_type = 'ABRSM' AND q.took_exam_before = true;
+    v_log := v_log || E'\n' || CASE WHEN coalesce(ok, false) THEN 'PASS ' ELSE 'FAIL ' END
+             || 'V17 S49 exam_grade Diploma, exam_type ABRSM, took_exam_before true tersimpan';
+  END IF;
 
   -- V06 S30: authenticated tanpa baris users -> user_id NULL
   SELECT * INTO q FROM public.questionnaire WHERE id = nullif(current_setting('test.sid_30', true), '')::uuid;

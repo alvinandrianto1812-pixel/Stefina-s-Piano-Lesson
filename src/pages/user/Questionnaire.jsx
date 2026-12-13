@@ -80,7 +80,7 @@ function timeOptions(day) {
 }
 
 const EXAM_TYPES = ["ABRSM", "LCM", "Trinity", "Other"];
-const EXAM_GRADES = ["Preparatory", "1", "2", "3", "4", "5", "6", "7", "8"];
+const EXAM_GRADES = ["Preparatory", "1", "2", "3", "4", "5", "6", "7", "8", "Diploma"];
 
 export default function Questionnaire() {
   const navigate = useNavigate();
@@ -236,7 +236,7 @@ export default function Questionnaire() {
       const hasExperience = form.learned_before === "yes";
       const experienceDetail =
         hasExperience && form.exam_grade
-          ? `Yes\n*) Most recent exam: ${form.exam_type} Grade ${form.exam_grade}`
+          ? `Yes\n*) Most recent exam: ${form.exam_type} ${form.exam_grade === "Diploma" ? "Diploma" : `Grade ${form.exam_grade}`}`
           : hasExperience
             ? `Yes\n*) Duration: ${form.learned_duration}`
             : "No";
