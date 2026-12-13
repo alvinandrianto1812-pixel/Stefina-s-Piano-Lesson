@@ -65,21 +65,7 @@ export default function LandingPage() {
       }}
     >
       <Helmet>
-        <title>GuruNada | Kursus Piano Privat Jakarta</title>
-        <meta
-          name="description"
-          content="Kursus piano privat untuk semua usia di Jakarta. Mentor berpengalaman 10+ tahun, jadwal fleksibel, metode menyenangkan."
-        />
-        <meta
-          property="og:title"
-          content="GuruNada | Kursus Piano Privat Jakarta"
-        />
-        <meta
-          property="og:description"
-          content="Kursus piano privat untuk semua usia di Jakarta. Mentor berpengalaman 10+ tahun, jadwal fleksibel."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://gurunada.com" />
+        <title>Gurunada | Private Piano Lessons in Jakarta</title>
       </Helmet>
 
       {/* ══════════════════════════════════════════════
@@ -513,7 +499,7 @@ export default function LandingPage() {
           stagger={0.04}
           className="fe-section-heading"
         >
-          Why Choose GuruNada?
+          Why Choose Gurunada?
         </ScrollFloat>
         <p
           style={{

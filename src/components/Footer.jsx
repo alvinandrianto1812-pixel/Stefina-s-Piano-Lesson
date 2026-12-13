@@ -17,11 +17,11 @@ export default function Footer() {
             {/* Gunakan wordmark versi terang agar kontras di footer gelap */}
             <img
               src="/brand/gurunada_final_light-03.png"
-              alt="GuruNada"
+              alt="Gurunada"
               className="h-8 w-auto select-none"
               draggable={false}
             />
-            <span className="sr-only">GuruNada</span>
+            <span className="sr-only">Gurunada</span>
           </Link>
           <p className="text-sm opacity-80 leading-snug">
             Learn piano from scratch to mastery with our expert teachers.
@@ -31,13 +31,13 @@ export default function Footer() {
         {/* Copyright */}
         <div className="text-xs md:text-sm opacity-80 text-center md:text-right flex items-center justify-center md:justify-end gap-2">
           <span>
-            GuruNada Est. 2025 · © {new Date().getFullYear()} All rights
+            Gurunada Est. 2025 · © {new Date().getFullYear()} All rights
             reserved.{" "}
           </span>
           <span className="inline-flex items-center rounded px-1.5 py-0.5 bg-[#0F1828]/90">
             <img
               src="/brand/gurunada_final_light-02.png"
-              alt="GuruNada logo"
+              alt="Gurunada logo"
               className="h-5 md:h-6 w-auto select-none"
               draggable={false}
             />

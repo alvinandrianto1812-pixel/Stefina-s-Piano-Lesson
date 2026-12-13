@@ -185,7 +185,7 @@ export default function Auth() {
         <div className="relative h-28 md:h-32 text-white flex items-center justify-center bg-gradient-to-tr from-[#272925] via-[#50553C] to-[#D1A799]">
           <img
             src="/brand/gurunada_final_light-03.png"
-            alt="GuruNada"
+            alt="Gurunada"
             className="h-8 md:h-10 w-auto drop-shadow-[0_2px_6px_rgba(0,0,0,.35)] select-none"
             draggable={false}
           />

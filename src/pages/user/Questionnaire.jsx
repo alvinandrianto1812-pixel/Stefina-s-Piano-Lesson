@@ -245,7 +245,7 @@ export default function Questionnaire() {
         form.preferred_day.slice(1);
 
       const msg =
-        `Hello Guru Nada, I have just submitted a waiting list registration through your website. Here are the details:\n\n` +
+        `Hello Gurunada, I have just submitted a waiting list registration through your website. Here are the details:\n\n` +
         `*Student's Full Name:* ${form.student_full_name}\n` +
         `*Student's Age:* ${form.student_age || "-"}\n` +
         `*Instrument of Interest:* ${form.instrument}\n` +

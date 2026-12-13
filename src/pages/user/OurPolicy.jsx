@@ -60,7 +60,7 @@ const POLICIES = [
       "Students are expected to practice regularly between lessons as guided by their teacher.",
       "Respectful conduct toward teachers and studio staff is required at all times.",
       "Students should bring their own books and materials unless otherwise arranged.",
-      "GuruNada reserves the right to discontinue lessons if conduct is repeatedly disruptive.",
+      "Gurunada reserves the right to discontinue lessons if conduct is repeatedly disruptive.",
     ],
   },
   {
@@ -336,7 +336,7 @@ export default function OurPolicy() {
               </p>
               <p style={{ fontSize: "0.82rem", color: "#64748B", margin: 0 }}>
                 By clicking "I Have Read &amp; Agree" at the bottom, you confirm
-                that you understand and agree to all of GuruNada's studio
+                that you understand and agree to all of Gurunada's studio
                 policies listed below.
               </p>
             </div>
@@ -446,7 +446,7 @@ export default function OurPolicy() {
                 }}
               >
                 By clicking the button below, you confirm that you have read and
-                understood all of GuruNada's studio policies and agree to abide
+                understood all of Gurunada's studio policies and agree to abide
                 by them.
               </p>
 
