@@ -22,9 +22,9 @@ const CONTACTS = [
   {
     icon: '✉️',
     label: 'Email',
-    value: 'hello@gurunada.id',
+    value: 'gurunada.id@gmail.com',
     sub: 'For formal inquiries & documents',
-    href: 'mailto:hello@gurunada.id',
+    href: 'mailto:gurunada.id@gmail.com',
     cta: 'Send an Email',
     accent: 'var(--blush)',
     accentLight: 'rgba(209,167,153,0.1)',
@@ -93,7 +93,7 @@ function ContactCard({ item }) {
         </div>
 
         {/* Value */}
-        <p style={{ fontFamily: '"Rockdale FREE", serif', fontSize: '1rem', color: 'var(--charcoal)', margin: 0, whiteSpace: 'pre-line', fontWeight: 700 }}>
+        <p style={{ fontFamily: '"Rockdale FREE", serif', fontSize: '1rem', color: 'var(--charcoal)', margin: 0, whiteSpace: 'pre-line', fontWeight: 700, overflowWrap: 'anywhere' }}>
           {item.value}
         </p>
 
@@ -225,7 +225,7 @@ export default function ContactUs() {
                   <polyline points="9,18 15,12 9,6" />
                 </svg>
               </a>
-              <p style={{ color: 'rgba(248,246,237,0.28)', fontSize: '0.75rem', marginTop: '1rem' }}>+62 0818-359-580</p>
+              <p style={{ color: 'rgba(248,246,237,0.28)', fontSize: '0.75rem', marginTop: '1rem' }}>+62 818-359-580</p>
             </div>
           </div>
         </div>
