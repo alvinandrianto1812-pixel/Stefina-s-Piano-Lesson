@@ -5,7 +5,7 @@ import "./TestimonialSlider.css";
 const TESTIMONIALS = [
   {
     quote:
-      "My daughter was shy performing in public - after 3 months with GuruNada, she played confidently at the school recital. The mentors are patient and genuinely care about progress.",
+      "My daughter was shy performing in public - after 3 months with Gurunada, she played confidently at the school recital. The mentors are patient and genuinely care about progress.",
     name: "Mrs. Rina Santoso",
     role: "Parent of a 10-year-old student",
     initial: "R",
@@ -49,7 +49,7 @@ export default function TestimonialSlider() {
     <section className="ts-section" id="testimonials">
       <div className="ts-inner">
         <h2 className="ts-heading">What Parents Say</h2>
-        <p className="ts-sub">Real stories from families who trust GuruNada</p>
+        <p className="ts-sub">Real stories from families who trust Gurunada</p>
 
         {/* Track */}
         <div className="ts-track-wrap">

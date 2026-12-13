@@ -18,23 +18,23 @@ const PILLARS = [
   {
     icon: "♩",
     title: "Our Philosophy",
-    text: "In today's world of quick fixes and instant results, the essence of true learning often seems to be fading away. Through Guru Nada, our students will cherish the process and find joy in every small step of improvement.",
+    text: "In today's world of quick fixes and instant results, the essence of true learning often seems to be fading away. Through Gurunada, our students will cherish the process and find joy in every small step of improvement.",
   },
   {
     icon: "♪",
     title: "Our Team",
-    text: "Guru Nada's team consists of dedicated teachers who share the vision of prioritizing the fundamental work - believing those essential steps are what secure the future of a student's competency.",
+    text: "Gurunada's team consists of dedicated teachers who share the vision of prioritizing the fundamental work - believing those essential steps are what secure the future of a student's competency.",
   },
   {
     icon: "♫",
     title: "Our Promise",
-    text: "Our instructors bring this vision to the comfort of your home. Guru Nada also provides regular monitoring to support each student's challenges and ensure consistent, meaningful progress.",
+    text: "Our instructors bring this vision to the comfort of your home. Gurunada also provides regular monitoring to support each student's challenges and ensure consistent, meaningful progress.",
   },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: "What makes GuruNada different?",
+    q: "What makes Gurunada different?",
     a: "A progressive, measurable curriculum combined with a handpicked team of professional educators and regular performance opportunities.",
   },
   {
@@ -325,7 +325,7 @@ export default function AboutUs() {
     >
       {/* ── 1. HERO ── */}
       <PageHero
-        eyebrow="About GuruNada"
+        eyebrow="About Gurunada"
         title="Our Story, Our Mission"
         subtitle="Music is beyond recognizing notes or playing an instrument - it is a heartfelt journey of commitment and dedication that builds invaluable life skills and shapes one's character."
         stats={STATS}
@@ -358,7 +358,7 @@ export default function AboutUs() {
               icon="♩"
               front="Our Mission"
               accent="var(--blush)"
-              back="Guru Nada is built on the philosophy that a lasting skill begins with the right foundation. We invite you to begin your musical journey with us, learn with a solid foundation, and discover the true joy of music."
+              back="Gurunada is built on the philosophy that a lasting skill begins with the right foundation. We invite you to begin your musical journey with us, learn with a solid foundation, and discover the true joy of music."
             />
             <FlipCard
               icon="♫"

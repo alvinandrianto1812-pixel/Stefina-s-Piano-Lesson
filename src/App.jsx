@@ -3,6 +3,7 @@ import AuthCallback from "./pages/AuthCallback";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
+import PageTitle from "./components/PageTitle";
 import LandingPage from "./pages/user/LandingPage";
 import Auth from "./pages/Auth";
 import Questionnaire from "./pages/user/Questionnaire";
@@ -37,30 +38,31 @@ export default function App() {
         <Routes>
           {/* ── Public routes ── */}
           <Route path="/" element={<LandingPage />} />
-          <Route path="/auth" element={<Auth />} />
+          <Route path="/auth" element={<><PageTitle title="Sign In" /><Auth /></>} />
           <Route path="/login" element={<Navigate to="/auth" replace />} />
           <Route path="/register" element={<Navigate to="/auth" replace />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/events/:id/register" element={<EventRSVP />} />
-          <Route path="/media" element={<Media />} />
-          <Route path="/our-teachers" element={<OurTeachers />} />
-          <Route path="/about-us" element={<AboutUs />} />
-          <Route path="/contact-us" element={<ContactUs />} />
-          <Route path="/our-policy" element={<OurPolicy />} />
-          <Route path="/our-services" element={<OurServices />} />
-          <Route path="/music-course" element={<MusicCourse />} />
+          <Route path="/events" element={<><PageTitle title="Events" /><Events /></>} />
+          <Route path="/events/:id/register" element={<><PageTitle title="Event Registration" /><EventRSVP /></>} />
+          <Route path="/media" element={<><PageTitle title="Media" /><Media /></>} />
+          <Route path="/our-teachers" element={<><PageTitle title="Our Teachers" /><OurTeachers /></>} />
+          <Route path="/about-us" element={<><PageTitle title="About Us" /><AboutUs /></>} />
+          <Route path="/contact-us" element={<><PageTitle title="Contact Us" /><ContactUs /></>} />
+          <Route path="/our-policy" element={<><PageTitle title="Our Policy" /><OurPolicy /></>} />
+          <Route path="/our-services" element={<><PageTitle title="Our Services" /><OurServices /></>} />
+          <Route path="/music-course" element={<><PageTitle title="Music Course" /><MusicCourse /></>} />
 
           {/* ── Pending approval ── */}
-          <Route path="/pending-approval" element={<PendingApproval />} />
+          <Route path="/pending-approval" element={<><PageTitle title="Pending Approval" /><PendingApproval /></>} />
 
           {/* ── Protected: semua user login ── */}
-          <Route path="/questionnaire" element={<Questionnaire />} />
+          <Route path="/questionnaire" element={<><PageTitle title="Waiting List Registration" /><Questionnaire /></>} />
 
           {/* ── Student portal ── */}
           <Route
             path="/student"
             element={
               <StudentRoute>
+                <PageTitle title="Student Portal" />
                 <StudentPortal />
               </StudentRoute>
             }
@@ -71,6 +73,7 @@ export default function App() {
             path="/teacher"
             element={
               <TeacherRoute>
+                <PageTitle title="Teacher Portal" />
                 <TeacherPortal />
               </TeacherRoute>
             }
@@ -81,6 +84,7 @@ export default function App() {
             path="/admin"
             element={
               <AdminRoute>
+                <PageTitle title="Admin Dashboard" />
                 <Admin />
               </AdminRoute>
             }
@@ -91,15 +95,16 @@ export default function App() {
             path="/owner"
             element={
               <OwnerRoute>
+                <PageTitle title="Owner Dashboard" />
                 <OwnerPortal />
               </OwnerRoute>
             }
           />
 
           {/* ── Utility ── */}
-          <Route path="/logout" element={<Logout />} />
-          <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="*" element={<NotFound />} />
+          <Route path="/logout" element={<><PageTitle title="Signing Out" /><Logout /></>} />
+          <Route path="/auth/callback" element={<><PageTitle title="Verifying Account" /><AuthCallback /></>} />
+          <Route path="*" element={<><PageTitle title="Page Not Found" /><NotFound /></>} />
         </Routes>
       </main>
     </>

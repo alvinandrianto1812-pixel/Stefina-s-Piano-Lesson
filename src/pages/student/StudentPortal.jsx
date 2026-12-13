@@ -201,7 +201,7 @@ export default function StudentPortal() {
                 color: "rgba(209,167,153,0.6)",
               }}
             >
-              Guru Nada
+              Gurunada
             </span>
             <span
               style={{ color: "rgba(248,246,237,0.15)", fontSize: "0.85rem" }}

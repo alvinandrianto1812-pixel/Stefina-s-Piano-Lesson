@@ -346,7 +346,7 @@ export default function Navbar() {
             <Link
               to="/"
               className="flex items-center shrink-0"
-              aria-label="GuruNada Home"
+              aria-label="Gurunada Home"
             >
               <img
                 src="/brand/gurunada_final_charcoal-03.png"

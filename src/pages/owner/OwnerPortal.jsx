@@ -85,7 +85,7 @@ export default function OwnerPortal() {
                 textTransform: "uppercase", color: "rgba(209,167,153,0.6)",
               }}
             >
-              Guru Nada
+              Gurunada
             </span>
             <span style={{ color: "rgba(248,246,237,0.15)", fontSize: "0.85rem" }}>|</span>
             <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "#F8F6ED" }}>
