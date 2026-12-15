@@ -223,7 +223,14 @@ export default function AdminEvents({ onCountUpdate }) {
     if (!window.confirm(`Hapus event "${ev.title}"? Tidak bisa dibatalkan.`))
       return;
     const { error } = await supabase.from("events").delete().eq("id", ev.id);
-    if (error) toast.error("Gagal hapus: " + error.message);
+    // Ditolak trigger DB (scripts/migration-event-amount-snapshot.sql): event
+    // dengan pembayaran pendaftar yang sudah diverifikasi adalah riwayat pemasukan.
+    if (error?.message === "EVENT_HAS_PAID_REGISTRATIONS")
+      toast.error(
+        "Event ini tidak bisa dihapus karena sudah ada pembayaran pendaftar yang diverifikasi (tercatat sebagai pemasukan). Ubah ke Draft untuk menyembunyikannya.",
+        { duration: 8000 },
+      );
+    else if (error) toast.error("Gagal hapus: " + error.message);
     else await fetchEvents();
   };
 

@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
-import { lastDayOfMonth } from "../../../lib/monthRange";
+import {
+  currentMonthWIB,
+  lastDayOfMonth,
+  wibMonthStartIso,
+} from "../../../lib/monthRange";
 import toast from "react-hot-toast";
 
 const MONTH_NAMES = [
@@ -18,23 +22,32 @@ const MONTH_NAMES = [
   "Des",
 ];
 
+// Sumber pemasukan, urutan tampil di rincian Total Pemasukan.
+const INCOME_SOURCES = ["Invoice", "Event", "Pendaftaran (legacy)", "Lainnya"];
+
 const fmtRupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+// Tanggal ditampilkan dalam WIB, sama dengan batas bulan laporan.
 const fmtDate = (d) =>
   new Date(d).toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Jakarta",
   });
+// payments.created_at bertipe timestamp tanpa zona (jam UTC). Tanpa penanda
+// zona, browser membacanya sebagai jam lokal; tambahkan "Z" agar dibaca UTC.
+const parseUtcTimestamp = (s) =>
+  new Date(/(Z|[+-]\d{2}(:?\d{2})?)$/i.test(s) ? s : `${s}Z`);
 
 export default function OwnerFinance() {
-  const [filterBulan, setFilterBulan] = useState(() =>
-    new Date().toISOString().slice(0, 7),
-  );
+  const [filterBulan, setFilterBulan] = useState(() => currentMonthWIB());
   const [loading, setLoading] = useState(false);
   const [reportData, setReportData] = useState({
     totalOmset: 0,
     totalPengeluaran: 0,
     keuntunganBersih: 0,
+    incomeBySource: {},
+    eventTanpaNominal: 0,
     transactions: [],
   });
 
@@ -47,9 +60,11 @@ export default function OwnerFinance() {
     setLoading(true);
     try {
       const [year, month] = filterBulan.split("-");
-      const dateFrom = `${year}-${month}-01T00:00:00Z`;
-      const dateToRaw = new Date(parseInt(year, 10), parseInt(month, 10), 1);
-      const dateTo = `${dateToRaw.getFullYear()}-${String(dateToRaw.getMonth() + 1).padStart(2, "0")}-01T00:00:00Z`;
+      // Batas bulan WIB [dateFrom, dateTo) untuk kolom waktu (semua sumber
+      // pemasukan). Kolom bertipe date (finance_records, teacher_attendance)
+      // tetap memakai rentang tanggal YYYY-MM-DD.
+      const dateFrom = wibMonthStartIso(year, month);
+      const dateTo = wibMonthStartIso(year, +month + 1);
       const dateFromDate = `${year}-${month}-01`;
       const dateToDate = lastDayOfMonth(year, month);
 
@@ -89,6 +104,20 @@ export default function OwnerFinance() {
         );
       }
 
+      // 2c. Pendaftaran event terverifikasi. amount_paid = nominal yang
+      // di-snapshot server saat verifikasi (trigger DB), jadi perubahan harga
+      // event sesudahnya tidak mengubah riwayat. Tanggal = verified_at (jam
+      // server); baris tanpa verified_at tidak masuk rentang bulan mana pun.
+      const { data: eventRegs, error: errEvt } = await supabase
+        .from("event_registrations")
+        .select(
+          "id, full_name, verified_at, amount_paid, event:events(id, title, is_paid)",
+        )
+        .eq("status", "verified")
+        .gte("verified_at", dateFrom)
+        .lt("verified_at", dateTo);
+      if (errEvt) throw errEvt;
+
       // 3. Finance records
       const { data: records, error: errRec } = await supabase
         .from("finance_records")
@@ -108,30 +137,52 @@ export default function OwnerFinance() {
 
       let sumOmset = 0;
       let sumPengeluaran = 0;
+      const incomeBySource = {};
       const combinedTrans = [];
+      const addIncome = (row) => {
+        sumOmset += row.amount;
+        incomeBySource[row.source] =
+          (incomeBySource[row.source] || 0) + row.amount;
+        combinedTrans.push({ ...row, type: "income" });
+      };
 
       for (const p of payments || []) {
-        const amt = parseFloat(p.amount || 0);
-        sumOmset += amt;
-        combinedTrans.push({
+        addIncome({
           id: p.id,
-          date: new Date(p.created_at),
-          type: "income",
+          date: parseUtcTimestamp(p.created_at),
+          source: "Pendaftaran (legacy)",
           description: "Pembayaran Pendaftaran (legacy)",
-          amount: amt,
+          amount: parseFloat(p.amount || 0),
         });
       }
 
       for (const inv of invoices || []) {
-        const amt = parseFloat(inv.amount || 0);
-        sumOmset += amt;
         const namaMurid =
           studentNameMap[inv.student_id] || "Murid tidak ditemukan";
-        combinedTrans.push({
+        addIncome({
           id: `inv-${inv.id}`,
           date: new Date(inv.paid_at),
-          type: "income",
+          source: "Invoice",
           description: `SPP ${MONTH_NAMES[inv.period_month - 1]} ${inv.period_year} — ${namaMurid}${inv.description ? ` (${inv.description})` : ""}`,
+          amount: parseFloat(inv.amount || 0),
+        });
+      }
+
+      // Hanya nominal snapshot yang positif yang dihitung. Pendaftar event
+      // gratis memang bukan pemasukan; baris lain tanpa nominal positif
+      // (mis. event berbayar dengan harga kosong) dihitung untuk catatan.
+      let eventTanpaNominal = 0;
+      for (const reg of eventRegs || []) {
+        const amt = Number(reg.amount_paid);
+        if (!(amt > 0)) {
+          if (reg.event?.is_paid !== false) eventTanpaNominal += 1;
+          continue;
+        }
+        addIncome({
+          id: `evt-${reg.id}`,
+          date: new Date(reg.verified_at),
+          source: "Event",
+          description: `Event: ${reg.event?.title || "Event"} - ${reg.full_name}`,
           amount: amt,
         });
       }
@@ -139,11 +190,10 @@ export default function OwnerFinance() {
       for (const r of records || []) {
         const amt = parseFloat(r.amount || 0);
         if (r.type === "income") {
-          sumOmset += amt;
-          combinedTrans.push({
+          addIncome({
             id: r.id,
             date: new Date(r.record_date),
-            type: "income",
+            source: "Lainnya",
             description: r.description || "Pemasukan Lainnya",
             amount: amt,
           });
@@ -177,6 +227,8 @@ export default function OwnerFinance() {
         totalOmset: sumOmset,
         totalPengeluaran: sumPengeluaran,
         keuntunganBersih: sumOmset - sumPengeluaran,
+        incomeBySource,
+        eventTanpaNominal,
         transactions: combinedTrans,
       });
     } catch (err) {
@@ -219,6 +271,26 @@ export default function OwnerFinance() {
               <h2 className="text-3xl font-bold text-green-600 tracking-tight">
                 {fmtRupiah(reportData.totalOmset)}
               </h2>
+              {INCOME_SOURCES.some((s) => reportData.incomeBySource[s]) && (
+                <ul className="mt-3 space-y-0.5 text-xs text-slate-500">
+                  {INCOME_SOURCES.filter(
+                    (s) => reportData.incomeBySource[s],
+                  ).map((s) => (
+                    <li key={s} className="flex justify-between gap-3">
+                      <span>{s}</span>
+                      <span className="font-semibold text-slate-600">
+                        {fmtRupiah(reportData.incomeBySource[s])}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {reportData.eventTanpaNominal > 0 && (
+                <p className="mt-2 text-xs text-slate-400">
+                  {reportData.eventTanpaNominal} pendaftaran event terverifikasi
+                  tanpa nominal tidak dihitung.
+                </p>
+              )}
             </div>
             <div className="bg-white rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100">
               <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">
@@ -304,6 +376,17 @@ export default function OwnerFinance() {
                             >
                               {t.type}
                             </span>
+                            {t.source && (
+                              <span
+                                className={`block w-fit mt-1 px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${
+                                  t.source === "Event"
+                                    ? "bg-violet-50 text-violet-700 border border-violet-100"
+                                    : "bg-slate-50 text-slate-500 border border-slate-100"
+                                }`}
+                              >
+                                {t.source}
+                              </span>
+                            )}
                           </td>
                           <td className="px-6 py-3 text-slate-800">
                             {t.description}
