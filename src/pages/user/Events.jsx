@@ -1,7 +1,9 @@
 // src/pages/user/Events.jsx
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { LuCalendarDays, LuCalendarX, LuLock, LuMapPin } from "react-icons/lu";
 import Footer from "../../components/Footer";
+import LoadError from "../../components/LoadError";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
 import useScrollReveal from "../../hooks/useScrollReveal";
@@ -50,9 +52,9 @@ function EventCard({ ev, isLast, user }) {
         background: "#fff",
         boxShadow: ev.highlight
           ? "0 8px 32px rgba(39,41,37,0.14)"
-          : "0 4px 16px rgba(39,41,37,0.06)",
+          : "var(--shadow-card)",
         marginBottom: "1.25rem",
-        opacity: past ? 0.62 : 1,
+        opacity: past ? 0.78 : 1,
         willChange: "transform",
       }}
     >
@@ -72,10 +74,10 @@ function EventCard({ ev, isLast, user }) {
             style={{
               padding: "0.9rem 0.5rem 0.4rem",
               textAlign: "center",
-              fontSize: "0.6rem",
+              fontSize: "var(--fs-2xs)",
               fontWeight: 800,
               letterSpacing: "0.18em",
-              color: ev.highlight ? "var(--blush)" : "var(--blush)",
+              color: ev.highlight ? "var(--blush)" : "var(--blush-deep)",
             }}
           >
             {month}
@@ -96,8 +98,8 @@ function EventCard({ ev, isLast, user }) {
           <div
             style={{
               textAlign: "center",
-              fontSize: "0.6rem",
-              color: ev.highlight ? "rgba(248,246,237,0.4)" : "#94A3B8",
+              fontSize: "var(--fs-2xs)",
+              color: ev.highlight ? "rgba(248,246,237,0.7)" : "var(--muted)",
               paddingBottom: "0.75rem",
             }}
           >
@@ -121,11 +123,11 @@ function EventCard({ ev, isLast, user }) {
                 style={{
                   padding: "2px 10px",
                   borderRadius: "999px",
-                  fontSize: "10px",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 700,
-                  background: "rgba(148,163,184,0.12)",
-                  color: "#94A3B8",
-                  border: "1px solid rgba(148,163,184,0.2)",
+                  background: "rgba(80,85,60,0.12)",
+                  color: "var(--muted)",
+                  border: "1px solid rgba(80,85,60,0.2)",
                 }}
               >
                 Past
@@ -137,7 +139,7 @@ function EventCard({ ev, isLast, user }) {
                 style={{
                   padding: "2px 10px",
                   borderRadius: "999px",
-                  fontSize: "10px",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 700,
                   letterSpacing: "0.04em",
                   background: ev.highlight
@@ -167,8 +169,8 @@ function EventCard({ ev, isLast, user }) {
           {ev.subtitle && (
             <p
               style={{
-                fontSize: "0.78rem",
-                color: "#94A3B8",
+                fontSize: "var(--fs-xs)",
+                color: "var(--muted)",
                 margin: "0 0 0.75rem",
                 fontStyle: "italic",
               }}
@@ -202,7 +204,7 @@ function EventCard({ ev, isLast, user }) {
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12,6 12,12 16,14" />
                 </svg>
-                <span style={{ fontSize: "0.78rem", color: "#475569" }}>
+                <span style={{ fontSize: "var(--fs-xs)", color: "var(--text-soft)" }}>
                   {ev.time_start}
                   {ev.time_end && ` – ${ev.time_end}`}
                 </span>
@@ -224,7 +226,7 @@ function EventCard({ ev, isLast, user }) {
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span style={{ fontSize: "0.78rem", color: "#475569" }}>
+                <span style={{ fontSize: "var(--fs-xs)", color: "var(--text-soft)" }}>
                   {ev.location}
                   {ev.city && ` · ${ev.city}`}
                 </span>
@@ -235,9 +237,9 @@ function EventCard({ ev, isLast, user }) {
           {/* Description */}
           <p
             style={{
-              fontSize: "0.85rem",
+              fontSize: "var(--fs-sm)",
               lineHeight: 1.7,
-              color: "#475569",
+              color: "var(--text-soft)",
               margin: 0,
               maxWidth: "60ch",
             }}
@@ -247,13 +249,15 @@ function EventCard({ ev, isLast, user }) {
 
           {/* Expand toggle */}
           <button
+            className="tap"
             onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}
             style={{
               marginTop: "0.85rem",
               display: "inline-flex",
               alignItems: "center",
               gap: "4px",
-              fontSize: "0.78rem",
+              fontSize: "var(--fs-xs)",
               fontWeight: 700,
               color: "var(--olive)",
               background: "none",
@@ -295,12 +299,21 @@ function EventCard({ ev, isLast, user }) {
             >
               <p
                 style={{
-                  fontSize: "0.82rem",
-                  color: "#64748B",
+                  fontSize: "var(--fs-sm)",
+                  color: "var(--text-soft)",
                   margin: "0 0 0.75rem",
                 }}
               >
-                📅{" "}
+                <LuCalendarDays
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 5,
+                    color: "var(--blush-deep)",
+                  }}
+                />
                 <strong style={{ color: "var(--charcoal)" }}>
                   {month} {day}, {year}
                 </strong>
@@ -309,12 +322,22 @@ function EventCard({ ev, isLast, user }) {
               </p>
               <p
                 style={{
-                  fontSize: "0.82rem",
-                  color: "#64748B",
+                  fontSize: "var(--fs-sm)",
+                  color: "var(--text-soft)",
                   margin: "0 0 1rem",
                 }}
               >
-                📍 {ev.location}
+                <LuMapPin
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 5,
+                    color: "var(--blush-deep)",
+                  }}
+                />
+                {ev.location}
                 {ev.location_detail && `, ${ev.location_detail}`}
                 {ev.city && ` · ${ev.city}`}
               </p>
@@ -326,28 +349,29 @@ function EventCard({ ev, isLast, user }) {
                     gap: 6,
                     padding: "7px 16px",
                     borderRadius: "999px",
-                    fontSize: "12px",
+                    fontSize: "var(--fs-xs)",
                     fontWeight: 600,
-                    background: "rgba(148,163,184,0.1)",
-                    color: "#94A3B8",
-                    border: "1px solid rgba(148,163,184,0.2)",
+                    background: "rgba(80,85,60,0.1)",
+                    color: "var(--muted)",
+                    border: "1px solid rgba(80,85,60,0.2)",
                     cursor: "not-allowed",
                   }}
                 >
-                  🗓 Event has passed
+                  <LuCalendarX size={14} aria-hidden="true" /> Event has passed
                 </span>
               ) : user ? (
                 <a
                   href={gcalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="tap btn-pill"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,
                     padding: "7px 16px",
                     borderRadius: "999px",
-                    fontSize: "12px",
+                    fontSize: "var(--fs-xs)",
                     fontWeight: 700,
                     background: "var(--charcoal)",
                     color: "var(--cream)",
@@ -374,17 +398,21 @@ function EventCard({ ev, isLast, user }) {
                 >
                   <span
                     style={{
-                      fontSize: "12px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      fontSize: "var(--fs-xs)",
                       fontWeight: 600,
-                      color: "#94A3B8",
+                      color: "var(--muted)",
                     }}
                   >
-                    🔒 Login to save to Calendar -
+                    <LuLock size={14} aria-hidden="true" /> Login to save to Calendar -
                   </span>
                   <Link
                     to="/auth"
+                    className="tap"
                     style={{
-                      fontSize: "12px",
+                      fontSize: "var(--fs-xs)",
                       fontWeight: 700,
                       color: "var(--olive)",
                       textDecoration: "underline",
@@ -398,18 +426,19 @@ function EventCard({ ev, isLast, user }) {
               {!past && (
                 <Link
                   to={`/events/${ev.id}/register`}
+                  className="tap btn-pill"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,
                     padding: "7px 16px",
                     borderRadius: "999px",
-                    fontSize: "12px",
+                    fontSize: "var(--fs-xs)",
                     fontWeight: 700,
                     background: "var(--olive)",
                     color: "var(--cream)",
                     textDecoration: "none",
-                    marginLeft: "8px",
+                    margin: "8px 0 0 8px",
                     transition: "background 0.2s",
                   }}
                   onMouseEnter={(e) =>
@@ -432,9 +461,11 @@ function EventCard({ ev, isLast, user }) {
 
 /* ─── Main Page ─────────────────────────────────────── */
 export default function Events() {
-  const { user } = useAuth();
+  const { user, isStudent } = useAuth();
   const [events, setEvents] = useState([]);
   const [evLoading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped by Retry
 
   useEffect(() => {
     supabase
@@ -444,10 +475,16 @@ export default function Events() {
       .order("event_date", { ascending: false })
       .then(({ data, error }) => {
         if (error) console.error("events fetch error:", error);
+        setLoadError(!!error);
         setEvents(data || []);
         setLoading(false);
       });
-  }, []);
+  }, [attempt]);
+
+  const retry = () => {
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   const listRef = useScrollReveal({
     from: { opacity: 0, y: 30 },
@@ -461,7 +498,6 @@ export default function Events() {
 
   return (
     <div
-      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{
         fontFamily: '"Creato Display", sans-serif',
         background: "var(--cream)",
@@ -506,10 +542,15 @@ export default function Events() {
                 />
               ))}
             </div>
+          ) : loadError ? (
+            <LoadError
+              message="Could not load the events. Please try again."
+              onRetry={retry}
+            />
           ) : events.length === 0 ? (
             <div style={{ textAlign: "center", padding: "5rem 0" }}>
               <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>♩</div>
-              <p style={{ color: "#94A3B8" }}>
+              <p style={{ color: "var(--muted)" }}>
                 No events scheduled at the moment. Check back soon!
               </p>
             </div>
@@ -519,7 +560,7 @@ export default function Events() {
                 <div>
                   <p
                     style={{
-                      fontSize: "0.68rem",
+                      fontSize: "var(--fs-2xs)",
                       fontWeight: 800,
                       letterSpacing: "0.22em",
                       textTransform: "uppercase",
@@ -545,11 +586,11 @@ export default function Events() {
                 <div style={{ marginTop: "3rem" }}>
                   <p
                     style={{
-                      fontSize: "0.68rem",
+                      fontSize: "var(--fs-2xs)",
                       fontWeight: 800,
                       letterSpacing: "0.22em",
                       textTransform: "uppercase",
-                      color: "#94A3B8",
+                      color: "var(--muted)",
                       marginBottom: "1.5rem",
                     }}
                   >
@@ -576,9 +617,10 @@ export default function Events() {
           style={{ maxWidth: "700px", margin: "0 auto", padding: "0 1.5rem" }}
         >
           <div
+            className="on-dark"
             style={{
               borderRadius: "24px",
-              padding: "3rem 2.5rem",
+              padding: "3rem clamp(1.25rem, 6vw, 2.5rem)",
               textAlign: "center",
               background: "var(--charcoal)",
               boxShadow: "0 16px 48px rgba(39,41,37,0.2)",
@@ -616,8 +658,8 @@ export default function Events() {
               </ScrollFloat>
               <p
                 style={{
-                  color: "rgba(248,246,237,0.55)",
-                  fontSize: "0.9rem",
+                  color: "rgba(248,246,237,0.72)",
+                  fontSize: "var(--fs-base)",
                   marginBottom: "2rem",
                   marginTop: "0.5rem",
                 }}
@@ -625,33 +667,34 @@ export default function Events() {
                 Fill out the registration form to join our waiting list.
               </p>
               <Link
-                to="/questionnaire"
+                to={isStudent ? "/student" : "/questionnaire"}
+                className="btn-pill"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "0.5rem",
-                  padding: "0.85rem 2.25rem",
+                  padding: "0.85rem clamp(1.25rem, 6vw, 2.25rem)",
                   borderRadius: "999px",
                   background: "var(--cream)",
                   color: "var(--charcoal)",
                   fontWeight: 700,
-                  fontSize: "0.95rem",
+                  fontSize: "var(--fs-base)",
                   textDecoration: "none",
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+                  boxShadow: "var(--shadow-on-dark)",
                   transition: "transform 0.2s ease, box-shadow 0.2s ease",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "translateY(-2px)";
                   e.currentTarget.style.boxShadow =
-                    "0 8px 28px rgba(0,0,0,0.3)";
+                    "var(--shadow-on-dark-hover)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = "";
                   e.currentTarget.style.boxShadow =
-                    "0 4px 20px rgba(0,0,0,0.2)";
+                    "var(--shadow-on-dark)";
                 }}
               >
-                Join the Waiting List
+                {isStudent ? "Go to My Portal" : "Join the Waiting List"}
               </Link>
             </div>
           </div>

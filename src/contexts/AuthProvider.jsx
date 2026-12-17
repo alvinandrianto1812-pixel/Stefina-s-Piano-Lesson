@@ -11,24 +11,30 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
-  const [role, setRole] = useState(null);
+  // Kept with its owner's id, so one user's role is never applied to another.
+  const [roleRecord, setRoleRecord] = useState(null); // { userId, role }
   const [loading, setLoading] = useState(true);
   const [roleLoading, setRoleLoading] = useState(true);
   const resolvedRef = useRef(false);
+  const roleRequestRef = useRef(0);
 
   // Fetch role dari DB - dipanggil sekali per session
   const fetchRole = async (user) => {
+    const request = ++roleRequestRef.current;
     if (!user) {
-      setRole(null);
+      setRoleRecord(null);
       setRoleLoading(false);
       return;
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("users")
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
-    setRole(data?.role ?? null);
+    // A newer request or a sign-out replaced this one.
+    if (request !== roleRequestRef.current) return;
+    // On error keep the record: it still counts only for the same user.
+    if (!error) setRoleRecord({ userId: user.id, role: data?.role ?? null });
     setRoleLoading(false);
   };
 
@@ -64,6 +70,9 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const role =
+    session && roleRecord?.userId === session.user.id ? roleRecord.role : null;
 
   const value = {
     session,

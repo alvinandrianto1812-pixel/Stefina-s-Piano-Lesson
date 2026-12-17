@@ -1,6 +1,8 @@
 // src/pages/student/StudentPortal.jsx
-import { useEffect, useState } from "react";
+import LoadError from "../../components/LoadError";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { LuBookOpen, LuCalendarDays, LuHouse, LuNotebookPen, LuReceipt, LuUser } from "react-icons/lu";
 import { useAuth } from "../../contexts/AuthProvider";
 import Footer from "../../components/Footer";
 
@@ -12,11 +14,11 @@ import StudentMaterials from "./sections/StudentMaterials";
 import StudentInvoices from "./sections/StudentInvoices";
 
 const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: "🏠" },
-  { key: "attendance", label: "Absensi", icon: "📅" },
-  { key: "notes", label: "Notes", icon: "📝" },
-  { key: "materials", label: "Materi", icon: "📚" },
-  { key: "invoices", label: "Invoice", icon: "💳" },
+  { key: "dashboard", label: "Dashboard", icon: <LuHouse size={16} aria-hidden="true" /> },
+  { key: "attendance", label: "Absensi", icon: <LuCalendarDays size={16} aria-hidden="true" /> },
+  { key: "notes", label: "Notes", icon: <LuNotebookPen size={16} aria-hidden="true" /> },
+  { key: "materials", label: "Materi", icon: <LuBookOpen size={16} aria-hidden="true" /> },
+  { key: "invoices", label: "Invoice", icon: <LuReceipt size={16} aria-hidden="true" /> },
 ];
 
 export default function StudentPortal() {
@@ -24,7 +26,11 @@ export default function StudentPortal() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped by Retry
   const [navH, setNavH] = useState(64);
+  // User id whose data is on screen: a failed background refetch keeps it.
+  const loadedRef = useRef(null);
 
   useEffect(() => {
     const nav = document.querySelector("nav");
@@ -48,8 +54,10 @@ export default function StudentPortal() {
         .maybeSingle();
 
       if (studentError) console.error("fetch student error:", studentError);
+      if (studentError && loadedRef.current === user.id) return;
 
       if (!studentData) {
+        setLoadError(!!studentError);
         setStudent(null);
         setLoading(false);
         return;
@@ -62,6 +70,7 @@ export default function StudentPortal() {
         .eq("is_active", true);
 
       if (stErr) console.error("fetch student_teachers error:", stErr);
+      let teachersFailed = !!stErr;
 
       const teacherIds = stData?.map((r) => r.teacher_id) ?? [];
 
@@ -72,9 +81,13 @@ export default function StudentPortal() {
           .select("id, name, instrument, photo_url")
           .in("id", teacherIds);
         if (tErr) console.error("fetch teachers error:", tErr);
+        if (tErr) teachersFailed = true;
         teachers = teacherData ?? [];
       }
 
+      if (teachersFailed && loadedRef.current === user.id) return;
+      setLoadError(teachersFailed);
+      loadedRef.current = user.id;
       setStudent({
         ...studentData,
         teachers,
@@ -83,13 +96,18 @@ export default function StudentPortal() {
     };
 
     fetchStudent();
-  }, [user]);
+  }, [user, attempt]);
+
+  const retry = () => {
+    if (!student) setLoading(true); // the banner Retry keeps the open tab
+    setAttempt((n) => n + 1);
+  };
 
   if (loading) {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -97,9 +115,28 @@ export default function StudentPortal() {
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>🎵</div>
           <p style={{ color: "#50553C", fontWeight: 600 }}>Memuat portal…</p>
         </div>
+      </div>
+    );
+  }
+
+  // A failed request is not the same as "not registered"
+  if (loadError && !student) {
+    return (
+      <div
+        style={{
+          minHeight: "var(--vh-full)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#F8F6ED",
+        }}
+      >
+        <LoadError
+          message="Could not load your portal. Please try again."
+          onRetry={retry}
+        />
       </div>
     );
   }
@@ -108,7 +145,7 @@ export default function StudentPortal() {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -117,9 +154,8 @@ export default function StudentPortal() {
           gap: "1rem",
         }}
       >
-        <p style={{ fontSize: "3rem" }}>🎵</p>
         <h2 style={{ color: "#272925", margin: 0 }}>Akun Belum Terdaftar</h2>
-        <p style={{ color: "#64748B", textAlign: "center", maxWidth: "380px" }}>
+        <p style={{ color: "var(--muted)", textAlign: "center", maxWidth: "380px" }}>
           Data student kamu belum terdaftar di sistem. Hubungi admin Gurunada
           untuk bantuan.
         </p>
@@ -129,8 +165,9 @@ export default function StudentPortal() {
 
   return (
     <div
+      className="portal-ui"
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         background: "linear-gradient(180deg, #ECEAE0 0%, #F0EDE4 100%)",
         fontFamily: '"Creato Display", system-ui, sans-serif',
       }}
@@ -183,18 +220,18 @@ export default function StudentPortal() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "0.9rem",
+              color: "#272925",
               flexShrink: 0,
             }}
           >
-            🎵
+            <LuUser size={16} aria-hidden="true" />
           </div>
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}
           >
             <span
               style={{
-                fontSize: "0.55rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
@@ -204,12 +241,12 @@ export default function StudentPortal() {
               Gurunada
             </span>
             <span
-              style={{ color: "rgba(248,246,237,0.15)", fontSize: "0.85rem" }}
+              style={{ color: "rgba(248,246,237,0.15)", fontSize: "var(--fs-sm)" }}
             >
               |
             </span>
             <span
-              style={{ fontSize: "0.84rem", fontWeight: 700, color: "#F8F6ED" }}
+              style={{ fontSize: "var(--fs-sm)", fontWeight: 700, color: "#F8F6ED" }}
             >
               Student Portal
             </span>
@@ -218,12 +255,12 @@ export default function StudentPortal() {
 
         <span
           style={{
-            fontSize: "0.67rem",
+            fontSize: "var(--fs-2xs)",
             color: "rgba(248,246,237,0.38)",
             letterSpacing: "0.04em",
           }}
         >
-          Halo, {student.full_name} 👋
+          Halo, {student.full_name}
         </span>
       </div>
 
@@ -259,7 +296,7 @@ export default function StudentPortal() {
                 className={`stab-btn${activeTab === tab.key ? " stab-active" : ""}`}
                 style={{
                   padding: "0.48rem 1rem",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
                   border: "none",
                   cursor: "pointer",
@@ -273,7 +310,7 @@ export default function StudentPortal() {
                     activeTab === tab.key
                       ? "linear-gradient(135deg, #272925, #50553C)"
                       : "transparent",
-                  color: activeTab === tab.key ? "#F8F6ED" : "#94A3B8",
+                  color: activeTab === tab.key ? "#F8F6ED" : "var(--muted)",
                   boxShadow:
                     activeTab === tab.key
                       ? "0 3px 10px rgba(39,41,37,0.22)"
@@ -287,6 +324,13 @@ export default function StudentPortal() {
         </div>
 
         {/* Tab content */}
+        {loadError && (
+          <LoadError
+            compact
+            message="Could not load your teachers. Please try again."
+            onRetry={retry}
+          />
+        )}
         {activeTab === "dashboard" && <StudentDashboard student={student} />}
         {activeTab === "attendance" && <StudentAttendance student={student} />}
         {activeTab === "notes" && <StudentNotes student={student} />}

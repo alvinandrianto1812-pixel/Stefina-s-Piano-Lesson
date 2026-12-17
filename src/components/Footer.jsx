@@ -13,7 +13,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         {/* Brand */}
         <div className="flex items-start md:items-center gap-4">
-          <Link to="/" className="inline-flex items-center">
+          <Link to="/" className="tap inline-flex items-center">
             {/* Gunakan wordmark versi terang agar kontras di footer gelap */}
             <img
               src="/brand/gurunada_final_light-03.png"
@@ -34,7 +34,7 @@ export default function Footer() {
             Gurunada Est. 2025 · © {new Date().getFullYear()} All rights
             reserved.{" "}
           </span>
-          <span className="inline-flex items-center rounded px-1.5 py-0.5 bg-[#0F1828]/90">
+          <span className="inline-flex items-center rounded px-1.5 py-0.5 bg-[#F8F6ED]/10 border border-[#D1A799]/30">
             <img
               src="/brand/gurunada_final_light-02.png"
               alt="Gurunada logo"

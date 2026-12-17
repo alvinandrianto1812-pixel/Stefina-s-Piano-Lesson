@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import { lastDayOfMonth } from "../../../lib/monthRange";
+import { LuCircleCheck, LuCircleX } from "react-icons/lu";
 
 // ─────────────────────────────────────────────────────────────
 // Controllers - return HANYA { message: "success" }
@@ -46,8 +47,8 @@ const fmtTgl = (d) =>
 
 // Kategori pengeluaran → tipe finance_records
 const PENGELUARAN_TYPES = [
-  { value: "outcome", label: "💸 Pengeluaran Umum" },
-  { value: "salary", label: "💰 Gaji Guru" },
+  { value: "outcome", label: "Pengeluaran Umum" },
+  { value: "salary", label: "Gaji Guru" },
 ];
 
 const EMPTY_PRESENSI = {
@@ -239,9 +240,13 @@ export default function AdminFinance() {
     if (!state) return null;
     return (
       <span
-        className={`text-sm font-medium ${state.ok ? "text-green-700" : "text-red-600"}`}
+        className={`inline-flex items-center gap-1.5 text-sm font-medium ${state.ok ? "text-green-700" : "text-red-600"}`}
       >
-        {state.ok ? "✓ " : "✕ "}
+        {state.ok ? (
+          <LuCircleCheck size={16} aria-hidden="true" className="shrink-0" />
+        ) : (
+          <LuCircleX size={16} aria-hidden="true" className="shrink-0" />
+        )}
         {state.text}
       </span>
     );
@@ -267,7 +272,7 @@ export default function AdminFinance() {
       {/* ════════════ PRESENSI GURU ════════════ */}
       <section className="space-y-4">
         <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          📋 Presensi Guru
+          Presensi Guru
         </h2>
 
         {/* Form */}
@@ -312,8 +317,8 @@ export default function AdminFinance() {
               <label className={lbl}>Status Kehadiran</label>
               <div className="flex gap-5 mt-2">
                 {[
-                  { v: true, label: "✅ Hadir" },
-                  { v: false, label: "❌ Tidak Hadir" },
+                  { v: true, label: "Hadir" },
+                  { v: false, label: "Tidak Hadir" },
                 ].map(({ v, label }) => (
                   <label
                     key={String(v)}
@@ -409,7 +414,7 @@ export default function AdminFinance() {
                         <span
                           className={`px-2.5 py-1 rounded-full text-xs font-medium ${p.hadir ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600"}`}
                         >
-                          {p.hadir ? "✓ Hadir" : "✕ Tidak Hadir"}
+                          {p.hadir ? "Hadir" : "Tidak Hadir"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-500 text-xs">
@@ -435,7 +440,7 @@ export default function AdminFinance() {
       {/* ════════════ PENGELUARAN ════════════ */}
       <section className="space-y-4">
         <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          💸 Pengeluaran
+          Pengeluaran
         </h2>
 
         {/* Form */}

@@ -17,10 +17,10 @@ export default class ErrorBoundary extends Component {
         <div className="min-h-screen flex items-center justify-center text-center px-4">
           <div>
             <h2 className="text-2xl font-bold mb-2">Terjadi kesalahan</h2>
-            <p className="text-gray-500 mb-4">Silakan refresh halaman.</p>
+            <p className="text-[color:var(--muted)] mb-4">Silakan refresh halaman.</p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-brand-gold text-white rounded"
+              className="btn btn--primary"
             >
               Refresh
             </button>

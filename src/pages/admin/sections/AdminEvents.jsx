@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import { LuCalendarDays, LuCreditCard, LuStar } from "react-icons/lu";
 import {
   HOUR_OPTIONS,
   joinTime,
@@ -278,7 +279,7 @@ export default function AdminEvents({ onCountUpdate }) {
         <div className="p-12 text-center text-slate-500">Memuat events…</div>
       ) : eventsData.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
-          <div className="text-4xl mb-3">📅</div>
+          <LuCalendarDays size={36} aria-hidden="true" className="mx-auto mb-3" />
           <p>Belum ada event. Tambahkan yang pertama!</p>
         </div>
       ) : (
@@ -317,7 +318,7 @@ export default function AdminEvents({ onCountUpdate }) {
                           {ev.tags.map((t) => (
                             <span
                               key={t}
-                              className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-500"
+                              className="px-1.5 py-0.5 rounded text-2xs bg-slate-100 text-slate-500"
                             >
                               {t}
                             </span>
@@ -339,13 +340,15 @@ export default function AdminEvents({ onCountUpdate }) {
                         {ev.is_published ? "Published" : "Draft"}
                       </button>
                       {ev.highlight && (
-                        <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-yellow-100 text-yellow-700">
-                          ★ Featured
+                        <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs bg-yellow-100 text-yellow-700">
+                          <LuStar size={10} aria-hidden="true" />
+                          Featured
                         </span>
                       )}
                       {ev.is_paid && (
-                        <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-blue-700">
-                          💳 Paid{" "}
+                        <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs bg-blue-100 text-blue-700">
+                          <LuCreditCard size={10} aria-hidden="true" />
+                          Paid{" "}
                           {ev.price
                             ? `· Rp ${Number(ev.price).toLocaleString("id-ID")}`
                             : ""}
@@ -390,7 +393,7 @@ export default function AdminEvents({ onCountUpdate }) {
               style={{
                 margin: 0,
                 fontWeight: 700,
-                fontSize: "1rem",
+                fontSize: "var(--fs-base)",
                 color: "#272925",
               }}
             >
@@ -610,7 +613,7 @@ export default function AdminEvents({ onCountUpdate }) {
                   }
                   className="rounded"
                 />
-                ★ Featured
+                Featured
               </label>
             </div>
             <div className="md:col-span-2 flex justify-end gap-3 pt-2 border-t">

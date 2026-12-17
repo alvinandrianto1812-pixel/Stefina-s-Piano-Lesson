@@ -1,6 +1,8 @@
 // src/pages/teacher/TeacherPortal.jsx
-import { useEffect, useState } from "react";
+import LoadError from "../../components/LoadError";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { LuBookOpen, LuCalendarDays, LuGraduationCap, LuHouse, LuNotebookPen, LuStickyNote } from "react-icons/lu";
 import { useAuth } from "../../contexts/AuthProvider";
 import Footer from "../../components/Footer";
 
@@ -11,11 +13,11 @@ import TeacherNotes from "./sections/TeacherNotes";
 import TeacherLessonNotes from "./sections/TeacherLessonNotes";
 
 const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: "🏠" },
-  { key: "attendance", label: "Absensi", icon: "📅" },
-  { key: "materials", label: "Materi", icon: "📚" },
-  { key: "notes", label: "Teacher Notes", icon: "📝" },
-  { key: "lesson-notes", label: "Lesson Notes", icon: "🎵" },
+  { key: "dashboard", label: "Dashboard", icon: <LuHouse size={16} aria-hidden="true" /> },
+  { key: "attendance", label: "Absensi", icon: <LuCalendarDays size={16} aria-hidden="true" /> },
+  { key: "materials", label: "Materi", icon: <LuBookOpen size={16} aria-hidden="true" /> },
+  { key: "notes", label: "Teacher Notes", icon: <LuStickyNote size={16} aria-hidden="true" /> },
+  { key: "lesson-notes", label: "Lesson Notes", icon: <LuNotebookPen size={16} aria-hidden="true" /> },
 ];
 
 export default function TeacherPortal() {
@@ -24,7 +26,12 @@ export default function TeacherPortal() {
   const [teacher, setTeacher] = useState(null);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped by Retry
   const [navH, setNavH] = useState(64);
+  // User id whose data is on screen. A failed background refetch (a new `user`
+  // object arrives whenever the tab regains focus) must not unmount the sections.
+  const loadedRef = useRef(null);
 
   // Sync navbar height (sama persis dengan StudentPortal)
   useEffect(() => {
@@ -53,6 +60,7 @@ export default function TeacherPortal() {
 
         if (teacherErr) throw teacherErr;
         if (!teacherData) {
+          setLoadError(false);
           setLoading(false);
           return;
         }
@@ -71,6 +79,8 @@ export default function TeacherPortal() {
         const studentIds = stData?.map((r) => r.student_id) ?? [];
 
         if (studentIds.length === 0) {
+          loadedRef.current = user.id;
+          setLoadError(false);
           setStudents([]);
           return;
         }
@@ -86,22 +96,30 @@ export default function TeacherPortal() {
 
         if (studentErr) throw studentErr;
 
+        loadedRef.current = user.id;
+        setLoadError(false);
         setStudents(studentData ?? []);
       } catch (err) {
         console.error("fetchTeacherData error:", err);
+        if (loadedRef.current !== user.id) setLoadError(true);
       } finally {
         setLoading(false);
       }
     }
 
     fetchTeacherData();
-  }, [user]);
+  }, [user, attempt]);
+
+  const retry = () => {
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   if (loading) {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -109,9 +127,28 @@ export default function TeacherPortal() {
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>🎵</div>
           <p style={{ color: "#50553C", fontWeight: 600 }}>Memuat portal…</p>
         </div>
+      </div>
+    );
+  }
+
+  // A failed request is not the same as "not registered"
+  if (loadError && !teacher) {
+    return (
+      <div
+        style={{
+          minHeight: "var(--vh-full)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#F8F6ED",
+        }}
+      >
+        <LoadError
+          message="Could not load your portal. Please try again."
+          onRetry={retry}
+        />
       </div>
     );
   }
@@ -120,7 +157,7 @@ export default function TeacherPortal() {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -129,11 +166,10 @@ export default function TeacherPortal() {
           gap: "1rem",
         }}
       >
-        <p style={{ fontSize: "3rem" }}>🎵</p>
         <h2 style={{ color: "#272925", margin: 0 }}>
           Akun Guru Tidak Ditemukan
         </h2>
-        <p style={{ color: "#64748B", textAlign: "center", maxWidth: "380px" }}>
+        <p style={{ color: "var(--muted)", textAlign: "center", maxWidth: "380px" }}>
           Profil teacher kamu belum terdaftar di sistem. Hubungi admin Gurunada.
         </p>
       </div>
@@ -142,8 +178,9 @@ export default function TeacherPortal() {
 
   return (
     <div
+      className="portal-ui"
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         background: "linear-gradient(180deg, #ECEAE0 0%, #F0EDE4 100%)",
         fontFamily: '"Creato Display", system-ui, sans-serif',
       }}
@@ -203,18 +240,18 @@ export default function TeacherPortal() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "0.9rem",
+              color: "#272925",
               flexShrink: 0,
             }}
           >
-            🎓
+            <LuGraduationCap size={16} aria-hidden="true" />
           </div>
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}
           >
             <span
               style={{
-                fontSize: "0.55rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
@@ -224,12 +261,12 @@ export default function TeacherPortal() {
               Gurunada
             </span>
             <span
-              style={{ color: "rgba(248,246,237,0.15)", fontSize: "0.85rem" }}
+              style={{ color: "rgba(248,246,237,0.15)", fontSize: "var(--fs-sm)" }}
             >
               |
             </span>
             <span
-              style={{ fontSize: "0.84rem", fontWeight: 700, color: "#F8F6ED" }}
+              style={{ fontSize: "var(--fs-sm)", fontWeight: 700, color: "#F8F6ED" }}
             >
               Teacher Portal
             </span>
@@ -238,12 +275,12 @@ export default function TeacherPortal() {
 
         <span
           style={{
-            fontSize: "0.67rem",
+            fontSize: "var(--fs-2xs)",
             color: "rgba(248,246,237,0.38)",
             letterSpacing: "0.04em",
           }}
         >
-          Halo, {teacher.name} 👋
+          Halo, {teacher.name}
         </span>
       </div>
 
@@ -279,7 +316,7 @@ export default function TeacherPortal() {
                 className={`ttab-btn${activeTab === tab.key ? " ttab-active" : ""}`}
                 style={{
                   padding: "0.48rem 1rem",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
                   border: "none",
                   cursor: "pointer",
@@ -293,7 +330,7 @@ export default function TeacherPortal() {
                     activeTab === tab.key
                       ? "linear-gradient(135deg, #272925, #50553C)"
                       : "transparent",
-                  color: activeTab === tab.key ? "#F8F6ED" : "#94A3B8",
+                  color: activeTab === tab.key ? "#F8F6ED" : "var(--muted)",
                   boxShadow:
                     activeTab === tab.key
                       ? "0 3px 10px rgba(39,41,37,0.22)"
@@ -307,19 +344,25 @@ export default function TeacherPortal() {
         </div>
 
         {/* Tab content — semua section dapat teacher + students sebagai prop */}
-        {activeTab === "dashboard" && (
+        {loadError && (
+          <LoadError
+            message="Could not load your students. Please try again."
+            onRetry={retry}
+          />
+        )}
+        {!loadError && activeTab === "dashboard" && (
           <TeacherDashboard teacher={teacher} students={students} />
         )}
-        {activeTab === "attendance" && (
+        {!loadError && activeTab === "attendance" && (
           <TeacherAttendance teacher={teacher} students={students} />
         )}
-        {activeTab === "materials" && (
+        {!loadError && activeTab === "materials" && (
           <TeacherMaterials teacher={teacher} students={students} />
         )}
-        {activeTab === "notes" && (
+        {!loadError && activeTab === "notes" && (
           <TeacherNotes teacher={teacher} students={students} />
         )}
-        {activeTab === "lesson-notes" && (
+        {!loadError && activeTab === "lesson-notes" && (
           <TeacherLessonNotes teacher={teacher} students={students} />
         )}
       </div>

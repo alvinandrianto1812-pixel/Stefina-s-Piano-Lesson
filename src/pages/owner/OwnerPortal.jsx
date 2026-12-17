@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LuClipboardList, LuKeyRound, LuNotebookPen, LuWallet } from "react-icons/lu";
 import OwnerFinance from "./sections/OwnerFinance";
 import OwnerLessonNotes from "./sections/OwnerLessonNotes";
 // Same component as the admin "Registrations" tab; access is enforced by RLS
@@ -6,9 +7,9 @@ import OwnerLessonNotes from "./sections/OwnerLessonNotes";
 import AdminEventRegistrations from "../admin/sections/AdminEventRegistrations";
 
 const TABS = [
-  { key: "finance", label: "Finance", icon: "💰" },
-  { key: "lessonnotes", label: "Lesson Notes", icon: "📝" },
-  { key: "registrations", label: "Registrations", icon: "📋" },
+  { key: "finance", label: "Finance", icon: <LuWallet size={16} aria-hidden="true" /> },
+  { key: "lessonnotes", label: "Lesson Notes", icon: <LuNotebookPen size={16} aria-hidden="true" /> },
+  { key: "registrations", label: "Registrations", icon: <LuClipboardList size={16} aria-hidden="true" /> },
 ];
 
 export default function OwnerPortal() {
@@ -28,8 +29,9 @@ export default function OwnerPortal() {
 
   return (
     <div
+      className="portal-ui"
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         background: "linear-gradient(180deg, #ECEAE0 0%, #F0EDE4 100%)",
         fontFamily: '"Creato Display", system-ui, sans-serif',
       }}
@@ -73,27 +75,27 @@ export default function OwnerPortal() {
               width: 28, height: 28, borderRadius: 8,
               background: "linear-gradient(135deg, #D1A799 0%, #b8897e 100%)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "0.9rem", flexShrink: 0,
+              color: "#272925", flexShrink: 0,
             }}
           >
-            👑
+            <LuKeyRound size={16} aria-hidden="true" />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
             <span
               style={{
-                fontSize: "0.55rem", fontWeight: 800, letterSpacing: "0.22em",
+                fontSize: "var(--fs-2xs)", fontWeight: 800, letterSpacing: "0.22em",
                 textTransform: "uppercase", color: "rgba(209,167,153,0.6)",
               }}
             >
               Gurunada
             </span>
-            <span style={{ color: "rgba(248,246,237,0.15)", fontSize: "0.85rem" }}>|</span>
-            <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "#F8F6ED" }}>
+            <span style={{ color: "rgba(248,246,237,0.15)", fontSize: "var(--fs-sm)" }}>|</span>
+            <span style={{ fontSize: "var(--fs-sm)", fontWeight: 700, color: "#F8F6ED" }}>
               Owner Dashboard
             </span>
           </div>
         </div>
-        <span style={{ fontSize: "0.67rem", color: "rgba(248,246,237,0.38)", letterSpacing: "0.04em" }}>
+        <span style={{ fontSize: "var(--fs-2xs)", color: "rgba(248,246,237,0.38)", letterSpacing: "0.04em" }}>
           {new Date().toLocaleDateString("id-ID", {
             weekday: "long", day: "numeric", month: "long", year: "numeric",
           })}
@@ -110,7 +112,7 @@ export default function OwnerPortal() {
           <h1 style={{ margin: 0, fontSize: "1.4rem", fontWeight: 800, color: "#272925" }}>
             Owner Dashboard
           </h1>
-          <p style={{ margin: "0.25rem 0 0", fontSize: "0.82rem", color: "#64748B" }}>
+          <p style={{ margin: "0.25rem 0 0", fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
             Laporan keuangan & aktivitas pengajaran
           </p>
         </div>
@@ -138,7 +140,7 @@ export default function OwnerPortal() {
                 className={`otab-btn${activeTab === tab.key ? " otab-active" : ""}`}
                 style={{
                   padding: "0.48rem 1rem",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
                   border: "none",
                   cursor: "pointer",
@@ -152,7 +154,7 @@ export default function OwnerPortal() {
                     activeTab === tab.key
                       ? "linear-gradient(135deg, #272925, #50553C)"
                       : "transparent",
-                  color: activeTab === tab.key ? "#F8F6ED" : "#94A3B8",
+                  color: activeTab === tab.key ? "#F8F6ED" : "var(--muted)",
                   boxShadow:
                     activeTab === tab.key
                       ? "0 3px 10px rgba(39,41,37,0.22)"

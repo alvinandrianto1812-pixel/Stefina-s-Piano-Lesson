@@ -1,0 +1,20 @@
+.odo__cell {
+  position: relative;
+  display: inline-block;
+  height: 1.2em;
+  margin: -0.1em 0;
+  line-height: 1.2em;
+  vertical-align: top;
+  overflow: hidden;
+}
+.odo__size { visibility: hidden; }
+.odo__strip {
+  position: absolute;
+  inset: 0 0 auto;
+  text-align: center;
+  transform: translateY(calc(var(--digit) * -1.2em));
+}
+.odo__strip > span { display: block; }
+.odo--wait .odo__strip { transform: none; }
+.odo--roll .odo__strip { animation: odo-roll 1.1s 0.25s var(--ease-reveal) backwards; }
+@keyframes odo-roll { from { transform: none; } }

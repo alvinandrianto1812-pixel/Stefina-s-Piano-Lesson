@@ -1,7 +1,8 @@
 // src/components/ScrollFloat.jsx
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { playIfStuck, prefersReducedMotion } from '../lib/motion';
 import './ScrollFloat.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,7 +21,7 @@ gsap.registerPlugin(ScrollTrigger);
  */
 const ScrollFloat = ({
   children,
-  as: Tag = 'h2',
+  as = 'h2',
   className = '',
   animationDuration = 0.8,
   ease = 'back.out(1.7)',
@@ -30,6 +31,7 @@ const ScrollFloat = ({
   scrub = false,
   scrollContainerRef,
 }) => {
+  const Tag = as;
   const containerRef = useRef(null);
   const isString = typeof children === 'string';
 
@@ -37,31 +39,30 @@ const ScrollFloat = ({
   const splitText = useMemo(() => {
     if (!isString) return null;
 
-    return children.split('').map((char, index) => {
-      if (char === ' ') {
-        return (
-          <span key={index} className="scroll-float-char scroll-float-char--space">
-            {'\u00A0'}
-          </span>
-        );
-      }
-      // Wrap each char in an overflow:hidden container so the slide-up clips nicely
-      return (
-        <span
-          key={index}
-          style={{ display: 'inline-block', overflow: 'hidden', lineHeight: 'inherit' }}
-        >
-          <span className="scroll-float-char" style={{ display: 'inline-block' }}>
-            {char}
-          </span>
+    // Words stay together so a line never breaks in the middle of one.
+    return children.split(' ').map((word, wi) => (
+      <Fragment key={wi}>
+        {wi > 0 && ' '}
+        <span className="scroll-float-word">
+          {word.split('').map((char, ci) => (
+            // overflow:hidden container so the slide-up clips nicely
+            <span
+              key={ci}
+              style={{ display: 'inline-block', overflow: 'hidden', lineHeight: 'inherit' }}
+            >
+              <span className="scroll-float-char" style={{ display: 'inline-block' }}>
+                {char}
+              </span>
+            </span>
+          ))}
         </span>
-      );
-    });
+      </Fragment>
+    ));
   }, [children, isString]);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || prefersReducedMotion()) return;
 
     const scroller =
       scrollContainerRef && scrollContainerRef.current
@@ -116,9 +117,14 @@ const ScrollFloat = ({
           }),
     });
 
+    const stopGuard = scrub ? () => {} : playIfStuck(el, anim);
+
     return () => {
+      stopGuard();
       anim.scrollTrigger?.kill();
       anim.kill();
+      // Never leave the heading stuck invisible.
+      gsap.set(targets, { clearProps: 'opacity,transform' });
     };
   }, [
     isString,
@@ -134,7 +140,12 @@ const ScrollFloat = ({
   return (
     <Tag ref={containerRef} className={`scroll-float ${className}`}>
       {isString ? (
-        <span className="scroll-float-text">{splitText}</span>
+        <>
+          <span className="sr-only">{children}</span>
+          <span className="scroll-float-text" aria-hidden="true">
+            {splitText}
+          </span>
+        </>
       ) : (
         children
       )}

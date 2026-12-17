@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuChevronDown, LuChevronUp, LuPencil, LuTrash2 } from "react-icons/lu";
+import IconSwap from "../../../components/IconSwap";
 import Modal from "../../../components/Modal";
 
 const P = {
@@ -10,9 +12,9 @@ const P = {
   white: "#FFFFFF",
   surface: "#EEEADE",
   border: "#D5D0C0",
-  muted: "#888880",
-  danger: "#F44336",
-  success: "#4CAF50",
+  muted: "var(--muted)",
+  danger: "var(--danger)",
+  success: "var(--success)",
 };
 
 const selectStyle = {
@@ -20,7 +22,7 @@ const selectStyle = {
   borderRadius: 8,
   border: `1px solid #D5D0C0`,
   background: "#fff",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   color: "#272925",
   fontFamily: "inherit",
   cursor: "pointer",
@@ -31,7 +33,7 @@ const inputStyle = {
   borderRadius: 8,
   border: `1px solid #D5D0C0`,
   background: "#fff",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   color: "#272925",
   fontFamily: "inherit",
   boxSizing: "border-box",
@@ -44,7 +46,7 @@ const btnPrimary = {
   cursor: "pointer",
   background: "linear-gradient(135deg, #272925, #50553C)",
   color: "#F8F6ED",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   fontWeight: 700,
   fontFamily: "inherit",
 };
@@ -54,7 +56,7 @@ const btnSecondary = {
   border: `1px solid #D5D0C0`,
   background: "#fff",
   color: "#272925",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   fontWeight: 600,
   cursor: "pointer",
   fontFamily: "inherit",
@@ -63,7 +65,7 @@ const btnIcon = {
   background: "none",
   border: "none",
   cursor: "pointer",
-  fontSize: 16,
+  fontSize: "var(--fs-base)",
   padding: "4px 6px",
   borderRadius: 6,
   lineHeight: 1,
@@ -77,7 +79,7 @@ const cardStyle = {
 };
 const labelStyle = {
   display: "block",
-  fontSize: 12,
+  fontSize: "var(--fs-xs)",
   fontWeight: 700,
   color: "#50553C",
   marginBottom: 4,
@@ -85,7 +87,7 @@ const labelStyle = {
   letterSpacing: "0.05em",
 };
 const badge = (bg, color) => ({
-  fontSize: 11,
+  fontSize: "var(--fs-2xs)",
   fontWeight: 600,
   padding: "2px 8px",
   borderRadius: 20,
@@ -97,36 +99,37 @@ function ErrorBanner({ msg, onClose }) {
   return (
     <div
       style={{
-        background: "#FFEBEE",
-        border: "1px solid #F44336",
+        background: "var(--danger-bg)",
+        border: "1px solid var(--danger)",
         borderRadius: 10,
         padding: "10px 16px",
         marginBottom: 16,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        fontSize: 13,
+        fontSize: "var(--fs-sm)",
       }}
     >
-      <span style={{ color: "#F44336" }}>⚠️ {msg}</span>
+      <span style={{ color: "var(--danger)" }}>{msg}</span>
       <button
+        aria-label="Tutup pesan"
         onClick={onClose}
         style={{
           background: "none",
           border: "none",
           cursor: "pointer",
-          color: "#F44336",
-          fontSize: 16,
+          color: "var(--danger)",
+          fontSize: "var(--fs-base)",
         }}
       >
-        ×
+        <span aria-hidden="true">×</span>
       </button>
     </div>
   );
 }
 function Loader() {
   return (
-    <div style={{ textAlign: "center", padding: 40, color: "#888880" }}>
+    <div style={{ textAlign: "center", padding: 40, color: "var(--muted)" }}>
       Memuat data...
     </div>
   );
@@ -139,21 +142,20 @@ function Empty({ label }) {
         borderRadius: 12,
         padding: 32,
         textAlign: "center",
-        color: "#888880",
+        color: "var(--muted)",
       }}
     >
-      <div style={{ fontSize: "2rem", marginBottom: 8 }}>📭</div>
       <p style={{ margin: 0, fontWeight: 600 }}>{label}</p>
     </div>
   );
 }
 
 const MOOD_OPTIONS = [
-  { value: "great", label: "😄 Semangat" },
-  { value: "good", label: "🙂 Baik" },
-  { value: "neutral", label: "😐 Biasa" },
-  { value: "tired", label: "😴 Lelah" },
-  { value: "struggling", label: "😓 Kesulitan" },
+  { value: "great", label: "Semangat" },
+  { value: "good", label: "Baik" },
+  { value: "neutral", label: "Biasa" },
+  { value: "tired", label: "Lelah" },
+  { value: "struggling", label: "Kesulitan" },
 ];
 
 function toLocalDateString(date = new Date()) {
@@ -303,7 +305,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
             Lesson Notes
           </h2>
-          <p style={{ margin: "4px 0 0", fontSize: 13, color: P.muted }}>
+          <p style={{ margin: "4px 0 0", fontSize: "var(--fs-sm)", color: P.muted }}>
             Rekap sesi les per murid per tanggal
           </p>
         </div>
@@ -330,7 +332,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
 
       {showForm && (
         <Modal maxWidth={520} onClose={() => setShowForm(false)}>
-          <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
+          <h3 style={{ margin: "0 0 1rem", fontSize: "var(--fs-base)", fontWeight: 700 }}>
             {editTarget ? "Edit Lesson Note" : "Lesson Note Baru"}
           </h3>
 
@@ -458,7 +460,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
                 style={{
                   padding: "5px 12px",
                   borderRadius: 20,
-                  fontSize: 12,
+                  fontSize: "var(--fs-xs)",
                   border: "1.5px solid",
                   cursor: "pointer",
                   fontFamily: "inherit",
@@ -541,10 +543,10 @@ export default function TeacherLessonNotes({ teacher, students }) {
                         flexWrap: "wrap",
                       }}
                     >
-                      <span style={{ fontWeight: 700, fontSize: 14 }}>
+                      <span style={{ fontWeight: 700, fontSize: "var(--fs-sm)" }}>
                         {n.students?.full_name ?? "-"}
                       </span>
-                      <span style={badge("#EEF2FF", "#4F46E5")}>
+                      <span style={badge("var(--plum-bg)", "var(--plum)")}>
                         {new Date(
                           n.lesson_date + "T00:00:00",
                         ).toLocaleDateString("id-ID", {
@@ -559,19 +561,19 @@ export default function TeacherLessonNotes({ teacher, students }) {
                         </span>
                       )}
                       {n.duration_minutes && (
-                        <span style={{ fontSize: 11, color: P.muted }}>
-                          ⏱ {n.duration_minutes} mnt
+                        <span style={{ fontSize: "var(--fs-2xs)", color: P.muted }}>
+                          {n.duration_minutes} mnt
                         </span>
                       )}
                       {moodLabel && (
-                        <span style={{ fontSize: 12 }}>{moodLabel}</span>
+                        <span style={{ fontSize: "var(--fs-xs)" }}>{moodLabel}</span>
                       )}
                     </div>
                     {!isExpanded && n.material_covered && (
                       <p
                         style={{
                           margin: "4px 0 0",
-                          fontSize: 12,
+                          fontSize: "var(--fs-xs)",
                           color: P.muted,
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -593,18 +595,23 @@ export default function TeacherLessonNotes({ teacher, students }) {
                   >
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : n.id)}
-                      style={{ ...btnIcon, fontSize: 12 }}
+                      style={btnIcon}
+                      aria-label={isExpanded ? "Tutup detail" : "Buka detail"}
+                      aria-expanded={isExpanded}
                     >
-                      {isExpanded ? "▲" : "▼"}
+                      <IconSwap on={isExpanded} off={<LuChevronDown size={16} />}>
+                        <LuChevronUp size={16} />
+                      </IconSwap>
                     </button>
-                    <button onClick={() => openEdit(n)} style={btnIcon}>
-                      ✏️
+                    <button onClick={() => openEdit(n)} style={btnIcon} aria-label="Edit catatan">
+                      <LuPencil size={16} aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => setDeleteId(n.id)}
                       style={{ ...btnIcon, color: P.danger }}
+                      aria-label="Hapus catatan"
                     >
-                      🗑️
+                      <LuTrash2 size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -627,7 +634,7 @@ export default function TeacherLessonNotes({ teacher, students }) {
                       <DetailRow label="PR / Tugas" value={n.homework} />
                     )}
                     {n.notes && <DetailRow label="Catatan" value={n.notes} />}
-                    <p style={{ margin: 0, fontSize: 11, color: P.muted }}>
+                    <p style={{ margin: 0, fontSize: "var(--fs-2xs)", color: P.muted }}>
                       Dibuat{" "}
                       {new Date(n.created_at).toLocaleDateString("id-ID", {
                         day: "numeric",
@@ -652,11 +659,11 @@ function DetailRow({ label, value }) {
       <p
         style={{
           margin: "0 0 2px",
-          fontSize: 11,
+          fontSize: "var(--fs-2xs)",
           fontWeight: 700,
           textTransform: "uppercase",
           letterSpacing: "0.06em",
-          color: "#94A3B8",
+          color: "var(--muted)",
         }}
       >
         {label}
@@ -664,7 +671,7 @@ function DetailRow({ label, value }) {
       <p
         style={{
           margin: 0,
-          fontSize: 13,
+          fontSize: "var(--fs-sm)",
           color: "#272925",
           whiteSpace: "pre-wrap",
           lineHeight: 1.6,

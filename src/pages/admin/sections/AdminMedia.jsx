@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuX } from "react-icons/lu";
 import toast from "react-hot-toast";
 
 const BUCKET = "media-gallery";
@@ -184,8 +185,8 @@ export default function AdminMedia() {
               }
               className="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#272925] transition bg-white"
             >
-              <option value="photo">📷 Foto</option>
-              <option value="video">🎥 Video</option>
+              <option value="photo">Foto</option>
+              <option value="video">Video</option>
             </select>
           </div>
 
@@ -255,7 +256,6 @@ export default function AdminMedia() {
           <div className="p-12 text-center text-slate-500">Memuat media…</div>
         ) : mediaItems.length === 0 ? (
           <div className="p-12 text-center text-slate-400">
-            <div className="text-4xl mb-3">🖼️</div>
             <p>Belum ada media. Upload yang pertama!</p>
           </div>
         ) : (
@@ -285,9 +285,7 @@ export default function AdminMedia() {
                         alt=""
                         className="w-full h-full object-cover opacity-70"
                       />
-                    ) : (
-                      <span className="text-4xl">🎥</span>
-                    )}
+                    ) : null}
                     <div className="absolute inset-0 flex items-center justify-center">
                       <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center">
                         <svg
@@ -309,8 +307,9 @@ export default function AdminMedia() {
                       onClick={() => deleteMedia(item)}
                       className="w-7 h-7 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hover:bg-red-600 transition"
                       title="Hapus"
+                      aria-label="Hapus media"
                     >
-                      ✕
+                      <LuX size={14} aria-hidden="true" />
                     </button>
                   </div>
                   <div>
@@ -332,7 +331,7 @@ export default function AdminMedia() {
 
                 {/* Published badge */}
                 <div
-                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-2xs font-semibold ${
                     item.is_published
                       ? "bg-green-100 text-green-700"
                       : "bg-slate-200 text-slate-600"

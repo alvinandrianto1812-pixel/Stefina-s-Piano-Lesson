@@ -212,7 +212,7 @@ export default function OwnerFinance() {
         <>
           {/* Summary cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-            <div className="bg-white rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100">
+            <div className="bg-white rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(39,41,37,0.08)] border border-slate-100">
               <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">
                 Total Pemasukan (Omset)
               </p>
@@ -220,7 +220,7 @@ export default function OwnerFinance() {
                 {fmtRupiah(reportData.totalOmset)}
               </h2>
             </div>
-            <div className="bg-white rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100">
+            <div className="bg-white rounded-2xl p-5 shadow-[0_4px_20px_-4px_rgba(39,41,37,0.08)] border border-slate-100">
               <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">
                 Total Pengeluaran
               </p>
@@ -241,7 +241,7 @@ export default function OwnerFinance() {
           </div>
 
           {/* Buku besar */}
-          <div className="bg-white rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-[0_4px_20px_-4px_rgba(39,41,37,0.08)] border border-slate-100 overflow-hidden">
             <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
               <h2 className="text-base font-semibold text-slate-800">
                 Buku Besar Transaksi
@@ -294,7 +294,7 @@ export default function OwnerFinance() {
                           </td>
                           <td className="px-6 py-3">
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wider ${
                                 isIncome
                                   ? "bg-green-50 text-green-600 border border-green-100"
                                   : t.type === "salary"

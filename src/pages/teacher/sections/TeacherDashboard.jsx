@@ -1,4 +1,5 @@
 // src/pages/teacher/sections/TeacherDashboard.jsx
+import { LuPiano, LuUsers } from "react-icons/lu";
 export default function TeacherDashboard({ teacher, students }) {
   const activeCount = students.length;
   const instruments = [
@@ -15,11 +16,11 @@ export default function TeacherDashboard({ teacher, students }) {
           gap: "1rem",
         }}
       >
-        <StatCard label="Total Murid Aktif" value={activeCount} icon="👨‍🎓" />
+        <StatCard label="Total Murid Aktif" value={activeCount} icon={<LuUsers size={20} aria-hidden="true" />} />
         <StatCard
           label="Instrumen Diajar"
           value={instruments.join(", ") || "-"}
-          icon="🎸"
+          icon={<LuPiano size={20} aria-hidden="true" />}
           small
         />
       </div>
@@ -43,7 +44,7 @@ export default function TeacherDashboard({ teacher, students }) {
           <h3
             style={{
               margin: 0,
-              fontSize: "0.9rem",
+              fontSize: "var(--fs-base)",
               fontWeight: 700,
               color: "#272925",
             }}
@@ -54,7 +55,7 @@ export default function TeacherDashboard({ teacher, students }) {
 
         {students.length === 0 ? (
           <div
-            style={{ padding: "2rem", textAlign: "center", color: "#94A3B8" }}
+            style={{ padding: "2rem", textAlign: "center", color: "var(--muted)" }}
           >
             Belum ada murid yang assigned.
           </div>
@@ -68,7 +69,7 @@ export default function TeacherDashboard({ teacher, students }) {
                     style={{
                       padding: "0.6rem 1.25rem",
                       textAlign: "left",
-                      fontSize: "0.72rem",
+                      fontSize: "var(--fs-xs)",
                       fontWeight: 700,
                       color: "#50553C",
                       textTransform: "uppercase",
@@ -92,7 +93,7 @@ export default function TeacherDashboard({ teacher, students }) {
                   <td
                     style={{
                       padding: "0.75rem 1.25rem",
-                      fontSize: "0.84rem",
+                      fontSize: "var(--fs-sm)",
                       fontWeight: 600,
                       color: "#272925",
                     }}
@@ -102,7 +103,7 @@ export default function TeacherDashboard({ teacher, students }) {
                   <td
                     style={{
                       padding: "0.75rem 1.25rem",
-                      fontSize: "0.84rem",
+                      fontSize: "var(--fs-sm)",
                       color: "#50553C",
                     }}
                   >
@@ -111,7 +112,7 @@ export default function TeacherDashboard({ teacher, students }) {
                   <td
                     style={{
                       padding: "0.75rem 1.25rem",
-                      fontSize: "0.84rem",
+                      fontSize: "var(--fs-sm)",
                       color: "#50553C",
                     }}
                   >
@@ -120,7 +121,7 @@ export default function TeacherDashboard({ teacher, students }) {
                   <td
                     style={{
                       padding: "0.75rem 1.25rem",
-                      fontSize: "0.84rem",
+                      fontSize: "var(--fs-sm)",
                       color: "#50553C",
                     }}
                   >
@@ -147,12 +148,12 @@ function StatCard({ label, value, icon, small }) {
         border: "1px solid rgba(39,41,37,0.07)",
       }}
     >
-      <div style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{icon}</div>
+      <div style={{ color: "#50553C", marginBottom: "0.5rem" }}>{icon}</div>
       <p
         style={{
           margin: 0,
-          fontSize: "0.72rem",
-          color: "#94A3B8",
+          fontSize: "var(--fs-xs)",
+          color: "var(--muted)",
           fontWeight: 600,
           textTransform: "uppercase",
           letterSpacing: "0.06em",

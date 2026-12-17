@@ -1,4 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 
 const ClickSpark = ({
   sparkColor = '#fff',
@@ -115,7 +116,7 @@ const ClickSpark = ({
 
   const handleClick = e => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || prefersReducedMotion()) return;
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
