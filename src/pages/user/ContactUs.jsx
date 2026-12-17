@@ -1,8 +1,8 @@
 // src/pages/user/ContactUs.jsx
-import { useState } from 'react';
+import { LuClock, LuMail, LuMapPin, LuMessageCircle } from 'react-icons/lu';
 import Footer from '../../components/Footer';
 import PageHero from '../../components/PageHero';
-import ScrollFloat from '../../components/ScrollFloat';
+import PolicyFaqLink from '../../components/PolicyFaqLink';
 import useScrollReveal from '../../hooks/useScrollReveal';
 import use3DTilt from '../../hooks/use3DTilt';
 import { WA_GENERAL } from '../../lib/waLinks';
@@ -10,7 +10,7 @@ import { WA_GENERAL } from '../../lib/waLinks';
 /* ─── Contact info ──────────────────────────────────── */
 const CONTACTS = [
   {
-    icon: '💬',
+    icon: LuMessageCircle,
     label: 'WhatsApp',
     value: '0818-359-580',
     sub: 'Fastest response - usually within a few hours',
@@ -20,17 +20,18 @@ const CONTACTS = [
     accentLight: 'rgba(80,85,60,0.08)',
   },
   {
-    icon: '✉️',
+    icon: LuMail,
     label: 'Email',
     value: 'gurunada.id@gmail.com',
     sub: 'For formal inquiries & documents',
     href: 'mailto:gurunada.id@gmail.com',
     cta: 'Send an Email',
     accent: 'var(--blush)',
+    accentText: 'var(--blush-deep)', // blush is too pale for text on white
     accentLight: 'rgba(209,167,153,0.1)',
   },
   {
-    icon: '◷',
+    icon: LuClock,
     label: 'Operating Hours',
     value: 'Mon-Fri · 13:00-18:00\nSat · 09:00-14:00',
     sub: 'Sunday - Closed',
@@ -40,7 +41,7 @@ const CONTACTS = [
     accentLight: 'rgba(39,41,37,0.05)',
   },
   {
-    icon: '◎',
+    icon: LuMapPin,
     label: 'Location',
     value: 'Jakarta, Indonesia',
     sub: 'Home visit available for select teachers',
@@ -51,16 +52,10 @@ const CONTACTS = [
   },
 ];
 
-const FAQS = [
-  { q: 'How fast do you reply?', a: 'We typically reply via WhatsApp within a few hours on business days (Mon-Fri 13:00-18:00, Sat 09:00-14:00).' },
-  { q: 'Can I ask about scheduling via WhatsApp?', a: 'Absolutely! WhatsApp is our preferred channel for quick questions about schedules, availability, and anything else.' },
-  { q: 'How do I join?', a: 'Fill out the registration questionnaire to join our waiting list. Our studio will then contact you to confirm your schedule and number of sessions.' },
-  { q: 'Is there a home visit option?', a: 'Home visits are available for select teachers and locations. Ask us on WhatsApp to check availability.' },
-];
-
 /* ─── Contact Card ──────────────────────────────────── */
 function ContactCard({ item }) {
   const tilt = use3DTilt({ max: 8, scale: 1.02, speed: 600 });
+  const text = item.accentText ?? item.accent;
   return (
     <div
       ref={tilt.ref}
@@ -70,7 +65,7 @@ function ContactCard({ item }) {
         borderRadius: '20px', overflow: 'hidden',
         background: '#fff',
         border: '1px solid rgba(209,167,153,0.22)',
-        boxShadow: '0 4px 20px rgba(39,41,37,0.07)',
+        boxShadow: 'var(--shadow-card)',
         display: 'flex', flexDirection: 'column',
         willChange: 'transform',
       }}
@@ -85,20 +80,20 @@ function ContactCard({ item }) {
             width: 44, height: 44, borderRadius: 12, flexShrink: 0,
             background: item.accentLight,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.25rem',
-          }}>{item.icon}</div>
-          <p style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: item.accent, margin: 0 }}>
+            color: text,
+          }}><item.icon size={20} strokeWidth={1.75} aria-hidden="true" /></div>
+          <p style={{ fontSize: "var(--fs-2xs)", fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: text, margin: 0 }}>
             {item.label}
           </p>
         </div>
 
         {/* Value */}
-        <p style={{ fontFamily: '"Rockdale FREE", serif', fontSize: '1rem', color: 'var(--charcoal)', margin: 0, whiteSpace: 'pre-line', fontWeight: 700, overflowWrap: 'anywhere' }}>
+        <p style={{ fontFamily: '"Rockdale FREE", serif', fontSize: "var(--fs-base)", color: 'var(--charcoal)', margin: 0, whiteSpace: 'pre-line', fontWeight: 400, overflowWrap: 'anywhere' }}>
           {item.value}
         </p>
 
         {/* Sub */}
-        <p style={{ fontSize: '0.78rem', color: '#94A3B8', margin: 0 }}>{item.sub}</p>
+        <p style={{ fontSize: "var(--fs-xs)", color: 'var(--muted)', margin: 0 }}>{item.sub}</p>
 
         {/* CTA */}
         {item.cta && item.href && (
@@ -106,18 +101,19 @@ function ContactCard({ item }) {
             href={item.href}
             target="_blank"
             rel="noopener noreferrer"
+            className="tap btn-pill"
             style={{
               marginTop: 'auto',
               display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
               padding: '0.65rem 1.25rem', borderRadius: '999px',
               background: item.accentLight,
-              border: `1px solid ${item.accent}30`,
-              color: item.accent, textDecoration: 'none',
-              fontSize: '0.82rem', fontWeight: 700,
+              border: '1px solid rgba(209,167,153,0.35)',
+              color: text, textDecoration: 'none',
+              fontSize: "var(--fs-sm)", fontWeight: 700,
               transition: 'background 0.2s ease, transform 0.2s ease',
             }}
-            onMouseEnter={e => { e.currentTarget.style.background = item.accent; e.currentTarget.style.color = '#fff'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = item.accentLight; e.currentTarget.style.color = item.accent; e.currentTarget.style.transform = ''; }}
+            onMouseEnter={e => { e.currentTarget.style.background = text; e.currentTarget.style.color = '#fff'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = item.accentLight; e.currentTarget.style.color = text; e.currentTarget.style.transform = ''; }}
           >
             {item.cta}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 13, height: 13 }}>
@@ -130,33 +126,12 @@ function ContactCard({ item }) {
   );
 }
 
-/* ─── FAQ Item ──────────────────────────────────────── */
-function FaqItem({ q, a }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ borderBottom: '1px solid rgba(209,167,153,0.18)', overflow: 'hidden' }}>
-      <button
-        onClick={() => setOpen(o => !o)}
-        style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.2rem 0', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}
-      >
-        <span style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--charcoal)' }}>{q}</span>
-        <span style={{ color: 'var(--blush)', fontSize: '1.3rem', flexShrink: 0, marginLeft: '1rem', transform: open ? 'rotate(45deg)' : '', display: 'inline-block', transition: 'transform 0.3s ease' }}>+</span>
-      </button>
-      <div style={{ maxHeight: open ? '200px' : '0', overflow: 'hidden', transition: 'max-height 0.4s cubic-bezier(0.4,0,0.2,1)' }}>
-        <p style={{ fontSize: '0.88rem', color: '#64748B', lineHeight: 1.75, paddingBottom: '1.2rem', margin: 0 }}>{a}</p>
-      </div>
-    </div>
-  );
-}
-
 /* ─── Main Page ─────────────────────────────────────── */
 export default function ContactUs() {
   const cardsRef = useScrollReveal({ from: { opacity: 0, y: 35, scale: 0.97 }, stagger: 0.1, duration: 0.7, ease: 'power3.out' });
-  const faqRef   = useScrollReveal({ from: { opacity: 0, y: 28 }, duration: 0.65, ease: 'power3.out' });
 
   return (
     <div
-      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{ fontFamily: '"Creato Display", sans-serif', background: 'var(--cream)', color: 'var(--charcoal)' }}
     >
       {/* ── 1. HERO ── */}
@@ -178,11 +153,11 @@ export default function ContactUs() {
       {/* ── 3. PRIMARY CTA ── */}
       <section style={{ padding: '0 0 4rem' }}>
         <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 1.5rem' }}>
-          <div style={{
+          <div className="on-dark" style={{
             borderRadius: '24px', overflow: 'hidden',
             background: 'linear-gradient(135deg, var(--charcoal) 0%, var(--olive) 100%)',
-            boxShadow: '0 16px 48px rgba(39,41,37,0.2)',
-            padding: '3.5rem 2.5rem', textAlign: 'center',
+            boxShadow: '0 2px 6px rgba(39,41,37,0.08), 0 18px 52px rgba(39,41,37,0.22)',
+            padding: '3.5rem clamp(1.25rem, 6vw, 2.5rem)', textAlign: 'center',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem',
             position: 'relative',
           }}>
@@ -202,47 +177,34 @@ export default function ContactUs() {
               <h2 style={{ fontFamily: '"Rockdale FREE", serif', fontSize: 'clamp(1.5rem,3vw,2rem)', color: 'var(--cream)', margin: '0 0 0.5rem' }}>
                 Have a question? Chat with us.
               </h2>
-              <p style={{ color: 'rgba(248,246,237,0.6)', fontSize: '0.9rem', maxWidth: '42ch', margin: '0 auto 1.75rem' }}>
+              <p style={{ color: 'rgba(248,246,237,0.72)', fontSize: "var(--fs-base)", maxWidth: '42ch', margin: '0 auto 1.75rem' }}>
                 The fastest way to reach us is via WhatsApp. We're happy to help with class inquiries, scheduling, or anything else.
               </p>
               <a
                 href={WA_GENERAL}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="btn-pill"
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: '0.6rem',
-                  padding: '0.9rem 2.25rem', borderRadius: '999px',
+                  padding: '0.9rem clamp(1.5rem, 7vw, 2.25rem)', borderRadius: '999px',
                   background: 'var(--cream)', color: 'var(--charcoal)',
-                  fontWeight: 700, fontSize: '0.95rem', textDecoration: 'none',
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
+                  fontWeight: 700, fontSize: "var(--fs-base)", textDecoration: 'none',
+                  boxShadow: 'var(--shadow-on-dark)',
                   transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(0,0,0,0.28)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)'; }}
+                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = 'var(--shadow-on-dark-hover)'; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = 'var(--shadow-on-dark)'; }}
               >
                 Ask via WhatsApp
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 15, height: 15 }}>
                   <polyline points="9,18 15,12 9,6" />
                 </svg>
               </a>
-              <p style={{ color: 'rgba(248,246,237,0.28)', fontSize: '0.75rem', marginTop: '1rem' }}>+62 818-359-580</p>
+              <p style={{ color: 'rgba(248,246,237,0.72)', fontSize: "var(--fs-xs)", marginTop: '1rem' }}>+62 818-359-580</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ── 4. FAQ ── */}
-      <section style={{ padding: '1rem 0 5rem' }}>
-        <div style={{ maxWidth: '700px', margin: '0 auto', padding: '0 1.5rem' }}>
-          <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-            <p style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'var(--olive)', marginBottom: '0.75rem' }}>Quick Answers</p>
-            <ScrollFloat animationDuration={0.85} ease="back.out(1.7)" stagger={0.03} className="about-section-heading">
-              Frequently Asked
-            </ScrollFloat>
-          </div>
-          <div ref={faqRef} style={{ background: '#fff', borderRadius: '20px', padding: '0.5rem 2rem', border: '1px solid rgba(209,167,153,0.2)', boxShadow: '0 4px 20px rgba(39,41,37,0.06)' }}>
-            {FAQS.map(item => <FaqItem key={item.q} {...item} />)}
-          </div>
+          <PolicyFaqLink />
         </div>
       </section>
 

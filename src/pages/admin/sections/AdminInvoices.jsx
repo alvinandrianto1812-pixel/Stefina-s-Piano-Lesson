@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import { LuExternalLink, LuX } from "react-icons/lu";
 
 // ─────────────────────────────────────────────────────────────
 // Helpers
@@ -31,20 +32,20 @@ const fmtRp = (n) =>
 
 const STATUS_INV = {
   unpaid: {
-    bg: "rgba(148,163,184,0.12)",
-    color: "#475569",
+    bg: "rgba(80,85,60,0.12)",
+    color: "var(--text-soft)",
     label: "Belum Bayar",
   },
   pending_verification: {
-    bg: "rgba(234,179,8,0.1)",
-    color: "#92400e",
-    label: "⏳ Menunggu Verifikasi",
+    bg: "var(--warning-bg)",
+    color: "var(--warning)",
+    label: "Menunggu Verifikasi",
   },
-  paid: { bg: "rgba(22,163,74,0.08)", color: "#15803d", label: "✅ Lunas" },
+  paid: { bg: "var(--success-bg)", color: "var(--success)", label: "Lunas" },
   overdue: {
-    bg: "rgba(220,38,38,0.08)",
-    color: "#b91c1c",
-    label: "⚠ Terlambat",
+    bg: "var(--danger-bg)",
+    color: "var(--danger)",
+    label: "Terlambat",
   },
 };
 
@@ -166,7 +167,7 @@ export default function AdminInvoices() {
       ? "Bukti Pembayaran Belum Bisa Diverifikasi"
       : isConfirmation
         ? "Pembayaran Anda Telah Diverifikasi"
-        : "Invoice Baru — Gurunada";
+        : "Invoice Baru - Gurunada";
     const body = isReject
       ? `Mohon maaf, bukti pembayaran SPP <strong>${studentName}</strong> periode <strong>${month} ${year}</strong> sebesar <strong>${fmtRp(amount)}</strong> belum bisa kami verifikasi.<br/><br/><strong>Alasan:</strong> ${reason}<br/><br/>Silakan upload ulang bukti pembayaran yang sesuai melalui portal murid: <a href="https://gurunada.vercel.app/student/invoices">https://gurunada.vercel.app/student/invoices</a>`
       : isConfirmation
@@ -236,12 +237,12 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
       });
@@ -317,17 +318,17 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Invoice Baru — Gurunada",
+          subject: "Invoice Baru - Gurunada",
           html,
         });
       }
 
-      toast.success("Invoice manual berhasil dibuat. ✅");
+      toast.success("Invoice manual berhasil dibuat.");
       setManualModal(false);
       await fetchInvoices();
     } catch (err) {
@@ -369,17 +370,17 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Pembayaran Terverifikasi — Gurunada",
+          subject: "Pembayaran Terverifikasi - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Pembayaran Terverifikasi — Gurunada",
+          subject: "Pembayaran Terverifikasi - Gurunada",
           html,
         });
       }
 
-      toast.success("Pembayaran diverifikasi & invoice lunas. ✅");
+      toast.success("Pembayaran diverifikasi & invoice lunas.");
       setVerifyModal(null);
       setVerifyNotes("");
       await fetchInvoices();
@@ -423,12 +424,12 @@ export default function AdminInvoices() {
         });
         sendInvoiceEmail({
           to: s.email,
-          subject: "Bukti Pembayaran Ditolak — Gurunada",
+          subject: "Bukti Pembayaran Ditolak - Gurunada",
           html,
         });
         sendInvoiceEmail({
           to: s.parents_email,
-          subject: "Bukti Pembayaran Ditolak — Gurunada",
+          subject: "Bukti Pembayaran Ditolak - Gurunada",
           html,
         });
       }
@@ -447,7 +448,7 @@ export default function AdminInvoices() {
   // ── Shared styles ─────────────────────────────────────────
   const pillBtn = (active) => ({
     padding: "0.48rem 1.1rem",
-    fontSize: "0.78rem",
+    fontSize: "var(--fs-xs)",
     fontWeight: 700,
     border: "none",
     cursor: "pointer",
@@ -456,7 +457,7 @@ export default function AdminInvoices() {
     background: active
       ? "linear-gradient(135deg, #272925, #50553C)"
       : "transparent",
-    color: active ? "#F8F6ED" : "#94A3B8",
+    color: active ? "#F8F6ED" : "var(--muted)",
     boxShadow: active ? "0 3px 10px rgba(39,41,37,0.22)" : "none",
     transition: "all 0.2s ease",
   });
@@ -466,7 +467,7 @@ export default function AdminInvoices() {
     padding: "0.55rem 0.8rem",
     borderRadius: 10,
     border: "2px solid rgba(39,41,37,0.15)",
-    fontSize: "0.82rem",
+    fontSize: "var(--fs-sm)",
     fontFamily: "inherit",
     outline: "none",
     boxSizing: "border-box",
@@ -474,9 +475,9 @@ export default function AdminInvoices() {
 
   const labelStyle = {
     display: "block",
-    fontSize: "0.78rem",
+    fontSize: "var(--fs-xs)",
     fontWeight: 600,
-    color: "#475569",
+    color: "var(--text-soft)",
     marginBottom: "0.3rem",
   };
 
@@ -514,13 +515,13 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.35rem 0.9rem",
                 borderRadius: 999,
-                fontSize: "0.75rem",
+                fontSize: "var(--fs-xs)",
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
                 fontFamily: "inherit",
-                background: filterStatus === p.key ? "#272925" : "#F1F5F9",
-                color: filterStatus === p.key ? "#F8F6ED" : "#64748B",
+                background: filterStatus === p.key ? "#272925" : "var(--surface-soft)",
+                color: filterStatus === p.key ? "#F8F6ED" : "var(--muted)",
               }}
             >
               {p.label}
@@ -534,7 +535,7 @@ export default function AdminInvoices() {
             style={{
               padding: "0.5rem 1rem",
               borderRadius: 10,
-              fontSize: "0.78rem",
+              fontSize: "var(--fs-xs)",
               fontWeight: 700,
               border: "1px solid rgba(39,41,37,0.15)",
               background: "rgba(39,41,37,0.04)",
@@ -543,14 +544,14 @@ export default function AdminInvoices() {
               fontFamily: "inherit",
             }}
           >
-            🔄 Generate Bulan Ini
+            Generate Bulan Ini
           </button>
           <button
             onClick={openManual}
             style={{
               padding: "0.5rem 1rem",
               borderRadius: 10,
-              fontSize: "0.78rem",
+              fontSize: "var(--fs-xs)",
               fontWeight: 700,
               border: "none",
               background: "linear-gradient(135deg, #272925, #50553C)",
@@ -576,17 +577,14 @@ export default function AdminInvoices() {
         }}
       >
         {loading ? (
-          <p style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
+          <p style={{ padding: "3rem", textAlign: "center", color: "var(--muted)" }}>
             Memuat…
           </p>
         ) : invoices.length === 0 ? (
           <div
-            style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}
+            style={{ padding: "3rem", textAlign: "center", color: "var(--muted)" }}
           >
-            <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-              🧾
-            </div>
-            <p style={{ margin: 0, fontSize: "0.85rem" }}>
+            <p style={{ margin: 0, fontSize: "var(--fs-sm)" }}>
               Belum ada invoice untuk filter ini.
             </p>
           </div>
@@ -594,7 +592,7 @@ export default function AdminInvoices() {
           <table
             style={{
               width: "100%",
-              fontSize: "0.82rem",
+              fontSize: "var(--fs-sm)",
               borderCollapse: "collapse",
               minWidth: 720,
             }}
@@ -622,7 +620,7 @@ export default function AdminInvoices() {
                       fontWeight: 700,
                       color: "#50553C",
                       textAlign: h === "Aksi" ? "center" : "left",
-                      fontSize: "0.72rem",
+                      fontSize: "var(--fs-xs)",
                       letterSpacing: "0.04em",
                       textTransform: "uppercase",
                       whiteSpace: "nowrap",
@@ -645,7 +643,7 @@ export default function AdminInvoices() {
                     <td
                       style={{
                         padding: "0.7rem 0.9rem",
-                        color: "#475569",
+                        color: "var(--text-soft)",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -659,7 +657,7 @@ export default function AdminInvoices() {
                       }}
                     >
                       {student?.full_name || (
-                        <span style={{ color: "#CBD5E1" }}>Murid dihapus</span>
+                        <span style={{ color: "var(--muted)" }}>Murid dihapus</span>
                       )}
                     </td>
                     <td
@@ -675,7 +673,7 @@ export default function AdminInvoices() {
                     <td
                       style={{
                         padding: "0.7rem 0.9rem",
-                        color: "#64748B",
+                        color: "var(--muted)",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -687,7 +685,7 @@ export default function AdminInvoices() {
                           display: "inline-block",
                           padding: "0.2rem 0.65rem",
                           borderRadius: 999,
-                          fontSize: "0.72rem",
+                          fontSize: "var(--fs-xs)",
                           fontWeight: 700,
                           background: si.bg,
                           color: si.color,
@@ -704,15 +702,20 @@ export default function AdminInvoices() {
                           target="_blank"
                           rel="noreferrer"
                           style={{
-                            color: "#1d4ed8",
-                            fontSize: "0.78rem",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.35rem",
+                            color: "var(--info)",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 600,
+                            whiteSpace: "nowrap",
                           }}
                         >
-                          Lihat bukti ↗
+                          Lihat bukti
+                          <LuExternalLink size={16} aria-hidden="true" />
                         </a>
                       ) : (
-                        <span style={{ color: "#CBD5E1" }}>—</span>
+                        <span style={{ color: "var(--muted)" }}>—</span>
                       )}
                     </td>
                     <td
@@ -727,19 +730,19 @@ export default function AdminInvoices() {
                           style={{
                             padding: "0.3rem 0.75rem",
                             borderRadius: 7,
-                            fontSize: "0.75rem",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 700,
                             border: "none",
                             cursor: "pointer",
-                            background: "rgba(234,179,8,0.12)",
-                            color: "#92400e",
+                            background: "var(--warning-bg)",
+                            color: "var(--warning)",
                             fontFamily: "inherit",
                           }}
                         >
                           Verifikasi
                         </button>
                       ) : (
-                        <span style={{ color: "#CBD5E1", fontSize: "0.75rem" }}>
+                        <span style={{ color: "var(--muted)", fontSize: "var(--fs-xs)" }}>
                           —
                         </span>
                       )}
@@ -768,32 +771,33 @@ export default function AdminInvoices() {
             <h3
               style={{
                 margin: 0,
-                fontSize: "1rem",
+                fontSize: "var(--fs-base)",
                 fontWeight: 700,
                 color: "#272925",
               }}
             >
-              🔄 Generate Invoice Bulanan
+              Generate Invoice Bulanan
             </h3>
             <button
               onClick={() => setBulkModal(false)}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
           <p
             style={{
               margin: "0 0 1rem",
-              fontSize: "0.82rem",
-              color: "#475569",
+              fontSize: "var(--fs-sm)",
+              color: "var(--text-soft)",
               lineHeight: 1.5,
             }}
           >
@@ -847,11 +851,11 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "transparent",
-                color: "#475569",
+                color: "var(--text-soft)",
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}
@@ -864,11 +868,11 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "none",
                 background: bulkBusy
-                  ? "#94A3B8"
+                  ? "var(--muted)"
                   : "linear-gradient(135deg, #272925, #50553C)",
                 color: "#F8F6ED",
                 cursor: bulkBusy ? "not-allowed" : "pointer",
@@ -897,7 +901,7 @@ export default function AdminInvoices() {
             <h3
               style={{
                 margin: 0,
-                fontSize: "1rem",
+                fontSize: "var(--fs-base)",
                 fontWeight: 700,
                 color: "#272925",
               }}
@@ -906,15 +910,16 @@ export default function AdminInvoices() {
             </h3>
             <button
               onClick={() => setManualModal(false)}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -1003,8 +1008,8 @@ export default function AdminInvoices() {
                 />
                 <p
                   style={{
-                    fontSize: "0.72rem",
-                    color: "#94A3B8",
+                    fontSize: "var(--fs-xs)",
+                    color: "var(--muted)",
                     marginTop: "0.3rem",
                   }}
                 >
@@ -1051,11 +1056,11 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "transparent",
-                color: "#475569",
+                color: "var(--text-soft)",
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}
@@ -1068,11 +1073,11 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "none",
                 background: manualBusy
-                  ? "#94A3B8"
+                  ? "var(--muted)"
                   : "linear-gradient(135deg, #272925, #50553C)",
                 color: "#F8F6ED",
                 cursor: manualBusy ? "not-allowed" : "pointer",
@@ -1102,7 +1107,7 @@ export default function AdminInvoices() {
               <h3
                 style={{
                   margin: 0,
-                  fontSize: "1rem",
+                  fontSize: "var(--fs-base)",
                   fontWeight: 700,
                   color: "#272925",
                 }}
@@ -1112,8 +1117,8 @@ export default function AdminInvoices() {
               <p
                 style={{
                   margin: "0.2rem 0 0",
-                  fontSize: "0.78rem",
-                  color: "#94A3B8",
+                  fontSize: "var(--fs-xs)",
+                  color: "var(--muted)",
                 }}
               >
                 {studentMap.get(verifyModal.student_id)?.full_name} —{" "}
@@ -1122,15 +1127,16 @@ export default function AdminInvoices() {
             </div>
             <button
               onClick={() => setVerifyModal(null)}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -1139,7 +1145,7 @@ export default function AdminInvoices() {
           >
             <div
               style={{
-                background: "#F8F9FA",
+                background: "var(--surface-soft)",
                 borderRadius: 12,
                 padding: "0.75rem 0.9rem",
                 display: "flex",
@@ -1151,10 +1157,10 @@ export default function AdminInvoices() {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                 }}
               >
-                <span style={{ color: "#94A3B8" }}>Jumlah</span>
+                <span style={{ color: "var(--muted)" }}>Jumlah</span>
                 <span style={{ fontWeight: 700, color: "#272925" }}>
                   {fmtRp(verifyModal.amount)}
                 </span>
@@ -1163,10 +1169,10 @@ export default function AdminInvoices() {
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                 }}
               >
-                <span style={{ color: "#94A3B8" }}>Jatuh Tempo</span>
+                <span style={{ color: "var(--muted)" }}>Jatuh Tempo</span>
                 <span style={{ color: "#272925" }}>
                   {fmtTgl(verifyModal.due_date)}
                 </span>
@@ -1184,18 +1190,19 @@ export default function AdminInvoices() {
                   gap: "0.4rem",
                   padding: "0.6rem 0.9rem",
                   borderRadius: 10,
-                  background: "rgba(59,130,246,0.08)",
-                  color: "#1d4ed8",
-                  fontSize: "0.82rem",
+                  background: "var(--info-bg)",
+                  color: "var(--info)",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
                   textDecoration: "none",
                 }}
               >
-                📎 Lihat Bukti Bayar ↗
+                Lihat Bukti Bayar
+                <LuExternalLink size={16} aria-hidden="true" />
               </a>
             ) : (
-              <p style={{ margin: 0, fontSize: "0.82rem", color: "#f59e0b" }}>
-                ⚠ Belum ada bukti bayar di-upload.
+              <p style={{ margin: 0, fontSize: "var(--fs-sm)", color: "var(--warning)" }}>
+                Belum ada bukti bayar di-upload.
               </p>
             )}
 
@@ -1225,17 +1232,17 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
-                border: "1px solid rgba(220,38,38,0.25)",
-                background: "rgba(220,38,38,0.06)",
-                color: "#b91c1c",
+                border: "1px solid var(--danger-line)",
+                background: "var(--danger-bg)",
+                color: "var(--danger)",
                 cursor: verifyBusy ? "not-allowed" : "pointer",
                 fontFamily: "inherit",
                 opacity: verifyBusy ? 0.6 : 1,
               }}
             >
-              ✕ Tolak
+              Tolak
             </button>
             <button
               onClick={handleApprove}
@@ -1243,18 +1250,18 @@ export default function AdminInvoices() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "none",
                 background: verifyBusy
-                  ? "#94A3B8"
+                  ? "var(--muted)"
                   : "linear-gradient(135deg, #272925, #50553C)",
                 color: "#F8F6ED",
                 cursor: verifyBusy ? "not-allowed" : "pointer",
                 fontFamily: "inherit",
               }}
             >
-              {verifyBusy ? "Memproses…" : "✅ Approve & Lunas"}
+              {verifyBusy ? "Memproses…" : "Approve & Lunas"}
             </button>
           </div>
         </Modal>

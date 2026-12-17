@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuPencil, LuTrash2 } from "react-icons/lu";
 import Modal from "../../../components/Modal";
 
 const P = {
@@ -10,8 +11,8 @@ const P = {
   white: "#FFFFFF",
   surface: "#EEEADE",
   border: "#D5D0C0",
-  muted: "#888880",
-  danger: "#F44336",
+  muted: "var(--muted)",
+  danger: "var(--danger)",
 };
 
 const selectStyle = {
@@ -19,7 +20,7 @@ const selectStyle = {
   borderRadius: 8,
   border: `1px solid #D5D0C0`,
   background: "#fff",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   color: "#272925",
   fontFamily: "inherit",
   cursor: "pointer",
@@ -30,7 +31,7 @@ const inputStyle = {
   borderRadius: 8,
   border: `1px solid #D5D0C0`,
   background: "#fff",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   color: "#272925",
   fontFamily: "inherit",
   boxSizing: "border-box",
@@ -43,7 +44,7 @@ const btnPrimary = {
   cursor: "pointer",
   background: "linear-gradient(135deg, #272925, #50553C)",
   color: "#F8F6ED",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   fontWeight: 700,
   fontFamily: "inherit",
 };
@@ -53,7 +54,7 @@ const btnSecondary = {
   border: `1px solid #D5D0C0`,
   background: "#fff",
   color: "#272925",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   fontWeight: 600,
   cursor: "pointer",
   fontFamily: "inherit",
@@ -62,7 +63,7 @@ const btnIcon = {
   background: "none",
   border: "none",
   cursor: "pointer",
-  fontSize: 16,
+  fontSize: "var(--fs-base)",
   padding: "4px 6px",
   borderRadius: 6,
   lineHeight: 1,
@@ -76,7 +77,7 @@ const cardStyle = {
 };
 const labelStyle = {
   display: "block",
-  fontSize: 12,
+  fontSize: "var(--fs-xs)",
   fontWeight: 700,
   color: "#50553C",
   marginBottom: 4,
@@ -84,7 +85,7 @@ const labelStyle = {
   letterSpacing: "0.05em",
 };
 const badge = (bg, color) => ({
-  fontSize: 11,
+  fontSize: "var(--fs-2xs)",
   fontWeight: 600,
   padding: "2px 8px",
   borderRadius: 20,
@@ -96,36 +97,37 @@ function ErrorBanner({ msg, onClose }) {
   return (
     <div
       style={{
-        background: "#FFEBEE",
-        border: "1px solid #F44336",
+        background: "var(--danger-bg)",
+        border: "1px solid var(--danger)",
         borderRadius: 10,
         padding: "10px 16px",
         marginBottom: 16,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        fontSize: 13,
+        fontSize: "var(--fs-sm)",
       }}
     >
-      <span style={{ color: "#F44336" }}>⚠️ {msg}</span>
+      <span style={{ color: "var(--danger)" }}>{msg}</span>
       <button
+        aria-label="Tutup pesan"
         onClick={onClose}
         style={{
           background: "none",
           border: "none",
           cursor: "pointer",
-          color: "#F44336",
-          fontSize: 16,
+          color: "var(--danger)",
+          fontSize: "var(--fs-base)",
         }}
       >
-        ×
+        <span aria-hidden="true">×</span>
       </button>
     </div>
   );
 }
 function Loader() {
   return (
-    <div style={{ textAlign: "center", padding: 40, color: "#888880" }}>
+    <div style={{ textAlign: "center", padding: 40, color: "var(--muted)" }}>
       Memuat data...
     </div>
   );
@@ -138,10 +140,9 @@ function Empty({ label }) {
         borderRadius: 12,
         padding: 32,
         textAlign: "center",
-        color: "#888880",
+        color: "var(--muted)",
       }}
     >
-      <div style={{ fontSize: "2rem", marginBottom: 8 }}>📭</div>
       <p style={{ margin: 0, fontWeight: 600 }}>{label}</p>
     </div>
   );
@@ -258,7 +259,7 @@ export default function TeacherNotes({ teacher, students }) {
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
             Teacher Notes
           </h2>
-          <p style={{ margin: "4px 0 0", fontSize: 13, color: P.muted }}>
+          <p style={{ margin: "4px 0 0", fontSize: "var(--fs-sm)", color: P.muted }}>
             Catatan perkembangan per murid
           </p>
         </div>
@@ -285,7 +286,7 @@ export default function TeacherNotes({ teacher, students }) {
 
       {showForm && (
         <Modal maxWidth={480} onClose={() => setShowForm(false)}>
-          <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
+          <h3 style={{ margin: "0 0 1rem", fontSize: "var(--fs-base)", fontWeight: 700 }}>
             {editTarget ? "Edit Catatan" : "Catatan Baru"}
           </h3>
 
@@ -328,7 +329,7 @@ export default function TeacherNotes({ teacher, students }) {
               display: "flex",
               alignItems: "center",
               gap: 8,
-              fontSize: 13,
+              fontSize: "var(--fs-sm)",
               color: P.dark,
               marginBottom: 16,
               cursor: "pointer",
@@ -341,7 +342,7 @@ export default function TeacherNotes({ teacher, students }) {
                 setForm((f) => ({ ...f, is_private: e.target.checked }))
               }
             />
-            🔒 Private (tidak terlihat oleh murid)
+            Private (tidak terlihat oleh murid)
           </label>
 
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
@@ -405,30 +406,30 @@ export default function TeacherNotes({ teacher, students }) {
                       marginBottom: 4,
                     }}
                   >
-                    <span style={{ fontWeight: 700, fontSize: 14 }}>
+                    <span style={{ fontWeight: 700, fontSize: "var(--fs-sm)" }}>
                       {n.students?.full_name ?? "-"}
                     </span>
                     {n.title && (
                       <span
                         style={{
-                          fontSize: 13,
+                          fontSize: "var(--fs-sm)",
                           color: P.olive,
                           fontWeight: 600,
                         }}
                       >
-                        — {n.title}
+                        - {n.title}
                       </span>
                     )}
                     {n.is_private && (
-                      <span style={badge("#FFF3E0", "#E65100")}>
-                        🔒 Private
+                      <span style={badge("var(--warning-bg)", "var(--warning)")}>
+                        Private
                       </span>
                     )}
                   </div>
                   <p
                     style={{
                       margin: 0,
-                      fontSize: 13,
+                      fontSize: "var(--fs-sm)",
                       color: P.dark,
                       lineHeight: 1.6,
                       whiteSpace: "pre-wrap",
@@ -437,7 +438,7 @@ export default function TeacherNotes({ teacher, students }) {
                     {n.content}
                   </p>
                   <p
-                    style={{ margin: "6px 0 0", fontSize: 11, color: P.muted }}
+                    style={{ margin: "6px 0 0", fontSize: "var(--fs-2xs)", color: P.muted }}
                   >
                     {new Date(n.created_at).toLocaleDateString("id-ID", {
                       day: "numeric",
@@ -450,14 +451,15 @@ export default function TeacherNotes({ teacher, students }) {
                   </p>
                 </div>
                 <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                  <button onClick={() => openEdit(n)} style={btnIcon}>
-                    ✏️
+                  <button onClick={() => openEdit(n)} style={btnIcon} aria-label="Edit catatan">
+                    <LuPencil size={16} aria-hidden="true" />
                   </button>
                   <button
                     onClick={() => setDeleteId(n.id)}
                     style={{ ...btnIcon, color: P.danger }}
+                    aria-label="Hapus catatan"
                   >
-                    🗑️
+                    <LuTrash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>

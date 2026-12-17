@@ -15,10 +15,10 @@ export default function Modal({ children, maxWidth = 480, onClose }) {
       // Lenis (SmoothScrollProvider) intercepts wheel events on the page;
       // this lets the modal's own content scroll natively instead.
       data-lenis-prevent
+      className="stage-backdrop portal-ui"
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(39,41,37,0.55)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -36,7 +36,7 @@ export default function Modal({ children, maxWidth = 480, onClose }) {
           padding: "1.5rem",
           width: "100%",
           maxWidth,
-          maxHeight: "90vh",
+          maxHeight: "calc(var(--vh-full) * 0.9)",
           overflowY: "auto",
           boxShadow: "0 20px 60px rgba(39,41,37,0.25)",
         }}

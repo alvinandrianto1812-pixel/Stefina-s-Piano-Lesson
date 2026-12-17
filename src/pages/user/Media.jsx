@@ -1,7 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { LuX } from "react-icons/lu";
 import Footer from "../../components/Footer";
+import LoadError from "../../components/LoadError";
 import PageHero from "../../components/PageHero";
+import useMaskReveal from "../../hooks/useMaskReveal";
 
 // ─── LIGHTBOX ──────────────────────────────────────────────────────────────────
 function Lightbox({ item, onClose }) {
@@ -19,17 +22,19 @@ function Lightbox({ item, onClose }) {
 
   return (
     <div
+      className="on-dark stage-backdrop stage-backdrop--deep"
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title || "Media"}
       onClick={onClose}
       style={{
         position: "fixed",
         inset: 0,
         zIndex: 999,
-        background: "rgba(10,11,10,0.96)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         padding: "24px",
-        backdropFilter: "blur(12px)",
       }}
     >
       {/* Decorative corner accents */}
@@ -89,6 +94,8 @@ function Lightbox({ item, onClose }) {
       {/* Close button */}
       <button
         onClick={onClose}
+        aria-label="Close"
+        autoFocus
         style={{
           position: "absolute",
           top: "20px",
@@ -99,7 +106,7 @@ function Lightbox({ item, onClose }) {
           borderRadius: "50%",
           width: "44px",
           height: "44px",
-          fontSize: "16px",
+          fontSize: "var(--fs-base)",
           cursor: "pointer",
           display: "flex",
           alignItems: "center",
@@ -116,14 +123,14 @@ function Lightbox({ item, onClose }) {
           e.currentTarget.style.borderColor = "rgba(209,167,153,0.25)";
         }}
       >
-        ✕
+        <LuX size={18} aria-hidden="true" />
       </button>
 
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: "90vw",
-          maxHeight: "88vh",
+          maxHeight: "calc(var(--vh-full) * 0.88)",
           display: "flex",
           flexDirection: "column",
           gap: "14px",
@@ -136,24 +143,25 @@ function Lightbox({ item, onClose }) {
             alt={item.title || ""}
             style={{
               maxWidth: "90vw",
-              maxHeight: "80vh",
+              maxHeight: "calc(var(--vh-full) * 0.8)",
               objectFit: "contain",
               borderRadius: "4px",
               boxShadow:
-                "0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(209,167,153,0.15)",
+                "0 32px 80px rgba(20,21,16,0.7), 0 0 0 1px rgba(209,167,153,0.15)",
             }}
           />
         ) : (
           <video
             src={item.url}
+            poster={item.thumbnail_url || undefined}
             controls
             autoPlay
             style={{
               maxWidth: "90vw",
-              maxHeight: "80vh",
+              maxHeight: "calc(var(--vh-full) * 0.8)",
               borderRadius: "4px",
               boxShadow:
-                "0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(209,167,153,0.15)",
+                "0 32px 80px rgba(20,21,16,0.7), 0 0 0 1px rgba(209,167,153,0.15)",
             }}
           />
         )}
@@ -161,7 +169,7 @@ function Lightbox({ item, onClose }) {
           <p
             style={{
               color: "rgba(209,167,153,0.85)",
-              fontSize: "13px",
+              fontSize: "var(--fs-sm)",
               textAlign: "center",
               margin: 0,
               letterSpacing: "0.06em",
@@ -180,10 +188,20 @@ function Lightbox({ item, onClose }) {
 function MediaCard({ item, onClick }) {
   const [imgError, setImgError] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const frameRef = useMaskReveal();
 
   return (
     <div
+      ref={frameRef}
       onClick={() => onClick(item)}
+      role="button"
+      tabIndex={0}
+      aria-label={item.title || (item.type === "video" ? "Open video" : "Open photo")}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        onClick(item);
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -192,6 +210,7 @@ function MediaCard({ item, onClick }) {
         cursor: "pointer",
         aspectRatio: "4/3",
         position: "relative",
+        background: "#F0EDE4", // shows while the image loads or is uncovered
         // Elegant double-border frame
         boxShadow: hovered
           ? "0 0 0 1px rgba(209,167,153,0.6), 0 0 0 4px rgba(209,167,153,0.08), 0 24px 48px rgba(15,17,16,0.35)"
@@ -208,6 +227,9 @@ function MediaCard({ item, onClick }) {
           <img
             src={item.url}
             alt={item.title || ""}
+            loading="lazy"
+            decoding="async"
+            className="mask-reveal"
             onError={() => setImgError(true)}
             style={{
               width: "100%",
@@ -229,8 +251,8 @@ function MediaCard({ item, onClick }) {
               alignItems: "center",
               justifyContent: "center",
               background: "#F0EDE4",
-              color: "#94A3B8",
-              fontSize: "13px",
+              color: "var(--muted)",
+              fontSize: "var(--fs-sm)",
             }}
           >
             Image unavailable
@@ -239,11 +261,12 @@ function MediaCard({ item, onClick }) {
       ) : (
         /* ── VIDEO CARD — premium treatment ── */
         <div
+          className="mask-reveal"
           style={{
             width: "100%",
             height: "100%",
             position: "relative",
-            background: "#0a0b0a",
+            background: "#1a1b18",
             overflow: "hidden",
           }}
         >
@@ -265,6 +288,8 @@ function MediaCard({ item, onClick }) {
             <img
               src={item.thumbnail_url}
               alt={item.title || ""}
+              loading="lazy"
+              decoding="async"
               style={{
                 width: "100%",
                 height: "100%",
@@ -381,8 +406,8 @@ function MediaCard({ item, onClick }) {
                 alignItems: "center",
                 justifyContent: "center",
                 boxShadow: hovered
-                  ? "0 8px 32px rgba(209,167,153,0.5), 0 2px 8px rgba(0,0,0,0.4)"
-                  : "0 4px 16px rgba(0,0,0,0.5)",
+                  ? "0 8px 32px rgba(209,167,153,0.5), 0 2px 8px rgba(20,21,16,0.4)"
+                  : "0 4px 16px rgba(20,21,16,0.5)",
                 transition: "all 0.35s cubic-bezier(0.22,1,0.36,1)",
                 transform: hovered ? "scale(1.08)" : "scale(1)",
               }}
@@ -431,7 +456,7 @@ function MediaCard({ item, onClick }) {
             </svg>
             <span
               style={{
-                fontSize: "10px",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: "600",
                 color: "rgba(209,167,153,0.9)",
                 letterSpacing: "0.06em",
@@ -446,14 +471,15 @@ function MediaCard({ item, onClick }) {
       {/* Hover title overlay — for photos */}
       {item.type === "photo" && item.title && (
         <div
+          className="scrim"
           style={{
+            "--scrim": "26,27,24",
+            "--scrim-a": 0.85,
             position: "absolute",
             bottom: 0,
             left: 0,
             right: 0,
             padding: "40px 16px 16px",
-            background:
-              "linear-gradient(to top, rgba(10,11,10,0.82), transparent)",
             opacity: hovered ? 1 : 0,
             transition: "opacity 0.3s",
             zIndex: 5,
@@ -462,7 +488,7 @@ function MediaCard({ item, onClick }) {
           <p
             style={{
               color: "#F8F6ED",
-              fontSize: "12px",
+              fontSize: "var(--fs-xs)",
               fontWeight: "600",
               margin: 0,
               letterSpacing: "0.04em",
@@ -476,21 +502,22 @@ function MediaCard({ item, onClick }) {
       {/* Title overlay for video (always slightly visible) */}
       {item.type === "video" && item.title && (
         <div
+          className="scrim"
           style={{
+            "--scrim": "26,27,24",
+            "--scrim-a": 0.92,
             position: "absolute",
             bottom: 0,
             left: 0,
             right: 0,
             padding: "40px 16px 14px",
-            background:
-              "linear-gradient(to top, rgba(10,11,10,0.9) 0%, transparent 100%)",
             zIndex: 5,
           }}
         >
           <p
             style={{
               color: "rgba(248,246,237,0.82)",
-              fontSize: "11px",
+              fontSize: "var(--fs-2xs)",
               fontWeight: "600",
               margin: 0,
               letterSpacing: "0.05em",
@@ -511,7 +538,7 @@ function MediaCard({ item, onClick }) {
             left: "10px",
             padding: "3px 9px",
             borderRadius: "2px",
-            fontSize: "9px",
+            fontSize: "var(--fs-2xs)",
             fontWeight: "700",
             letterSpacing: "0.14em",
             background: "rgba(39,41,37,0.72)",
@@ -533,6 +560,7 @@ function MediaCard({ item, onClick }) {
 export default function Media() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [filter, setFilter] = useState("all"); // "all" | "photo" | "video"
   const [selected, setSelected] = useState(null);
 
@@ -549,6 +577,7 @@ export default function Media() {
       .order("created_at", { ascending: false });
 
     if (error) console.error("media fetch error:", error);
+    setLoadError(!!error);
     setItems(data || []);
     setLoading(false);
   };
@@ -576,9 +605,9 @@ export default function Media() {
         title="Our Gallery"
         subtitle="Photos and videos from our classes, events, and memorable musical moments."
         stats={[
-          { num: items.length, label: "Total Media" },
-          { num: photoCount, label: "Photos" },
-          { num: videoCount, label: "Videos" },
+          { num: loadError ? "-" : items.length, label: "Total Media" },
+          { num: loadError ? "-" : photoCount, label: "Photos" },
+          { num: loadError ? "-" : videoCount, label: "Videos" },
         ]}
       />
 
@@ -604,9 +633,9 @@ export default function Media() {
             />
             <span
               style={{
-                fontSize: "10px",
+                fontSize: "var(--fs-2xs)",
                 letterSpacing: "0.2em",
-                color: "#94A3B8",
+                color: "var(--muted)",
                 textTransform: "uppercase",
                 fontWeight: "600",
               }}
@@ -623,7 +652,13 @@ export default function Media() {
             />
           </div>
 
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: loadError ? "none" : "flex",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
             {[
               { key: "all", label: `All (${items.length})` },
               { key: "photo", label: `Photos (${photoCount})` },
@@ -631,11 +666,13 @@ export default function Media() {
             ].map((tab) => (
               <button
                 key={tab.key}
+                className="tap btn-pill"
                 onClick={() => setFilter(tab.key)}
+                aria-pressed={filter === tab.key}
                 style={{
                   padding: "8px 20px",
                   borderRadius: "2px",
-                  fontSize: "12px",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: "600",
                   letterSpacing: "0.06em",
                   border: "1px solid",
@@ -650,7 +687,7 @@ export default function Media() {
                       }
                     : {
                         background: "transparent",
-                        color: "#64748B",
+                        color: "var(--text-soft)",
                         borderColor: "rgba(39,41,37,0.2)",
                       }),
                 }}
@@ -663,7 +700,7 @@ export default function Media() {
                 onMouseLeave={(e) => {
                   if (filter !== tab.key) {
                     e.currentTarget.style.borderColor = "rgba(39,41,37,0.2)";
-                    e.currentTarget.style.color = "#64748B";
+                    e.currentTarget.style.color = "var(--text-soft)";
                   }
                 }}
               >
@@ -682,7 +719,7 @@ export default function Media() {
               style={{
                 textAlign: "center",
                 padding: "100px 0",
-                color: "#94A3B8",
+                color: "var(--muted)",
               }}
             >
               {/* Elegant loading indicator */}
@@ -706,22 +743,27 @@ export default function Media() {
                 />
                 <p
                   style={{
-                    fontSize: "13px",
+                    fontSize: "var(--fs-sm)",
                     letterSpacing: "0.1em",
                     textTransform: "uppercase",
-                    color: "#94A3B8",
+                    color: "var(--muted)",
                   }}
                 >
                   Loading gallery
                 </p>
               </div>
             </div>
+          ) : loadError ? (
+            <LoadError
+              message="Could not load the gallery. Please try again."
+              onRetry={fetchMedia}
+            />
           ) : filtered.length === 0 ? (
             <div
               style={{
                 textAlign: "center",
                 padding: "100px 24px",
-                color: "#94A3B8",
+                color: "var(--muted)",
               }}
             >
               <div
@@ -732,7 +774,7 @@ export default function Media() {
                   margin: "0 auto 24px",
                 }}
               />
-              <p style={{ fontSize: "14px", letterSpacing: "0.06em" }}>
+              <p style={{ fontSize: "var(--fs-sm)", letterSpacing: "0.06em" }}>
                 {items.length === 0
                   ? "No media published yet. Check back soon."
                   : "No items in this category."}

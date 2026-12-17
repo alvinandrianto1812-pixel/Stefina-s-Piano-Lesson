@@ -3,6 +3,8 @@ import { supabase } from "../lib/supabaseClient";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthProvider";
 import toast from "react-hot-toast";
+import { LuEye, LuEyeOff } from "react-icons/lu";
+import IconSwap from "../components/IconSwap";
 
 async function ensureUserRow(sb, { id, email }, name) {
   const payload = { id, email };
@@ -95,7 +97,7 @@ export default function Auth() {
         });
         if (error) throw error;
 
-        // ⚠️ Hanya upsert jika user langsung punya session (confirm-email OFF).
+        // Hanya upsert jika user langsung punya session (confirm-email OFF).
         if (data?.session && data?.user) {
           await ensureUserRow(supabase, data.user, form.name);
           navigate("/");
@@ -173,20 +175,20 @@ export default function Auth() {
 
   return (
     <div
-      className="brand-page min-h-[calc(100vh-4rem)] flex items-center justify-center p-6"
+      className="brand-page min-h-[calc(var(--vh-full)-4rem)] flex items-center justify-center p-6"
       style={{
         background:
           "radial-gradient(1200px 400px at 50% -10%, rgba(209,167,153,.22), transparent 60%), var(--cream)",
       }}
     >
       {/* ====== CARD ====== */}
-      <div className="w-full max-w-md rounded-2xl border border-[rgba(232,224,204,.9)] bg-white shadow-[0_12px_24px_rgba(16,24,40,.08)] overflow-hidden transition-transform duration-200 hover:-translate-y-[1px]">
+      <div className="w-full max-w-md rounded-2xl border border-[rgba(232,224,204,.9)] bg-white shadow-[0_12px_24px_rgba(39,41,37,.10)] overflow-hidden transition-transform duration-200 hover:-translate-y-[1px]">
         {/* ====== HEADER: gradient + wave + BRAND IMAGE ====== */}
         <div className="relative h-28 md:h-32 text-white flex items-center justify-center bg-gradient-to-tr from-[#272925] via-[#50553C] to-[#D1A799]">
           <img
             src="/brand/gurunada_final_light-03.png"
             alt="Gurunada"
-            className="h-8 md:h-10 w-auto drop-shadow-[0_2px_6px_rgba(0,0,0,.35)] select-none"
+            className="h-8 md:h-10 w-auto drop-shadow-[0_2px_6px_rgba(39,41,37,.45)] select-none"
             draggable={false}
           />
           <svg
@@ -260,17 +262,19 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 text-sm px-2"
+                  className="tap absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 p-2"
                   aria-label={showPassword ? "Hide Password" : "Show Password"}
                 >
-                  {showPassword ? "🙈" : "👁️"}
+                  <IconSwap on={showPassword} off={<LuEye size={18} />}>
+                    <LuEyeOff size={18} />
+                  </IconSwap>
                 </button>
               </div>
             </label>
 
             {!isSignUp && (
               <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 text-slate-700 select-none">
+                <label className="tap flex items-center gap-2 text-slate-700 select-none">
                   <input
                     type="checkbox"
                     className="rounded border-slate-300"
@@ -282,7 +286,7 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={handleForgot}
-                  className="text-olive hover:text-brick transition-colors"
+                  className="tap text-olive hover:text-brick transition-colors"
                 >
                   Forget Password?
                 </button>
@@ -304,7 +308,7 @@ export default function Auth() {
               Not receiving verification email?{" "}
               <button
                 onClick={handleResend}
-                className="text-olive hover:text-brick underline"
+                className="tap text-olive hover:text-brick underline"
               >
                 Resend
               </button>
@@ -320,7 +324,7 @@ export default function Auth() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm"
+            className="tap w-full flex items-center justify-center gap-3 border border-slate-200 rounded-xl py-2.5 px-4 text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm"
           >
             <svg viewBox="0 0 24 24" width="18" height="18">
               <path
@@ -352,7 +356,7 @@ export default function Auth() {
                 setIsSignUp(!isSignUp);
                 setNotice("");
               }}
-              className="text-olive hover:text-brick underline transition-colors font-[1000]"
+              className="tap text-olive hover:text-brick underline transition-colors font-[1000]"
             >
               {isSignUp ? "Login here" : "Sign up here"}
             </button>

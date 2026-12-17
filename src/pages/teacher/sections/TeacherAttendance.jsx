@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuLock } from "react-icons/lu";
 
 // ─── Konstanta ────────────────────────────────────────────────
 const PALETTE = {
@@ -10,19 +11,19 @@ const PALETTE = {
   white: "#FFFFFF",
   surface: "#EEEADE",
   border: "#D5D0C0",
-  success: "#4CAF50",
-  warning: "#FF9800",
-  danger: "#F44336",
-  muted: "#888880",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  danger: "var(--danger)",
+  muted: "var(--muted)",
 };
 
 const STATUS_OPTIONS = ["hadir", "izin", "sakit", "alpha"];
 
 const STATUS_CONFIG = {
-  hadir: { label: "Hadir", color: PALETTE.success, bg: "#E8F5E9" },
-  izin: { label: "Izin", color: PALETTE.warning, bg: "#FFF3E0" },
-  sakit: { label: "Sakit", color: "#2196F3", bg: "#E3F2FD" },
-  alpha: { label: "Alpha", color: PALETTE.danger, bg: "#FFEBEE" },
+  hadir: { label: "Hadir", color: PALETTE.success, bg: "var(--success-bg)" },
+  izin: { label: "Izin", color: PALETTE.warning, bg: "var(--warning-bg)" },
+  sakit: { label: "Sakit", color: "var(--info)", bg: "var(--info-bg)" },
+  alpha: { label: "Alpha", color: PALETTE.danger, bg: "var(--danger-bg)" },
 };
 
 // ─── Helper ────────────────────────────────────────────────────
@@ -156,7 +157,7 @@ export default function TeacherAttendance({ teacher, students }) {
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
             Input Absensi
           </h2>
-          <p style={{ margin: "4px 0 0", fontSize: 13, color: PALETTE.muted }}>
+          <p style={{ margin: "4px 0 0", fontSize: "var(--fs-sm)", color: PALETTE.muted }}>
             Override check-in murid · Lock H+1 jam 23:59
           </p>
         </div>
@@ -170,7 +171,7 @@ export default function TeacherAttendance({ teacher, students }) {
             borderRadius: 8,
             border: `1px solid ${PALETTE.border}`,
             background: PALETTE.white,
-            fontSize: 14,
+            fontSize: "var(--fs-sm)",
             color: PALETTE.dark,
             fontFamily: "inherit",
             cursor: "pointer",
@@ -182,7 +183,7 @@ export default function TeacherAttendance({ teacher, students }) {
       {lockPassed && (
         <div
           style={{
-            background: "#FFF3E0",
+            background: "var(--warning-bg)",
             border: `1px solid ${PALETTE.warning}`,
             borderRadius: 10,
             padding: "10px 16px",
@@ -190,11 +191,11 @@ export default function TeacherAttendance({ teacher, students }) {
             display: "flex",
             alignItems: "center",
             gap: 8,
-            fontSize: 13,
+            fontSize: "var(--fs-sm)",
           }}
         >
-          <span>🔒</span>
-          <span style={{ color: "#E65100", fontWeight: 600 }}>
+          <LuLock size={16} aria-hidden="true" style={{ color: "var(--warning)", flexShrink: 0 }} />
+          <span style={{ color: "var(--warning)", fontWeight: 600 }}>
             Absensi tanggal ini sudah terkunci (melewati {tomorrow} jam 23:59).
             Read-only.
           </span>
@@ -205,7 +206,7 @@ export default function TeacherAttendance({ teacher, students }) {
       {error && (
         <div
           style={{
-            background: "#FFEBEE",
+            background: "var(--danger-bg)",
             border: `1px solid ${PALETTE.danger}`,
             borderRadius: 10,
             padding: "10px 16px",
@@ -214,22 +215,23 @@ export default function TeacherAttendance({ teacher, students }) {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 8,
-            fontSize: 13,
+            fontSize: "var(--fs-sm)",
           }}
         >
-          <span style={{ color: PALETTE.danger }}>⚠️ {error}</span>
+          <span style={{ color: PALETTE.danger }}>{error}</span>
           <button
+        aria-label="Tutup pesan"
             onClick={() => setError(null)}
             style={{
               background: "none",
               border: "none",
               cursor: "pointer",
               color: PALETTE.danger,
-              fontSize: 16,
+              fontSize: "var(--fs-base)",
               lineHeight: 1,
             }}
           >
-            ×
+            <span aria-hidden="true">×</span>
           </button>
         </div>
       )}
@@ -252,7 +254,7 @@ export default function TeacherAttendance({ teacher, students }) {
                 borderRadius: 10,
                 padding: "10px 14px",
                 textAlign: "center",
-                border: `1px solid ${STATUS_CONFIG[s].color}22`,
+                border: `1px solid color-mix(in srgb, ${STATUS_CONFIG[s].color} 22%, transparent)`,
               }}
             >
               <div
@@ -264,7 +266,7 @@ export default function TeacherAttendance({ teacher, students }) {
               >
                 {summary[s]}
               </div>
-              <div style={{ fontSize: 12, color: PALETTE.muted, marginTop: 2 }}>
+              <div style={{ fontSize: "var(--fs-xs)", color: PALETTE.muted, marginTop: 2 }}>
                 {STATUS_CONFIG[s].label}
               </div>
             </div>
@@ -283,7 +285,7 @@ export default function TeacherAttendance({ teacher, students }) {
             >
               {students.length - totalFilled}
             </div>
-            <div style={{ fontSize: 12, color: PALETTE.muted, marginTop: 2 }}>
+            <div style={{ fontSize: "var(--fs-xs)", color: PALETTE.muted, marginTop: 2 }}>
               Belum
             </div>
           </div>
@@ -341,7 +343,7 @@ export default function TeacherAttendance({ teacher, students }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 16,
+                    fontSize: "var(--fs-base)",
                     fontWeight: 700,
                     color: PALETTE.white,
                     flexShrink: 0,
@@ -352,18 +354,18 @@ export default function TeacherAttendance({ teacher, students }) {
 
                 {/* Info */}
                 <div style={{ flex: 1, minWidth: 120 }}>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>
+                  <div style={{ fontWeight: 600, fontSize: "var(--fs-sm)" }}>
                     {student.full_name}
                   </div>
-                  <div style={{ fontSize: 12, color: PALETTE.muted }}>
+                  <div style={{ fontSize: "var(--fs-xs)", color: PALETTE.muted }}>
                     {student.instrument} · {student.level}
                     {byStudent && (
                       <span
                         style={{
                           marginLeft: 6,
-                          fontSize: 11,
-                          color: "#2196F3",
-                          background: "#E3F2FD",
+                          fontSize: "var(--fs-2xs)",
+                          color: "var(--info)",
+                          background: "var(--info-bg)",
                           padding: "1px 6px",
                           borderRadius: 4,
                         }}
@@ -389,7 +391,7 @@ export default function TeacherAttendance({ teacher, students }) {
                         style={{
                           padding: "5px 12px",
                           borderRadius: 20,
-                          fontSize: 12,
+                          fontSize: "var(--fs-xs)",
                           fontFamily: "inherit",
                           fontWeight: isActive ? 700 : 500,
                           cursor: isRowLocked ? "not-allowed" : "pointer",
@@ -408,10 +410,12 @@ export default function TeacherAttendance({ teacher, students }) {
                 {/* Lock indicator */}
                 {isRowLocked && (
                   <span
-                    style={{ fontSize: 16, flexShrink: 0 }}
+                    style={{ flexShrink: 0 }}
                     title="Terkunci"
+                    role="img"
+                    aria-label="Terkunci"
                   >
-                    🔒
+                    <LuLock size={16} aria-hidden="true" />
                   </span>
                 )}
               </div>

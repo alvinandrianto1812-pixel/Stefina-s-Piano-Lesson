@@ -1,4 +1,5 @@
 .magic-rings-container {
   width: 100%;
   height: 100%;
+  animation: stage-in 0.8s ease-out; /* loads late: ease in, do not pop */
 }

@@ -1,17 +1,18 @@
 // src/pages/student/sections/StudentDashboard.jsx
 import { useAuth } from "../../../contexts/AuthProvider";
+import { LuCalendarDays, LuChartBar, LuPiano, LuReceipt, LuUser } from "react-icons/lu";
 
 const LEVEL_LABEL = {
-  beginner: { label: "Beginner", color: "#15803d", bg: "rgba(22,163,74,0.08)" },
+  beginner: { label: "Beginner", color: "var(--success)", bg: "var(--success-bg)" },
   intermediate: {
     label: "Intermediate",
-    color: "#1e40af",
-    bg: "rgba(59,130,246,0.08)",
+    color: "var(--info)",
+    bg: "var(--info-bg)",
   },
   advanced: {
     label: "Advanced",
-    color: "#7c3aed",
-    bg: "rgba(124,58,237,0.08)",
+    color: "var(--plum)",
+    bg: "var(--plum-bg)",
   },
 };
 
@@ -35,11 +36,11 @@ function InfoCard({ icon, label, value, accent = "#272925" }) {
           height: 44,
           borderRadius: 12,
           flexShrink: 0,
-          background: `${accent}12`,
+          background: `color-mix(in srgb, ${accent} 9%, transparent)`,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: "1.3rem",
+          color: accent,
         }}
       >
         {icon}
@@ -48,9 +49,9 @@ function InfoCard({ icon, label, value, accent = "#272925" }) {
         <p
           style={{
             margin: 0,
-            fontSize: "0.65rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 700,
-            color: "#94A3B8",
+            color: "var(--muted)",
             textTransform: "uppercase",
             letterSpacing: "0.08em",
           }}
@@ -60,13 +61,13 @@ function InfoCard({ icon, label, value, accent = "#272925" }) {
         <p
           style={{
             margin: "0.15rem 0 0",
-            fontSize: "1rem",
+            fontSize: "var(--fs-base)",
             fontWeight: 700,
             color: accent,
             lineHeight: 1.3,
           }}
         >
-          {value || "—"}
+          {value || "-"}
         </p>
       </div>
     </div>
@@ -112,7 +113,7 @@ export default function StudentDashboard({ student }) {
           <p
             style={{
               margin: "0 0 0.25rem",
-              fontSize: "0.65rem",
+              fontSize: "var(--fs-2xs)",
               fontWeight: 800,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
@@ -144,10 +145,10 @@ export default function StudentDashboard({ student }) {
               style={{
                 padding: "3px 12px",
                 borderRadius: "999px",
-                fontSize: "0.72rem",
+                fontSize: "var(--fs-xs)",
                 fontWeight: 700,
-                background: level.bg,
-                color: level.label === "Beginner" ? "#F8F6ED" : level.color,
+                background: "rgba(248,246,237,0.14)", // on the dark card
+                color: "#F8F6ED",
                 border: "1px solid rgba(255,255,255,0.15)",
                 backdropFilter: "blur(4px)",
               }}
@@ -156,30 +157,30 @@ export default function StudentDashboard({ student }) {
             </span>
             {student.instrument && (
               <span
-                style={{ fontSize: "0.8rem", color: "rgba(248,246,237,0.6)" }}
+                style={{ fontSize: "var(--fs-sm)", color: "rgba(248,246,237,0.6)" }}
               >
-                🎹 {student.instrument}
+                {student.instrument}
               </span>
             )}
             {student.is_active ? (
               <span
                 style={{
-                  fontSize: "0.72rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
-                  color: "rgba(34,197,94,0.9)",
+                  color: "#B5D3B8",
                 }}
               >
-                ● Active
+                Active
               </span>
             ) : (
               <span
                 style={{
-                  fontSize: "0.72rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
-                  color: "rgba(239,68,68,0.9)",
+                  color: "#E9B3A9",
                 }}
               >
-                ● Inactive
+                Inactive
               </span>
             )}
           </div>
@@ -195,28 +196,28 @@ export default function StudentDashboard({ student }) {
         }}
       >
         <InfoCard
-          icon="🎹"
+          icon={<LuPiano size={18} aria-hidden="true" />}
           label="Instrumen"
           value={student.instrument}
           accent="#272925"
         />
         <InfoCard
-          icon="📊"
+          icon={<LuChartBar size={18} aria-hidden="true" />}
           label="Level"
           value={level.label}
           accent={level.color}
         />
         <InfoCard
-          icon="💳"
+          icon={<LuReceipt size={18} aria-hidden="true" />}
           label="Tagihan Bulanan"
           value={feeText}
-          accent="#1e40af"
+          accent="var(--info)"
         />
         <InfoCard
-          icon="📅"
+          icon={<LuCalendarDays size={18} aria-hidden="true" />}
           label="Tanggal Billing"
           value={billingText}
-          accent="#7c3aed"
+          accent="var(--plum)"
         />
       </div>
 
@@ -233,11 +234,11 @@ export default function StudentDashboard({ student }) {
         <p
           style={{
             margin: "0 0 1rem",
-            fontSize: "0.65rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 800,
             letterSpacing: "0.15em",
             textTransform: "uppercase",
-            color: "#94A3B8",
+            color: "var(--muted)",
           }}
         >
           Teacher Assigned
@@ -261,7 +262,7 @@ export default function StudentDashboard({ student }) {
                       borderRadius: "50%",
                       objectFit: "cover",
                       flexShrink: 0,
-                      border: "2px solid #E2E8F0",
+                      border: "2px solid var(--line)",
                     }}
                   />
                 ) : (
@@ -274,11 +275,11 @@ export default function StudentDashboard({ student }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: "1.4rem",
+                      color: "#F8F6ED",
                       flexShrink: 0,
                     }}
                   >
-                    👩‍🏫
+                    <LuUser size={24} aria-hidden="true" />
                   </div>
                 )}
                 <div>
@@ -286,7 +287,7 @@ export default function StudentDashboard({ student }) {
                     style={{
                       margin: 0,
                       fontWeight: 700,
-                      fontSize: "1rem",
+                      fontSize: "var(--fs-base)",
                       color: "#272925",
                     }}
                   >
@@ -296,11 +297,11 @@ export default function StudentDashboard({ student }) {
                     <p
                       style={{
                         margin: "0.2rem 0 0",
-                        fontSize: "0.8rem",
-                        color: "#64748B",
+                        fontSize: "var(--fs-sm)",
+                        color: "var(--muted)",
                       }}
                     >
-                      🎵 {t.instrument}
+                      {t.instrument}
                     </p>
                   )}
                 </div>
@@ -312,12 +313,12 @@ export default function StudentDashboard({ student }) {
             style={{
               padding: "1rem",
               borderRadius: 12,
-              background: "#F8FAFC",
-              border: "1px dashed #CBD5E1",
+              background: "var(--surface-soft)",
+              border: "1px dashed var(--line)",
               textAlign: "center",
             }}
           >
-            <p style={{ margin: 0, color: "#94A3B8", fontSize: "0.85rem" }}>
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: "var(--fs-sm)" }}>
               Belum ada teacher yang di-assign. Hubungi admin untuk informasi
               lebih lanjut.
             </p>
@@ -325,101 +326,30 @@ export default function StudentDashboard({ student }) {
         )}
       </div>
 
-      {/* Profile detail */}
-      <div
-        style={{
-          background: "#fff",
-          borderRadius: 20,
-          padding: "1.5rem",
-          border: "1px solid rgba(39,41,37,0.07)",
-          boxShadow: "0 2px 8px rgba(39,41,37,0.05)",
-        }}
-      >
-        <p
-          style={{
-            margin: "0 0 1rem",
-            fontSize: "0.65rem",
-            fontWeight: 800,
-            letterSpacing: "0.15em",
-            textTransform: "uppercase",
-            color: "#94A3B8",
-          }}
-        >
-          Data Profil
-        </p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: "1rem",
-          }}
-        >
-          {[
-            { label: "Email", value: student.email },
-            { label: "No. WhatsApp", value: student.phone },
-            { label: "Nama Orang Tua", value: student.parent_name },
-            { label: "No. WA Orang Tua", value: student.parent_phone },
-            {
-              label: "Bergabung",
-              value: student.joined_at
-                ? new Date(student.joined_at).toLocaleDateString("id-ID", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })
-                : null,
-            },
-          ].map((item) => (
-            <div key={item.label}>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "0.72rem",
-                  fontWeight: 600,
-                  color: "#94A3B8",
-                }}
-              >
-                {item.label}
-              </p>
-              <p
-                style={{
-                  margin: "0.2rem 0 0",
-                  fontSize: "0.9rem",
-                  color: item.value ? "#272925" : "#CBD5E1",
-                  fontWeight: item.value ? 500 : 400,
-                }}
-              >
-                {item.value || "Belum diisi"}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Notes dari admin */}
       {student.notes && (
         <div
           style={{
-            background: "rgba(234,179,8,0.06)",
+            background: "var(--warning-bg)",
             borderRadius: 16,
             padding: "1.25rem 1.5rem",
-            border: "1px solid rgba(234,179,8,0.2)",
+            border: "1px solid var(--warning-line)",
           }}
         >
           <p
             style={{
               margin: "0 0 0.5rem",
-              fontSize: "0.72rem",
+              fontSize: "var(--fs-xs)",
               fontWeight: 700,
-              color: "#92400e",
+              color: "var(--warning)",
             }}
           >
-            📌 Catatan dari Admin
+            Catatan dari Admin
           </p>
           <p
             style={{
               margin: 0,
-              fontSize: "0.9rem",
+              fontSize: "var(--fs-base)",
               color: "#272925",
               lineHeight: 1.7,
             }}

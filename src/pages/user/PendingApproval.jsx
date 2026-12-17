@@ -5,7 +5,7 @@ export default function PendingApproval() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -15,7 +15,7 @@ export default function PendingApproval() {
       }}
     >
       <h2 style={{ marginBottom: "1rem" }}>Pendaftaran Sedang Diproses</h2>
-      <p style={{ color: "#64748B", textAlign: "center", maxWidth: "400px" }}>
+      <p style={{ color: "var(--text-soft)", textAlign: "center", maxWidth: "400px" }}>
         Terima kasih telah mendaftar! Admin kami sedang memverifikasi data kamu.
         Kamu akan mendapat notifikasi setelah akun diaktifkan.
       </p>
@@ -24,7 +24,7 @@ export default function PendingApproval() {
         style={{
           marginTop: "2rem",
           padding: "0.5rem 1.5rem",
-          background: "#94A3B8",
+          background: "var(--muted)",
           color: "white",
           border: "none",
           borderRadius: "8px",

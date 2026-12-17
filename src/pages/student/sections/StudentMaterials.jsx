@@ -1,37 +1,38 @@
 // src/pages/student/sections/StudentMaterials.jsx
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuExternalLink, LuFileAudio, LuFileText, LuImage, LuLink, LuUser, LuVideo } from "react-icons/lu";
 
 const TYPE_CONFIG = {
   document: {
-    icon: "📄",
+    icon: <LuFileText size={16} aria-hidden="true" />,
     label: "Document",
-    color: "#1e40af",
-    bg: "rgba(59,130,246,0.08)",
+    color: "var(--info)",
+    bg: "var(--info-bg)",
   },
   video: {
-    icon: "🎬",
+    icon: <LuVideo size={16} aria-hidden="true" />,
     label: "Video",
-    color: "#7c3aed",
-    bg: "rgba(124,58,237,0.08)",
+    color: "var(--plum)",
+    bg: "var(--plum-bg)",
   },
   audio: {
-    icon: "🎵",
+    icon: <LuFileAudio size={16} aria-hidden="true" />,
     label: "Audio",
-    color: "#15803d",
-    bg: "rgba(22,163,74,0.08)",
+    color: "var(--success)",
+    bg: "var(--success-bg)",
   },
   link: {
-    icon: "🔗",
+    icon: <LuLink size={16} aria-hidden="true" />,
     label: "Link",
-    color: "#92400e",
-    bg: "rgba(234,179,8,0.08)",
+    color: "var(--warning)",
+    bg: "var(--warning-bg)",
   },
   image: {
-    icon: "🖼️",
+    icon: <LuImage size={16} aria-hidden="true" />,
     label: "Image",
-    color: "#DC2626",
-    bg: "rgba(220,38,38,0.08)",
+    color: "var(--danger)",
+    bg: "var(--danger-bg)",
   },
 };
 
@@ -135,16 +136,16 @@ export default function StudentMaterials({ student }) {
         <p
           style={{
             margin: "0 0 0.25rem",
-            fontSize: "0.65rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 800,
             letterSpacing: "0.15em",
             textTransform: "uppercase",
-            color: "#94A3B8",
+            color: "var(--muted)",
           }}
         >
           Materi Belajar
         </p>
-        <p style={{ margin: 0, fontSize: "0.85rem", color: "#64748B" }}>
+        <p style={{ margin: 0, fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
           Materi yang diberikan teacher untukmu. Klik untuk membuka atau
           mengunduh.
         </p>
@@ -162,11 +163,11 @@ export default function StudentMaterials({ student }) {
         >
           <span
             style={{
-              fontSize: "0.65rem",
+              fontSize: "var(--fs-2xs)",
               fontWeight: 800,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "#94A3B8",
+              color: "var(--muted)",
             }}
           >
             Guru:
@@ -182,11 +183,11 @@ export default function StudentMaterials({ student }) {
                 padding: "0.4rem 1rem",
                 borderRadius: "999px",
                 border: "2px solid",
-                borderColor: selectedTeacherId === t.id ? "#50553C" : "#E2E8F0",
+                borderColor: selectedTeacherId === t.id ? "#50553C" : "var(--line)",
                 background: selectedTeacherId === t.id ? "#50553C" : "#fff",
-                color: selectedTeacherId === t.id ? "#F8F6ED" : "#64748B",
+                color: selectedTeacherId === t.id ? "#F8F6ED" : "var(--muted)",
                 fontWeight: 700,
-                fontSize: "0.78rem",
+                fontSize: "var(--fs-xs)",
                 cursor: "pointer",
                 transition: "all 0.15s",
               }}
@@ -204,13 +205,13 @@ export default function StudentMaterials({ student }) {
           style={{
             padding: "0.4rem 1rem",
             borderRadius: "999px",
-            fontSize: "0.75rem",
+            fontSize: "var(--fs-xs)",
             fontWeight: 700,
             border: "none",
             cursor: "pointer",
             fontFamily: "inherit",
-            background: filterType === "all" ? "#272925" : "#F1F5F9",
-            color: filterType === "all" ? "#F8F6ED" : "#64748B",
+            background: filterType === "all" ? "#272925" : "var(--surface-soft)",
+            color: filterType === "all" ? "#F8F6ED" : "var(--muted)",
             transition: "all 0.2s",
           }}
         >
@@ -231,13 +232,16 @@ export default function StudentMaterials({ student }) {
               style={{
                 padding: "0.4rem 1rem",
                 borderRadius: "999px",
-                fontSize: "0.75rem",
+                fontSize: "var(--fs-xs)",
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
                 fontFamily: "inherit",
-                background: filterType === key ? cfg.color : "#F1F5F9",
-                color: filterType === key ? "#fff" : "#64748B",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+                background: filterType === key ? cfg.color : "var(--surface-soft)",
+                color: filterType === key ? "#fff" : "var(--muted)",
                 transition: "all 0.2s",
               }}
             >
@@ -249,7 +253,7 @@ export default function StudentMaterials({ student }) {
 
       {/* Materials grid */}
       {loading ? (
-        <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
+        <div style={{ padding: "3rem", textAlign: "center", color: "var(--muted)" }}>
           Memuat materi…
         </div>
       ) : filtered.length === 0 ? (
@@ -262,8 +266,7 @@ export default function StudentMaterials({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📚</p>
-          <p style={{ color: "#94A3B8", margin: 0 }}>
+          <p style={{ color: "var(--muted)", margin: 0 }}>
             {materials.length === 0
               ? "Belum ada materi dari teacher."
               : "Tidak ada materi dengan filter ini."}
@@ -318,7 +321,7 @@ export default function StudentMaterials({ student }) {
                       right: 12,
                       padding: "2px 8px",
                       borderRadius: "999px",
-                      fontSize: "0.62rem",
+                      fontSize: "var(--fs-2xs)",
                       fontWeight: 700,
                       background: "rgba(80,85,60,0.08)",
                       color: "#50553C",
@@ -337,7 +340,7 @@ export default function StudentMaterials({ student }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: "1.5rem",
+                    fontSize: "var(--fs-title)",
                     marginBottom: "0.85rem",
                   }}
                 >
@@ -348,7 +351,7 @@ export default function StudentMaterials({ student }) {
                   style={{
                     margin: "0 0 0.35rem",
                     fontWeight: 700,
-                    fontSize: "0.95rem",
+                    fontSize: "var(--fs-base)",
                     color: "#272925",
                     lineHeight: 1.3,
                   }}
@@ -359,8 +362,8 @@ export default function StudentMaterials({ student }) {
                   <p
                     style={{
                       margin: "0 0 0.75rem",
-                      fontSize: "0.8rem",
-                      color: "#64748B",
+                      fontSize: "var(--fs-sm)",
+                      color: "var(--muted)",
                       lineHeight: 1.6,
                       overflow: "hidden",
                       display: "-webkit-box",
@@ -379,7 +382,7 @@ export default function StudentMaterials({ student }) {
                     justifyContent: "space-between",
                     marginTop: "0.75rem",
                     paddingTop: "0.75rem",
-                    borderTop: "1px solid #F1F5F9",
+                    borderTop: "1px solid var(--surface-soft)",
                   }}
                 >
                   <div
@@ -410,13 +413,13 @@ export default function StudentMaterials({ student }) {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontSize: "0.6rem",
+                          color: "#F8F6ED",
                         }}
                       >
-                        👩‍🏫
+                        <LuUser size={12} aria-hidden="true" />
                       </div>
                     )}
-                    <span style={{ fontSize: "0.72rem", color: "#94A3B8" }}>
+                    <span style={{ fontSize: "var(--fs-xs)", color: "var(--muted)" }}>
                       {material.teacher?.name}
                     </span>
                   </div>
@@ -424,7 +427,7 @@ export default function StudentMaterials({ student }) {
                     style={{
                       padding: "2px 8px",
                       borderRadius: "999px",
-                      fontSize: "0.65rem",
+                      fontSize: "var(--fs-2xs)",
                       fontWeight: 700,
                       background: cfg.bg,
                       color: cfg.color,
@@ -442,12 +445,12 @@ export default function StudentMaterials({ student }) {
                       alignItems: "center",
                       gap: "4px",
                       color: "#50553C",
-                      fontSize: "0.75rem",
+                      fontSize: "var(--fs-xs)",
                       fontWeight: 600,
                     }}
                   >
                     <span>Buka materi</span>
-                    <span>↗</span>
+                    <LuExternalLink size={14} aria-hidden="true" />
                   </div>
                 )}
               </div>

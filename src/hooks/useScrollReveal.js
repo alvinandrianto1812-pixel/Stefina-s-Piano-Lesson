@@ -17,6 +17,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { playIfStuck, prefersReducedMotion } from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,7 +33,7 @@ export default function useScrollReveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || prefersReducedMotion()) return;
 
     // Determine targets - if stagger > 0, animate direct children
     const targets = stagger > 0 ? Array.from(el.children) : el;
@@ -58,10 +59,14 @@ export default function useScrollReveal({
       },
     });
 
+    const stopGuard = playIfStuck(el, anim);
+
     return () => {
+      stopGuard();
       anim.scrollTrigger?.kill();
       anim.kill();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // run once on mount
 
   return ref;

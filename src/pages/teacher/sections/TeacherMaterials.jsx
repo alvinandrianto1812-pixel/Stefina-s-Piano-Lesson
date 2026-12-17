@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuFileAudio, LuFileText, LuImage, LuLink, LuPaperclip, LuPencil, LuTrash2, LuVideo } from "react-icons/lu";
 import Modal from "../../../components/Modal";
 
 const selectStyle = {
@@ -7,7 +8,7 @@ const selectStyle = {
   borderRadius: 8,
   border: `1px solid #D5D0C0`,
   background: "#fff",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   color: "#272925",
   fontFamily: "inherit",
   cursor: "pointer",
@@ -18,7 +19,7 @@ const inputStyle = {
   borderRadius: 8,
   border: `1px solid #D5D0C0`,
   background: "#fff",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   color: "#272925",
   fontFamily: "inherit",
   boxSizing: "border-box",
@@ -31,7 +32,7 @@ const btnPrimary = {
   cursor: "pointer",
   background: "linear-gradient(135deg, #272925, #50553C)",
   color: "#F8F6ED",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   fontWeight: 700,
   fontFamily: "inherit",
 };
@@ -41,7 +42,7 @@ const btnSecondary = {
   border: `1px solid #D5D0C0`,
   background: "#fff",
   color: "#272925",
-  fontSize: 13,
+  fontSize: "var(--fs-sm)",
   fontWeight: 600,
   cursor: "pointer",
   fontFamily: "inherit",
@@ -50,7 +51,7 @@ const btnIcon = {
   background: "none",
   border: "none",
   cursor: "pointer",
-  fontSize: 16,
+  fontSize: "var(--fs-base)",
   padding: "4px 6px",
   borderRadius: 6,
   lineHeight: 1,
@@ -64,7 +65,7 @@ const cardStyle = {
 };
 const labelStyle = {
   display: "block",
-  fontSize: 12,
+  fontSize: "var(--fs-xs)",
   fontWeight: 700,
   color: "#50553C",
   marginBottom: 4,
@@ -72,7 +73,7 @@ const labelStyle = {
   letterSpacing: "0.05em",
 };
 const badge = (bg, color) => ({
-  fontSize: 11,
+  fontSize: "var(--fs-2xs)",
   fontWeight: 600,
   padding: "2px 8px",
   borderRadius: 20,
@@ -84,36 +85,37 @@ function ErrorBanner({ msg, onClose }) {
   return (
     <div
       style={{
-        background: "#FFEBEE",
-        border: "1px solid #F44336",
+        background: "var(--danger-bg)",
+        border: "1px solid var(--danger)",
         borderRadius: 10,
         padding: "10px 16px",
         marginBottom: 16,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        fontSize: 13,
+        fontSize: "var(--fs-sm)",
       }}
     >
-      <span style={{ color: "#F44336" }}>⚠️ {msg}</span>
+      <span style={{ color: "var(--danger)" }}>{msg}</span>
       <button
+        aria-label="Tutup pesan"
         onClick={onClose}
         style={{
           background: "none",
           border: "none",
           cursor: "pointer",
-          color: "#F44336",
-          fontSize: 16,
+          color: "var(--danger)",
+          fontSize: "var(--fs-base)",
         }}
       >
-        ×
+        <span aria-hidden="true">×</span>
       </button>
     </div>
   );
 }
 function Loader() {
   return (
-    <div style={{ textAlign: "center", padding: 40, color: "#888880" }}>
+    <div style={{ textAlign: "center", padding: 40, color: "var(--muted)" }}>
       Memuat data...
     </div>
   );
@@ -126,10 +128,9 @@ function Empty({ label }) {
         borderRadius: 12,
         padding: 32,
         textAlign: "center",
-        color: "#888880",
+        color: "var(--muted)",
       }}
     >
-      <div style={{ fontSize: "2rem", marginBottom: 8 }}>📭</div>
       <p style={{ margin: 0, fontWeight: 600 }}>{label}</p>
     </div>
   );
@@ -143,24 +144,24 @@ const P = {
   white: "#FFFFFF",
   surface: "#EEEADE",
   border: "#D5D0C0",
-  muted: "#888880",
-  danger: "#F44336",
+  muted: "var(--muted)",
+  danger: "var(--danger)",
 };
 
 const MATERIAL_TYPES = [
-  { value: "document", label: "📄 PDF / Dokumen", accept: ".pdf,.doc,.docx" },
-  { value: "video", label: "🎬 Video", accept: "video/*" },
-  { value: "audio", label: "🎵 Audio", accept: "audio/*" },
-  { value: "image", label: "🖼️ Gambar", accept: "image/*" },
-  { value: "link", label: "🔗 Link Eksternal", accept: null },
+  { value: "document", label: "PDF / Dokumen", accept: ".pdf,.doc,.docx" },
+  { value: "video", label: "Video", accept: "video/*" },
+  { value: "audio", label: "Audio", accept: "audio/*" },
+  { value: "image", label: "Gambar", accept: "image/*" },
+  { value: "link", label: "Link Eksternal", accept: null },
 ];
 
 const TYPE_ICON = {
-  document: "📄",
-  video: "🎬",
-  audio: "🎵",
-  image: "🖼️",
-  link: "🔗",
+  document: <LuFileText size={20} aria-hidden="true" />,
+  video: <LuVideo size={20} aria-hidden="true" />,
+  audio: <LuFileAudio size={20} aria-hidden="true" />,
+  image: <LuImage size={20} aria-hidden="true" />,
+  link: <LuLink size={20} aria-hidden="true" />,
 };
 
 const ALLOWED_TYPES = [
@@ -461,7 +462,7 @@ export default function TeacherMaterials({ teacher, students }) {
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
             Materi Belajar
           </h2>
-          <p style={{ margin: "4px 0 0", fontSize: 13, color: P.muted }}>
+          <p style={{ margin: "4px 0 0", fontSize: "var(--fs-sm)", color: P.muted }}>
             Upload file atau link untuk murid
           </p>
         </div>
@@ -502,7 +503,7 @@ export default function TeacherMaterials({ teacher, students }) {
       {/* FORM MODAL — upload baru */}
       {showForm && (
         <Modal maxWidth={500} onClose={() => setShowForm(false)}>
-          <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
+          <h3 style={{ margin: "0 0 1rem", fontSize: "var(--fs-base)", fontWeight: 700 }}>
             Upload Materi Baru
           </h3>
 
@@ -537,7 +538,7 @@ export default function TeacherMaterials({ teacher, students }) {
                 style={{
                   padding: "5px 10px",
                   borderRadius: 8,
-                  fontSize: 12,
+                  fontSize: "var(--fs-xs)",
                   border: "1.5px solid",
                   cursor: "pointer",
                   fontFamily: "inherit",
@@ -582,11 +583,11 @@ export default function TeacherMaterials({ teacher, students }) {
                 <p
                   style={{
                     margin: "-8px 0 12px",
-                    fontSize: 12,
+                    fontSize: "var(--fs-xs)",
                     color: P.muted,
                   }}
                 >
-                  📎 {form.file.name}
+                  {form.file.name}
                 </p>
               )}
             </>
@@ -623,12 +624,12 @@ export default function TeacherMaterials({ teacher, students }) {
             <p
               style={{
                 margin: "0 0 12px",
-                fontSize: 13,
+                fontSize: "var(--fs-sm)",
                 color: P.olive,
                 fontWeight: 600,
               }}
             >
-              ⏳ {uploadProgress}
+              {uploadProgress}
             </p>
           )}
 
@@ -664,7 +665,7 @@ export default function TeacherMaterials({ teacher, students }) {
             setEditForm(null);
           }}
         >
-          <h3 style={{ margin: "0 0 1rem", fontSize: 16, fontWeight: 700 }}>
+          <h3 style={{ margin: "0 0 1rem", fontSize: "var(--fs-base)", fontWeight: 700 }}>
             Edit Materi
           </h3>
 
@@ -733,9 +734,9 @@ export default function TeacherMaterials({ teacher, students }) {
                 }
                 style={{ ...inputStyle, padding: "8px", marginBottom: 4 }}
               />
-              <p style={{ margin: "0 0 12px", fontSize: 11, color: P.muted }}>
+              <p style={{ margin: "0 0 12px", fontSize: "var(--fs-2xs)", color: P.muted }}>
                 {editForm.file
-                  ? `📎 File baru: ${editForm.file.name}`
+                  ? `File baru: ${editForm.file.name}`
                   : "Kosongkan jika tidak ingin mengganti file"}
               </p>
             </>
@@ -745,12 +746,12 @@ export default function TeacherMaterials({ teacher, students }) {
             <p
               style={{
                 margin: "0 0 12px",
-                fontSize: 13,
+                fontSize: "var(--fs-sm)",
                 color: P.olive,
                 fontWeight: 600,
               }}
             >
-              ⏳ {uploadProgress}
+              {uploadProgress}
             </p>
           )}
 
@@ -826,23 +827,23 @@ export default function TeacherMaterials({ teacher, students }) {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 22 }}>
-                    {TYPE_ICON[m.material_type] ?? "📎"}
+                  <span style={{ color: P.olive, flexShrink: 0 }}>
+                    {TYPE_ICON[m.material_type] ?? <LuPaperclip size={20} aria-hidden="true" />}
                   </span>
                   <div>
                     <p
                       style={{
                         margin: 0,
                         fontWeight: 700,
-                        fontSize: 14,
+                        fontSize: "var(--fs-sm)",
                         color: P.dark,
                       }}
                     >
                       {m.title}
                     </p>
-                    <p style={{ margin: 0, fontSize: 11, color: P.muted }}>
+                    <p style={{ margin: 0, fontSize: "var(--fs-2xs)", color: P.muted }}>
                       {m.students?.full_name ?? "Semua murid"}
-                      {m.is_public && " · 🌐 Publik"}
+                      {m.is_public && " · Publik"}
                     </p>
                   </div>
                 </div>
@@ -852,8 +853,9 @@ export default function TeacherMaterials({ teacher, students }) {
                     onClick={() => openEdit(m)}
                     style={{ ...btnIcon, color: P.olive }}
                     title="Edit materi"
+                    aria-label="Edit materi"
                   >
-                    ✏️
+                    <LuPencil size={16} aria-hidden="true" />
                   </button>
                   <button
                     onClick={() =>
@@ -861,8 +863,9 @@ export default function TeacherMaterials({ teacher, students }) {
                     }
                     style={{ ...btnIcon, color: P.danger }}
                     title="Hapus materi"
+                    aria-label="Hapus materi"
                   >
-                    🗑️
+                    <LuTrash2 size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -871,7 +874,7 @@ export default function TeacherMaterials({ teacher, students }) {
                 <p
                   style={{
                     margin: 0,
-                    fontSize: 12,
+                    fontSize: "var(--fs-xs)",
                     color: P.muted,
                     lineHeight: 1.5,
                   }}
@@ -896,7 +899,7 @@ export default function TeacherMaterials({ teacher, students }) {
                     style={{
                       ...btnPrimary,
                       textDecoration: "none",
-                      fontSize: 12,
+                      fontSize: "var(--fs-xs)",
                       padding: "5px 14px",
                     }}
                   >

@@ -13,8 +13,8 @@
   will-change: opacity, transform;
 }
 
-/* Non-breaking space for actual spaces */
-.scroll-float-char--space {
+/* A word never splits across lines */
+.scroll-float-word {
   display: inline-block;
-  width: 0.3em;
+  white-space: nowrap;
 }

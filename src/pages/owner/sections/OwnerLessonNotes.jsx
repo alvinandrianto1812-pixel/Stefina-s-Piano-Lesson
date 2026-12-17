@@ -8,10 +8,10 @@ const fmtDate = (d) =>
   });
 
 const MOOD_CONFIG = {
-  semangat:  { label: "😄 Semangat",  color: "#15803d", bg: "rgba(22,163,74,0.08)" },
-  normal:    { label: "😐 Normal",    color: "#64748B", bg: "rgba(100,116,139,0.08)" },
-  lesu:      { label: "😔 Lesu",      color: "#92400e", bg: "rgba(234,179,8,0.08)" },
-  frustrasi: { label: "😤 Frustrasi", color: "#DC2626", bg: "rgba(220,38,38,0.08)" },
+  semangat:  { label: "Semangat",  color: "var(--success)", bg: "var(--success-bg)" },
+  normal:    { label: "Normal",    color: "var(--muted)", bg: "rgba(100,116,139,0.08)" },
+  lesu:      { label: "Lesu",      color: "var(--warning)", bg: "var(--warning-bg)" },
+  frustrasi: { label: "Frustrasi", color: "var(--danger)", bg: "var(--danger-bg)" },
 };
 
 export default function OwnerLessonNotes() {
@@ -93,9 +93,9 @@ export default function OwnerLessonNotes() {
               onClick={() => setSelectedTeacher("all")}
               style={{
                 padding: "0.4rem 0.9rem", borderRadius: 999,
-                fontSize: "0.75rem", fontWeight: 700, border: "none", cursor: "pointer",
-                background: selectedTeacher === "all" ? "#272925" : "#F1F5F9",
-                color: selectedTeacher === "all" ? "#F8F6ED" : "#64748B",
+                fontSize: "var(--fs-xs)", fontWeight: 700, border: "none", cursor: "pointer",
+                background: selectedTeacher === "all" ? "#272925" : "var(--surface-soft)",
+                color: selectedTeacher === "all" ? "#F8F6ED" : "var(--muted)",
               }}
             >
               Semua Guru
@@ -106,9 +106,9 @@ export default function OwnerLessonNotes() {
                 onClick={() => setSelectedTeacher(t.id)}
                 style={{
                   padding: "0.4rem 0.9rem", borderRadius: 999,
-                  fontSize: "0.75rem", fontWeight: 700, border: "none", cursor: "pointer",
-                  background: selectedTeacher === t.id ? "#272925" : "#F1F5F9",
-                  color: selectedTeacher === t.id ? "#F8F6ED" : "#64748B",
+                  fontSize: "var(--fs-xs)", fontWeight: 700, border: "none", cursor: "pointer",
+                  background: selectedTeacher === t.id ? "#272925" : "var(--surface-soft)",
+                  color: selectedTeacher === t.id ? "#F8F6ED" : "var(--muted)",
                 }}
               >
                 {t.name}
@@ -120,10 +120,10 @@ export default function OwnerLessonNotes() {
 
       {/* Count */}
       {!loading && (
-        <p style={{ fontSize: "0.8rem", color: "#64748B", margin: 0 }}>
+        <p style={{ fontSize: "var(--fs-sm)", color: "var(--muted)", margin: 0 }}>
           {filtered.length} catatan ditemukan
           {selectedTeacher !== "all" &&
-            ` — ${teachers.find((t) => t.id === selectedTeacher)?.name}`}
+            ` - ${teachers.find((t) => t.id === selectedTeacher)?.name}`}
         </p>
       )}
 
@@ -138,8 +138,7 @@ export default function OwnerLessonNotes() {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📝</p>
-          <p style={{ color: "#94A3B8", margin: 0 }}>Belum ada lesson notes di bulan ini.</p>
+          <p style={{ color: "var(--muted)", margin: 0 }}>Belum ada lesson notes di bulan ini.</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -162,15 +161,15 @@ export default function OwnerLessonNotes() {
                     display: "flex", alignItems: "center",
                     justifyContent: "space-between",
                     flexWrap: "wrap", gap: "0.5rem",
-                    borderBottom: "1px solid #F1F5F9",
+                    borderBottom: "1px solid var(--surface-soft)",
                   }}
                 >
                   <div>
-                    <p style={{ margin: 0, fontWeight: 700, fontSize: "0.9rem", color: "#272925" }}>
-                      {note.students?.full_name || "—"}
+                    <p style={{ margin: 0, fontWeight: 700, fontSize: "var(--fs-base)", color: "#272925" }}>
+                      {note.students?.full_name || "-"}
                     </p>
-                    <p style={{ margin: "0.1rem 0 0", fontSize: "0.73rem", color: "#64748B" }}>
-                      Guru: {note.teachers?.name || "—"}
+                    <p style={{ margin: "0.1rem 0 0", fontSize: "var(--fs-xs)", color: "var(--muted)" }}>
+                      Guru: {note.teachers?.name || "-"}
                       {note.instrument && ` · ${note.instrument}`}
                       {note.duration_minutes && ` · ${note.duration_minutes} menit`}
                     </p>
@@ -180,14 +179,14 @@ export default function OwnerLessonNotes() {
                       <span
                         style={{
                           padding: "3px 10px", borderRadius: 999,
-                          fontSize: "0.68rem", fontWeight: 700,
+                          fontSize: "var(--fs-2xs)", fontWeight: 700,
                           background: mood.bg, color: mood.color,
                         }}
                       >
                         {mood.label}
                       </span>
                     )}
-                    <span style={{ fontSize: "0.72rem", color: "#94A3B8" }}>
+                    <span style={{ fontSize: "var(--fs-xs)", color: "var(--muted)" }}>
                       {fmtDate(note.lesson_date)}
                     </span>
                   </div>
@@ -204,30 +203,30 @@ export default function OwnerLessonNotes() {
                 >
                   {note.material_covered && (
                     <div>
-                      <p style={{ margin: "0 0 0.2rem", fontSize: "0.65rem", fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                      <p style={{ margin: "0 0 0.2rem", fontSize: "var(--fs-2xs)", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                         Materi
                       </p>
-                      <p style={{ margin: 0, fontSize: "0.82rem", color: "#272925" }}>
+                      <p style={{ margin: 0, fontSize: "var(--fs-sm)", color: "#272925" }}>
                         {note.material_covered}
                       </p>
                     </div>
                   )}
                   {note.homework && (
                     <div>
-                      <p style={{ margin: "0 0 0.2rem", fontSize: "0.65rem", fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                      <p style={{ margin: "0 0 0.2rem", fontSize: "var(--fs-2xs)", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                         PR / Latihan
                       </p>
-                      <p style={{ margin: 0, fontSize: "0.82rem", color: "#272925" }}>
+                      <p style={{ margin: 0, fontSize: "var(--fs-sm)", color: "#272925" }}>
                         {note.homework}
                       </p>
                     </div>
                   )}
                   {note.notes && (
                     <div>
-                      <p style={{ margin: "0 0 0.2rem", fontSize: "0.65rem", fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                      <p style={{ margin: "0 0 0.2rem", fontSize: "var(--fs-2xs)", fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                         Catatan
                       </p>
-                      <p style={{ margin: 0, fontSize: "0.82rem", color: "#272925" }}>
+                      <p style={{ margin: 0, fontSize: "var(--fs-sm)", color: "#272925" }}>
                         {note.notes}
                       </p>
                     </div>

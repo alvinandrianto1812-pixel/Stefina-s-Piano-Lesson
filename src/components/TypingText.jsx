@@ -1,5 +1,6 @@
 // src/components/TypingText.jsx
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "../lib/motion";
 
 /**
  * Props:
@@ -16,11 +17,13 @@ export default function TypingText({
   pause = 1200,
   className = "",
 }) {
+  const [reduced] = useState(prefersReducedMotion);
   const [index, setIndex] = useState(0);  // index kata
   const [text, setText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (reduced) return;
     const full = words[index % words.length];
     let t;
 
@@ -41,16 +44,19 @@ export default function TypingText({
       }
     }
     return () => clearTimeout(t);
-  }, [text, deleting, index, words, speed, deleteSpeed, pause]);
+  }, [reduced, text, deleting, index, words, speed, deleteSpeed, pause]);
 
   return (
-    <span className={`relative ${className}`} aria-live="polite">
+    <span className={`relative ${className}`}>
+      {/* pembaca layar mendapat daftar kata, bukan huruf demi huruf */}
+      <span className="sr-only">{words.join(", ")}</span>
+      <span aria-hidden="true">
       {/* teks dengan warna brand brick */}
       <span style={{ color: 'var(--brick)' }}>
-        {text}
+        {reduced ? words[0] : text}
       </span>
       {/* kursor berkedip - warna blush */}
-      <span
+      {!reduced && <span
         style={{
           display: 'inline-block',
           width: '2px',
@@ -60,7 +66,8 @@ export default function TypingText({
           background: 'var(--blush)',
           animation: 'typing-blink 0.9s step-end infinite',
         }}
-      />
+      />}
+      </span>
     </span>
   );
 }

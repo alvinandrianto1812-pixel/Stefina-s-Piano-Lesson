@@ -2,10 +2,12 @@
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
-import MagicRings from "../../components/MagicRings";
+import MagicRings from "../../components/LazyMagicRings";
 import useScrollReveal from "../../hooks/useScrollReveal";
+import { LuCalendarDays, LuTimer } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import use3DTilt from "../../hooks/use3DTilt";
+import { useAuth } from "../../contexts/AuthProvider";
 
 /* ─── Data ──────────────────────────────────────────────── */
 const INSTRUMENTS = [
@@ -71,7 +73,7 @@ function LessonCard({ lt }) {
         background: "#fff",
         boxShadow: lt.highlight
           ? "0 12px 40px rgba(39,41,37,0.16)"
-          : "0 4px 20px rgba(39,41,37,0.07)",
+          : "var(--shadow-card)",
         display: "flex",
         flexDirection: "column",
         willChange: "transform",
@@ -110,8 +112,8 @@ function LessonCard({ lt }) {
       >
         <h3
           style={{
-            fontSize: "0.95rem",
-            fontWeight: 700,
+            fontSize: "var(--fs-base)",
+            fontWeight: 400,
             color: lt.highlight ? "var(--cream)" : "var(--charcoal)",
             margin: 0,
           }}
@@ -120,7 +122,7 @@ function LessonCard({ lt }) {
         </h3>
         <span
           style={{
-            fontSize: "0.62rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 800,
             letterSpacing: "0.08em",
             padding: "3px 10px",
@@ -152,8 +154,8 @@ function LessonCard({ lt }) {
       >
         {/* Freq + Duration rows */}
         {[
-          { icon: "📅", label: "Frequency", value: lt.freq },
-          { icon: "⏱", label: "Duration", value: lt.duration },
+          { icon: LuCalendarDays, label: "Frequency", value: lt.freq },
+          { icon: LuTimer, label: "Duration", value: lt.duration },
         ].map((row) => (
           <div
             key={row.label}
@@ -170,16 +172,16 @@ function LessonCard({ lt }) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "1rem",
+                color: "var(--blush)",
               }}
             >
-              {row.icon}
+              <row.icon size={18} strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
               <p
                 style={{
-                  fontSize: "0.62rem",
-                  color: "#94A3B8",
+                  fontSize: "var(--fs-2xs)",
+                  color: "var(--muted)",
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
                   margin: 0,
@@ -189,7 +191,7 @@ function LessonCard({ lt }) {
               </p>
               <p
                 style={{
-                  fontSize: "0.88rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
                   color: "var(--charcoal)",
                   margin: 0,
@@ -203,9 +205,9 @@ function LessonCard({ lt }) {
         <div style={{ height: 1, background: "rgba(39,41,37,0.08)" }} />
         <p
           style={{
-            fontSize: "0.85rem",
+            fontSize: "var(--fs-sm)",
             lineHeight: 1.7,
-            color: "#475569",
+            color: "var(--text-soft)",
             margin: 0,
             flex: 1,
           }}
@@ -219,6 +221,7 @@ function LessonCard({ lt }) {
 
 /* ─── Main Page ──────────────────────────────────────────── */
 export default function OurServices() {
+  const { isStudent } = useAuth();
   const cardsRef = useScrollReveal({
     from: { opacity: 0, y: 40, scale: 0.97 },
     stagger: 0.12,
@@ -234,7 +237,6 @@ export default function OurServices() {
 
   return (
     <div
-      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{
         fontFamily: '"Creato Display", sans-serif',
         background: "var(--cream)",
@@ -261,7 +263,7 @@ export default function OurServices() {
           <div style={{ textAlign: "center", marginBottom: "2.75rem" }}>
             <p
               style={{
-                fontSize: "0.68rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
@@ -315,12 +317,12 @@ export default function OurServices() {
                 background: "#fff",
                 border: "1px solid rgba(209,167,153,0.25)",
                 padding: "2rem",
-                boxShadow: "0 4px 20px rgba(39,41,37,0.06)",
+                boxShadow: "var(--shadow-card)",
               }}
             >
               <p
                 style={{
-                  fontSize: "0.68rem",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 800,
                   letterSpacing: "0.22em",
                   textTransform: "uppercase",
@@ -332,8 +334,8 @@ export default function OurServices() {
               </p>
               <h3
                 style={{
-                  fontSize: "1.2rem",
-                  fontWeight: 700,
+                  fontSize: "var(--fs-title-sm)",
+                  fontWeight: 400,
                   color: "var(--charcoal)",
                   marginBottom: "1.5rem",
                 }}
@@ -358,29 +360,29 @@ export default function OurServices() {
                       borderRadius: "12px",
                       background:
                         s.day === "Sunday"
-                          ? "rgba(148,163,184,0.06)"
+                          ? "rgba(80,85,60,0.06)"
                           : "var(--cream)",
                       border: "1px solid",
                       borderColor:
                         s.day === "Sunday"
-                          ? "rgba(148,163,184,0.15)"
+                          ? "rgba(80,85,60,0.15)"
                           : "rgba(209,167,153,0.2)",
                     }}
                   >
                     <span
                       style={{
-                        fontSize: "0.85rem",
+                        fontSize: "var(--fs-sm)",
                         fontWeight: 600,
                         color:
-                          s.day === "Sunday" ? "#94A3B8" : "var(--charcoal)",
+                          s.day === "Sunday" ? "var(--muted)" : "var(--charcoal)",
                       }}
                     >
                       {s.day}
                     </span>
                     <span
                       style={{
-                        fontSize: "0.85rem",
-                        color: s.day === "Sunday" ? "#94A3B8" : "var(--olive)",
+                        fontSize: "var(--fs-sm)",
+                        color: s.day === "Sunday" ? "var(--muted)" : "var(--olive)",
                         fontWeight: 500,
                       }}
                     >
@@ -403,7 +405,7 @@ export default function OurServices() {
             >
               <p
                 style={{
-                  fontSize: "0.68rem",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 800,
                   letterSpacing: "0.22em",
                   textTransform: "uppercase",
@@ -415,8 +417,8 @@ export default function OurServices() {
               </p>
               <h3
                 style={{
-                  fontSize: "1.2rem",
-                  fontWeight: 700,
+                  fontSize: "var(--fs-title-sm)",
+                  fontWeight: 400,
                   color: "var(--cream)",
                   marginBottom: "1.5rem",
                 }}
@@ -451,7 +453,7 @@ export default function OurServices() {
                     />
                     <p
                       style={{
-                        fontSize: "0.85rem",
+                        fontSize: "var(--fs-sm)",
                         lineHeight: 1.65,
                         color: "rgba(248,246,237,0.78)",
                         margin: 0,
@@ -484,7 +486,7 @@ export default function OurServices() {
         <p
           style={{
             textAlign: "center",
-            fontSize: "0.68rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 800,
             letterSpacing: "0.22em",
             textTransform: "uppercase",
@@ -495,6 +497,7 @@ export default function OurServices() {
           Instruments We Teach
         </p>
         <div
+          className="marquee-loop"
           style={{
             display: "flex",
             animation: "marquee-loop 18s linear infinite",
@@ -513,15 +516,15 @@ export default function OurServices() {
                 display: "flex",
                 alignItems: "center",
                 gap: "0.6rem",
-                fontSize: "0.95rem",
+                fontSize: "var(--fs-base)",
                 fontWeight: 600,
                 color: "var(--charcoal)",
-                boxShadow: "0 2px 12px rgba(39,41,37,0.06)",
+                boxShadow: "0 1px 2px rgba(39,41,37,0.05), 0 4px 14px rgba(39,41,37,0.06)",
                 flexShrink: 0,
                 marginRight: "1.5rem",
               }}
             >
-              <span style={{ fontSize: "1.2rem", color: "var(--blush)" }}>
+              <span style={{ fontSize: "var(--fs-title-sm)", color: "var(--blush)" }}>
                 {inst.icon}
               </span>
               {inst.name}
@@ -532,6 +535,7 @@ export default function OurServices() {
 
       {/* ── 5. CTA ── */}
       <section
+        className="on-dark"
         style={{
           padding: "5rem 0",
           textAlign: "center",
@@ -588,37 +592,38 @@ export default function OurServices() {
           </h3>
           <p
             style={{
-              color: "rgba(248,246,237,0.55)",
-              fontSize: "0.95rem",
+              color: "rgba(248,246,237,0.72)",
+              fontSize: "var(--fs-base)",
               marginBottom: "2rem",
             }}
           >
             Join our waiting list and the studio will contact you to confirm your schedule.
           </p>
           <Link
-            to="/questionnaire"
+            to={isStudent ? "/student" : "/questionnaire"}
             style={{
               display: "inline-block",
+              whiteSpace: "nowrap",
               padding: "0.85rem 2.25rem",
               borderRadius: "999px",
               fontWeight: 700,
-              fontSize: "0.95rem",
+              fontSize: "var(--fs-base)",
               background: "var(--cream)",
               color: "var(--charcoal)",
               textDecoration: "none",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+              boxShadow: "var(--shadow-on-dark)",
               transition: "transform 0.2s ease, box-shadow 0.2s ease",
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 8px 28px rgba(0,0,0,0.3)";
+              e.currentTarget.style.boxShadow = "var(--shadow-on-dark-hover)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = "";
-              e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.2)";
+              e.currentTarget.style.boxShadow = "var(--shadow-on-dark)";
             }}
           >
-            Join the Waiting List
+            {isStudent ? "Go to My Portal" : "Join the Waiting List"}
           </Link>
         </div>
       </section>

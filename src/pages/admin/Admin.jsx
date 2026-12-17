@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
+import { LuCalendarDays, LuCircleCheck, LuClipboardList, LuCreditCard, LuGraduationCap, LuHourglass, LuImage, LuReceipt, LuShieldCheck, LuUsers, LuWallet } from "react-icons/lu";
 import { useNavigate } from "react-router-dom";
 import AdminFinance from "./sections/AdminFinance";
 import AdminEvents from "./sections/AdminEvents";
@@ -9,7 +10,6 @@ import AdminTeachers from "./sections/AdminTeachers";
 import AdminEventRegistrations from "./sections/AdminEventRegistrations";
 import AdminStudents from "./sections/AdminStudents";
 import AdminInvoices from "./sections/AdminInvoices";
-import toast from "react-hot-toast";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -56,13 +56,12 @@ export default function Admin() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          minHeight: "60vh",
+          minHeight: "calc(var(--vh-full) * 0.6)",
           background: "var(--cream)",
           fontFamily: '"Creato Display", sans-serif',
         }}
       >
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>♩</div>
           <p style={{ color: "var(--olive)", fontWeight: 600 }}>
             Loading dashboard…
           </p>
@@ -72,8 +71,9 @@ export default function Admin() {
 
   return (
     <div
+      className="portal-ui"
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         background: "linear-gradient(180deg, #ECEAE0 0%, #F0EDE4 100%)",
         fontFamily: '"Creato Display", system-ui, sans-serif',
       }}
@@ -133,19 +133,18 @@ export default function Admin() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "0.9rem",
+              color: "#272925",
               flexShrink: 0,
-              boxShadow: "0 2px 8px rgba(209,167,153,0.3)",
             }}
           >
-            ♩
+            <LuShieldCheck size={16} aria-hidden="true" />
           </div>
           <div
             style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}
           >
             <span
               style={{
-                fontSize: "0.55rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
@@ -155,13 +154,13 @@ export default function Admin() {
               Gurunada
             </span>
             <span
-              style={{ color: "rgba(248,246,237,0.15)", fontSize: "0.85rem" }}
+              style={{ color: "rgba(248,246,237,0.15)", fontSize: "var(--fs-sm)" }}
             >
               |
             </span>
             <span
               style={{
-                fontSize: "0.84rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 color: "#F8F6ED",
                 letterSpacing: "0.01em",
@@ -175,7 +174,7 @@ export default function Admin() {
         {/* Date */}
         <span
           style={{
-            fontSize: "0.67rem",
+            fontSize: "var(--fs-2xs)",
             color: "rgba(248,246,237,0.38)",
             letterSpacing: "0.04em",
           }}
@@ -211,7 +210,7 @@ export default function Admin() {
             {
               label: "Total Payments",
               value: paymentStats.total,
-              icon: "💳",
+              icon: <LuCreditCard size={16} aria-hidden="true" />,
               accent: "#50553C",
               bg: "rgba(80,85,60,0.07)",
               border: "rgba(80,85,60,0.12)",
@@ -219,34 +218,34 @@ export default function Admin() {
             {
               label: "Pending Review",
               value: paymentStats.pending,
-              icon: "⏳",
-              accent: "#92400e",
-              bg: "rgba(234,179,8,0.07)",
+              icon: <LuHourglass size={16} aria-hidden="true" />,
+              accent: "var(--warning)",
+              bg: "var(--warning-bg)",
               border: "rgba(7,7,6,0.18)",
             },
             {
               label: "Verified",
               value: paymentStats.verified,
-              icon: "✅",
-              accent: "#15803d",
-              bg: "rgba(22,163,74,0.07)",
-              border: "rgba(22,163,74,0.18)",
+              icon: <LuCircleCheck size={16} aria-hidden="true" />,
+              accent: "var(--success)",
+              bg: "var(--success-bg)",
+              border: "var(--success-line)",
             },
             {
               label: "Total Events",
               value: eventCount,
-              icon: "📅",
-              accent: "#1e40af",
-              bg: "rgba(59,130,246,0.06)",
-              border: "rgba(59,130,246,0.15)",
+              icon: <LuCalendarDays size={16} aria-hidden="true" />,
+              accent: "var(--info)",
+              bg: "var(--info-bg)",
+              border: "var(--info-line)",
             },
             {
               label: "Registrations",
               value: registrationCount,
-              icon: "📋",
-              accent: "#7c3aed",
-              bg: "rgba(124,58,237,0.07)",
-              border: "rgba(124,58,237,0.15)",
+              icon: <LuClipboardList size={16} aria-hidden="true" />,
+              accent: "var(--plum)",
+              bg: "var(--plum-bg)",
+              border: "var(--plum-line)",
             },
           ].map((s) => (
             <div
@@ -272,7 +271,7 @@ export default function Admin() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "1.15rem",
+                  color: s.accent,
                   flexShrink: 0,
                 }}
               >
@@ -282,9 +281,9 @@ export default function Admin() {
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "0.62rem",
+                    fontSize: "var(--fs-2xs)",
                     fontWeight: 700,
-                    color: "#94A3B8",
+                    color: "var(--muted)",
                     textTransform: "uppercase",
                     letterSpacing: "0.08em",
                   }}
@@ -294,7 +293,7 @@ export default function Admin() {
                 <p
                   style={{
                     margin: "0.05rem 0 0",
-                    fontSize: "1.55rem",
+                    fontSize: "var(--fs-title)",
                     fontWeight: 800,
                     color: s.accent,
                     lineHeight: 1,
@@ -324,14 +323,14 @@ export default function Admin() {
             }}
           >
             {[
-              { key: "payments", label: "Payments", icon: "💳" },
-              { key: "events", label: "Events", icon: "📅" },
-              { key: "media", label: "Media", icon: "🖼️" },
-              { key: "teachers", label: "Teachers", icon: "👩‍🏫" },
-              { key: "finance", label: "Finance", icon: "💰" },
-              { key: "registrations", label: "Registrations", icon: "📋" },
-              { key: "students", label: "Murid", icon: "🎹" },
-              { key: "invoices", label: "Invoice", icon: "🧾" },
+              { key: "payments", label: "Payments", icon: <LuCreditCard size={16} aria-hidden="true" /> },
+              { key: "events", label: "Events", icon: <LuCalendarDays size={16} aria-hidden="true" /> },
+              { key: "media", label: "Media", icon: <LuImage size={16} aria-hidden="true" /> },
+              { key: "teachers", label: "Teachers", icon: <LuGraduationCap size={16} aria-hidden="true" /> },
+              { key: "finance", label: "Finance", icon: <LuWallet size={16} aria-hidden="true" /> },
+              { key: "registrations", label: "Registrations", icon: <LuClipboardList size={16} aria-hidden="true" /> },
+              { key: "students", label: "Murid", icon: <LuUsers size={16} aria-hidden="true" /> },
+              { key: "invoices", label: "Invoice", icon: <LuReceipt size={16} aria-hidden="true" /> },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -339,7 +338,7 @@ export default function Admin() {
                 className={`tab-btn${activeTab === tab.key ? " tab-active" : ""}`}
                 style={{
                   padding: "0.48rem 1rem",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
                   border: "none",
                   cursor: "pointer",
@@ -353,7 +352,7 @@ export default function Admin() {
                     activeTab === tab.key
                       ? "linear-gradient(135deg, #272925, #50553C)"
                       : "transparent",
-                  color: activeTab === tab.key ? "#F8F6ED" : "#94A3B8",
+                  color: activeTab === tab.key ? "#F8F6ED" : "var(--muted)",
                   boxShadow:
                     activeTab === tab.key
                       ? "0 3px 10px rgba(39,41,37,0.22)"

@@ -1,5 +1,6 @@
 // src/components/FeatureExplorer.jsx
 import { useState, useEffect, useRef } from "react";
+import { LuArrowRight, LuCheck } from "react-icons/lu";
 import "./FeatureExplorer.css";
 
 /* ─────────────────────────────────────────
@@ -34,8 +35,8 @@ function CurriculumCard() {
       <p
         style={{
           marginTop: "1.5rem",
-          fontSize: "0.8rem",
-          color: "#888",
+          fontSize: "var(--fs-sm)",
+          color: "var(--muted)",
           fontStyle: "italic",
         }}
       >
@@ -74,8 +75,8 @@ function ScheduleCard() {
         <div
           style={{
             marginTop: "1rem",
-            fontSize: "0.72rem",
-            color: "var(--blush)",
+            fontSize: "var(--fs-xs)",
+            color: "var(--blush-deep)",
             fontWeight: 700,
           }}
         >
@@ -121,7 +122,7 @@ function RecitalCard() {
             />
           </svg>
           <div className="vis-ring__label">
-            <span style={{ fontSize: "1rem", fontWeight: 800 }}>78%</span>
+            <span style={{ fontSize: "var(--fs-base)", fontWeight: 800 }}>78%</span>
             <span className="vis-ring__badge">Ready</span>
           </div>
         </div>
@@ -161,7 +162,11 @@ function ProgressCard() {
         {milestones.map((m, i) => (
           <div key={i} className={`vis-milestone ${m.state}`}>
             <span className="vis-milestone__icon">
-              {m.state === "done" ? "✓" : "→"}
+              {m.state === "done" ? (
+                <LuCheck size={15} aria-hidden="true" />
+              ) : (
+                <LuArrowRight size={15} aria-hidden="true" />
+              )}
             </span>
             <span className="vis-milestone__text">{m.text}</span>
           </div>
@@ -249,10 +254,10 @@ export default function FeatureExplorer() {
               </div>
               {/* Mobile nav buttons - only visible on mobile */}
               <div
-                style={{ display: "flex", gap: "0.75rem", marginTop: "1.5rem" }}
                 className="fe-mobile-nav"
               >
                 <button
+                  className="tap btn-pill"
                   onClick={() => setActive((a) => Math.max(0, a - 1))}
                   disabled={i === 0}
                   style={{
@@ -262,7 +267,7 @@ export default function FeatureExplorer() {
                     background: "transparent",
                     color: "var(--olive)",
                     fontWeight: 700,
-                    fontSize: "0.85rem",
+                    fontSize: "var(--fs-sm)",
                     cursor: "pointer",
                     opacity: i === 0 ? 0.3 : 1,
                   }}
@@ -270,6 +275,7 @@ export default function FeatureExplorer() {
                   ← Prev
                 </button>
                 <button
+                  className="tap btn-pill"
                   onClick={() =>
                     setActive((a) => Math.min(FEATURES.length - 1, a + 1))
                   }
@@ -281,7 +287,7 @@ export default function FeatureExplorer() {
                     color: "var(--cream)",
                     border: "none",
                     fontWeight: 700,
-                    fontSize: "0.85rem",
+                    fontSize: "var(--fs-sm)",
                     cursor: "pointer",
                     opacity: i === FEATURES.length - 1 ? 0.3 : 1,
                   }}

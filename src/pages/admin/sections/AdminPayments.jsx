@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import LoadError from "../../../components/LoadError";
 import toast from "react-hot-toast";
 import { resolveAdminProof } from "../../../lib/proofs";
 
@@ -7,6 +8,8 @@ import { resolveAdminProof } from "../../../lib/proofs";
 export default function AdminPayments({ onStatsUpdate }) {
   const [payments, setPayments] = useState([]);
   const [questionnaires, setQuestionnaires] = useState([]);
+  const [loading, setLoading] = useState(true); // first load and Retry only
+  const [loadError, setLoadError] = useState(false);
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -25,6 +28,8 @@ export default function AdminPayments({ onStatsUpdate }) {
       ]);
     if (e1) console.error("payments error:", e1);
     if (e2) console.error("questionnaire error:", e2);
+    setLoadError(!!(e1 || e2));
+    setLoading(false);
     setPayments(pmt || []);
     setQuestionnaires(qst || []);
     if (onStatsUpdate) {
@@ -34,6 +39,11 @@ export default function AdminPayments({ onStatsUpdate }) {
         verified: pmt?.filter((p) => p.status === "verified").length || 0,
       });
     }
+  };
+
+  const retry = () => {
+    setLoading(true);
+    fetchAll();
   };
 
   const questionnaireById = useMemo(() => {
@@ -245,7 +255,7 @@ export default function AdminPayments({ onStatsUpdate }) {
               padding: "0.5rem 0.9rem",
               border: "1.5px solid rgba(39,41,37,0.15)",
               borderRadius: 10,
-              fontSize: "0.82rem",
+              fontSize: "var(--fs-sm)",
               fontFamily: "inherit",
               outline: "none",
               width: 220,
@@ -261,7 +271,7 @@ export default function AdminPayments({ onStatsUpdate }) {
               padding: "0.5rem 0.9rem",
               border: "1.5px solid rgba(39,41,37,0.15)",
               borderRadius: 10,
-              fontSize: "0.82rem",
+              fontSize: "var(--fs-sm)",
               fontFamily: "inherit",
               background: "#fff",
               color: "var(--charcoal)",
@@ -280,10 +290,10 @@ export default function AdminPayments({ onStatsUpdate }) {
             style={{
               padding: "0.5rem 1rem",
               borderRadius: 10,
-              border: "1px solid rgba(22,163,74,0.3)",
-              background: "rgba(22,163,74,0.07)",
-              color: "#15803d",
-              fontSize: "0.8rem",
+              border: "1px solid var(--success-line)",
+              background: "var(--success-bg)",
+              color: "var(--success)",
+              fontSize: "var(--fs-sm)",
               fontWeight: 700,
               cursor: "pointer",
               fontFamily: "inherit",
@@ -299,7 +309,7 @@ export default function AdminPayments({ onStatsUpdate }) {
               border: "1px solid rgba(39,41,37,0.15)",
               background: "rgba(39,41,37,0.04)",
               color: "var(--charcoal)",
-              fontSize: "0.8rem",
+              fontSize: "var(--fs-sm)",
               fontWeight: 700,
               cursor: "pointer",
               fontFamily: "inherit",
@@ -323,7 +333,7 @@ export default function AdminPayments({ onStatsUpdate }) {
         <table
           style={{
             width: "100%",
-            fontSize: "0.82rem",
+            fontSize: "var(--fs-sm)",
             borderCollapse: "collapse",
             minWidth: "620px",
           }}
@@ -353,7 +363,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                     fontWeight: 700,
                     color: "var(--olive)",
                     textAlign: h === "Aksi" ? "center" : "left",
-                    fontSize: "0.72rem",
+                    fontSize: "var(--fs-xs)",
                     letterSpacing: "0.04em",
                     textTransform: "uppercase",
                     whiteSpace: "nowrap",
@@ -365,15 +375,38 @@ export default function AdminPayments({ onStatsUpdate }) {
             </tr>
           </thead>
           <tbody>
-            {filteredPayments.length === 0 ? (
+            {loading ? (
               <tr>
                 <td
                   colSpan={9}
                   style={{
                     padding: "3rem",
                     textAlign: "center",
-                    color: "#94A3B8",
-                    fontSize: "0.85rem",
+                    color: "var(--muted)",
+                    fontSize: "var(--fs-sm)",
+                  }}
+                >
+                  Loading payments…
+                </td>
+              </tr>
+            ) : loadError ? (
+              <tr>
+                <td colSpan={9}>
+                  <LoadError
+                    message="Could not load the payments. Please try again."
+                    onRetry={retry}
+                  />
+                </td>
+              </tr>
+            ) : filteredPayments.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={9}
+                  style={{
+                    padding: "3rem",
+                    textAlign: "center",
+                    color: "var(--muted)",
+                    fontSize: "var(--fs-sm)",
                   }}
                 >
                   Tidak ada data pembayaran yang sesuai.
@@ -395,20 +428,20 @@ export default function AdminPayments({ onStatsUpdate }) {
                 const statusColor =
                   p.status === "verified"
                     ? {
-                        bg: "rgba(22,163,74,0.1)",
-                        color: "#15803d",
-                        border: "rgba(22,163,74,0.25)",
+                        bg: "var(--success-bg)",
+                        color: "var(--success)",
+                        border: "var(--success-line)",
                       }
                     : p.status === "rejected"
                       ? {
-                          bg: "rgba(220,38,38,0.08)",
-                          color: "#b91c1c",
-                          border: "rgba(220,38,38,0.2)",
+                          bg: "var(--danger-bg)",
+                          color: "var(--danger)",
+                          border: "var(--danger-line)",
                         }
                       : {
-                          bg: "rgba(234,179,8,0.1)",
-                          color: "#92400e",
-                          border: "rgba(234,179,8,0.3)",
+                          bg: "var(--warning-bg)",
+                          color: "var(--warning)",
+                          border: "var(--warning-line)",
                         };
                 return (
                   <tr
@@ -420,8 +453,8 @@ export default function AdminPayments({ onStatsUpdate }) {
                         padding: "0.7rem 0.9rem",
                         verticalAlign: "top",
                         whiteSpace: "nowrap",
-                        color: "#64748B",
-                        fontSize: "0.78rem",
+                        color: "var(--muted)",
+                        fontSize: "var(--fs-xs)",
                       }}
                     >
                       {new Date(p.created_at).toLocaleString("id-ID", {
@@ -440,8 +473,8 @@ export default function AdminPayments({ onStatsUpdate }) {
                       {!p.questionnaire_id && (
                         <div
                           style={{
-                            fontSize: "0.68rem",
-                            color: "#94A3B8",
+                            fontSize: "var(--fs-2xs)",
+                            color: "var(--muted)",
                             marginTop: 2,
                           }}
                         >
@@ -473,7 +506,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                       style={{
                         padding: "0.7rem 0.9rem",
                         verticalAlign: "top",
-                        color: "#64748B",
+                        color: "var(--muted)",
                       }}
                     >
                       {preferred || "-"}
@@ -497,7 +530,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                           display: "inline-block",
                           padding: "0.2rem 0.65rem",
                           borderRadius: 999,
-                          fontSize: "0.72rem",
+                          fontSize: "var(--fs-xs)",
                           fontWeight: 700,
                           background: statusColor.bg,
                           color: statusColor.color,
@@ -516,7 +549,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                           style={{
                             color: "var(--olive)",
                             textDecoration: "underline",
-                            fontSize: "0.78rem",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 600,
                             background: "none",
                             border: "none",
@@ -528,7 +561,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                           Lihat Bukti
                         </button>
                       ) : (
-                        <span style={{ color: "#CBD5E1", fontSize: "0.78rem" }}>
+                        <span style={{ color: "var(--muted)", fontSize: "var(--fs-xs)" }}>
                           -
                         </span>
                       )}
@@ -553,7 +586,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                           style={{
                             padding: "0.3rem 0.7rem",
                             borderRadius: 7,
-                            fontSize: "0.75rem",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 700,
                             border: "none",
                             cursor:
@@ -561,8 +594,8 @@ export default function AdminPayments({ onStatsUpdate }) {
                                 ? "not-allowed"
                                 : "pointer",
                             background:
-                              p.status === "verified" ? "#F1F5F9" : "#16a34a",
-                            color: p.status === "verified" ? "#94A3B8" : "#fff",
+                              p.status === "verified" ? "var(--surface-soft)" : "var(--success)",
+                            color: p.status === "verified" ? "var(--muted)" : "#fff",
                             fontFamily: "inherit",
                           }}
                         >
@@ -574,7 +607,7 @@ export default function AdminPayments({ onStatsUpdate }) {
                           style={{
                             padding: "0.3rem 0.7rem",
                             borderRadius: 7,
-                            fontSize: "0.75rem",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 700,
                             border: "none",
                             cursor:
@@ -582,8 +615,8 @@ export default function AdminPayments({ onStatsUpdate }) {
                                 ? "not-allowed"
                                 : "pointer",
                             background:
-                              p.status !== "pending" ? "#F1F5F9" : "#dc2626",
-                            color: p.status !== "pending" ? "#94A3B8" : "#fff",
+                              p.status !== "pending" ? "var(--surface-soft)" : "var(--danger)",
+                            color: p.status !== "pending" ? "var(--muted)" : "#fff",
                             fontFamily: "inherit",
                           }}
                         >

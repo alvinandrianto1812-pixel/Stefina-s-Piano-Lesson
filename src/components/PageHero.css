@@ -4,7 +4,9 @@
   position: relative;
   overflow: hidden;
   background: var(--charcoal);
-  min-height: 460px;
+  /* Every page shares this height: the hero starts right below the navbar
+     spacer and is tall enough for the longest content (About Us). */
+  min-height: 32rem;
 }
 
 /* ── Layer 1: Ambient radial gradients ── */
@@ -82,13 +84,13 @@
   z-index: 10;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 9rem 2rem 5rem;
+  padding: 4.5rem 2rem 5rem;
 }
 
 /* Eyebrow */
 .page-hero__eyebrow {
   font-family: "Creato Display", sans-serif;
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -99,7 +101,7 @@
 /* Title */
 .page-hero .scroll-float {
   font-family: "Rockdale FREE", serif;
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-size: var(--fs-h1);
   line-height: 1.1;
   color: var(--cream);
   margin: 0 0 1.25rem;
@@ -112,9 +114,9 @@
 /* Subtitle */
 .page-hero__subtitle {
   font-family: "Creato Display", sans-serif;
-  font-size: 1.05rem;
+  font-size: var(--fs-lg);
   line-height: 1.75;
-  color: rgba(248, 246, 237, 0.62);
+  color: rgba(248, 246, 237, 0.74);
   max-width: 54ch;
   margin: 0;
 }
@@ -134,8 +136,8 @@
 }
 .page-hero__stat-label {
   font-family: "Creato Display", sans-serif;
-  font-size: 0.72rem;
-  color: rgba(248, 246, 237, 0.45);
+  font-size: var(--fs-xs);
+  color: rgba(248, 246, 237, 0.7);
   margin-top: 0.25rem;
   letter-spacing: 0.05em;
 }
@@ -162,94 +164,17 @@
   z-index: 5;
 }
 
-/* Content */
-.page-hero__content {
-  position: relative;
-  z-index: 10;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 9rem 2rem 5rem;
-}
-
-/* Eyebrow */
-.page-hero__eyebrow {
-  font-family: "Creato Display", sans-serif;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--blush);
-  margin: 0 0 1rem;
-}
-
-/* Title - styled by .scroll-float inside ScrollFloat */
-.page-hero .scroll-float {
-  font-family: "Rockdale FREE", serif;
-  font-size: clamp(2.4rem, 6vw, 4rem);
-  line-height: 1.1;
-  color: var(--cream);
-  margin: 0 0 1.25rem;
-  display: block;
-}
-.page-hero .scroll-float .scroll-float-text {
-  color: var(--cream);
-}
-
-/* Subtitle */
-.page-hero__subtitle {
-  font-family: "Creato Display", sans-serif;
-  font-size: 1.05rem;
-  line-height: 1.75;
-  color: rgba(248, 246, 237, 0.62);
-  max-width: 54ch;
-  margin: 0;
-}
-
-/* Stats row */
-.page-hero__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2.5rem;
-  margin-top: 2.75rem;
-}
-.page-hero__stat-num {
-  font-family: "Rockdale FREE", serif;
-  font-size: 1.9rem;
-  color: var(--blush);
-  line-height: 1;
-}
-.page-hero__stat-label {
-  font-family: "Creato Display", sans-serif;
-  font-size: 0.72rem;
-  color: rgba(248, 246, 237, 0.45);
-  margin-top: 0.25rem;
-  letter-spacing: 0.05em;
-}
-
-/* Wave divider */
-.page-hero__wave {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
-  height: 64px;
-  display: block;
-  pointer-events: none;
-  z-index: 5;
-}
-
-/* Horizontal rule separator inside hero */
-.page-hero__rule {
-  width: 40px;
-  height: 2px;
-  background: var(--blush);
-  opacity: 0.4;
-  border-radius: 2px;
-  margin-bottom: 1.5rem;
-}
-
-@media (max-width: 768px) {
+/* Below 768px: content sits under the navbar spacer */
+@media (max-width: 767px) {
+  .page-hero {
+    min-height: 30.25rem;
+  }
   .page-hero__content {
-    padding: 2.5rem 1.25rem 3rem;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+  .page-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
   }
 }
