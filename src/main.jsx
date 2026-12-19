@@ -3,6 +3,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
+import "./lib/passwordRecovery.js"; // must run at startup, see the file
 import App from "./App.jsx";
 import { AuthProvider } from "./contexts/AuthProvider.jsx";
 import ClickSpark from "./components/ClickSpark.jsx";

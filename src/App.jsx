@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import AuthCallback from "./pages/AuthCallback";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
@@ -116,6 +117,7 @@ export default function App() {
           {/* ── Utility ── */}
           <Route path="/logout" element={<><PageTitle title="Signing Out" /><Logout /></>} />
           <Route path="/auth/callback" element={<><PageTitle title="Verifying Account" /><AuthCallback /></>} />
+          <Route path="/reset-password" element={<><PageTitle title="Set New Password" /><ResetPassword /></>} />
           <Route path="*" element={<><PageTitle title="Page Not Found" /><NotFound /></>} />
         </Routes>
       </main>
