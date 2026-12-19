@@ -414,6 +414,7 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 
 [functions.send-email]
 enabled = true
+# Not open: index.ts itself checks the caller's token and admin/owner role.
 verify_jwt = false
 import_map = "./functions/send-email/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.

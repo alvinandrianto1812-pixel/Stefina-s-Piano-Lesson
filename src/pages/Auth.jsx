@@ -165,7 +165,7 @@ export default function Auth() {
   const handleForgot = async () => {
     if (!form.email) return toast.error("Fill in the registered email first.");
     const { error } = await supabase.auth.resetPasswordForEmail(form.email, {
-      redirectTo: `${window.location.origin}/auth?reset=1`,
+      redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) return toast.error(error.message);
     toast.success("Password reset link has been sent to your email.");
