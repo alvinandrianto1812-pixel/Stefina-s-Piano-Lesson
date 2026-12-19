@@ -1,5 +1,6 @@
 // src/hooks/use3DTilt.js
 import { useRef, useCallback } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 
 /**
  * use3DTilt - real-time 3D mouse-track tilt.
@@ -10,7 +11,7 @@ export default function use3DTilt({ max = 10, scale = 1.03, speed = 500, perspec
 
   const handleMove = useCallback((e) => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || prefersReducedMotion()) return;
     const rect = el.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;

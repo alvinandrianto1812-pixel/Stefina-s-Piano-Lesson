@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuImage } from "react-icons/lu";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 
@@ -228,7 +229,6 @@ export default function AdminTeachers() {
         <div className="p-12 text-center text-slate-500">Memuat teachers…</div>
       ) : teachersData.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
-          <div className="text-4xl mb-3">👩‍🏫</div>
           <p>Belum ada teacher. Tambahkan yang pertama!</p>
         </div>
       ) : (
@@ -257,11 +257,11 @@ export default function AdminTeachers() {
                     {t.name.charAt(0)}
                   </div>
                 )}
-                <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-black/60 text-white text-[10px] font-bold flex items-center justify-center">
+                <div className="absolute top-2 left-2 w-6 h-6 rounded-full bg-black/60 text-white text-2xs font-bold flex items-center justify-center">
                   {t.sort_order}
                 </div>
                 <div
-                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-2xs font-semibold ${
                     t.is_published
                       ? "bg-green-100 text-green-700"
                       : "bg-slate-200 text-slate-600"
@@ -277,12 +277,12 @@ export default function AdminTeachers() {
                   <p className="font-semibold text-slate-800 text-sm">
                     {t.name}
                   </p>
-                  <p className="text-[11px] text-[#50553C] font-medium uppercase tracking-wider mt-0.5">
+                  <p className="text-2xs text-[#50553C] font-medium uppercase tracking-wider mt-0.5">
                     {t.title}
                   </p>
                   {t.instrument && (
                     <p className="text-xs text-slate-500 mt-0.5">
-                      🎹 {t.instrument}
+                      {t.instrument}
                     </p>
                   )}
                 </div>
@@ -291,7 +291,7 @@ export default function AdminTeachers() {
                     {t.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-2 py-0.5 rounded text-[10px] bg-slate-100 text-slate-600"
+                        className="px-2 py-0.5 rounded text-2xs bg-slate-100 text-slate-600"
                       >
                         {tag}
                       </span>
@@ -336,7 +336,7 @@ export default function AdminTeachers() {
               style={{
                 margin: 0,
                 fontWeight: 700,
-                fontSize: "1rem",
+                fontSize: "var(--fs-base)",
                 color: "#272925",
               }}
             >
@@ -361,7 +361,7 @@ export default function AdminTeachers() {
                       className="w-full h-full object-cover object-top"
                     />
                   ) : (
-                    <span className="text-slate-400 text-2xl">📷</span>
+                    <span className="text-slate-500"><LuImage size={24} aria-hidden="true" /></span>
                   )}
                 </div>
                 <div className="flex-1">

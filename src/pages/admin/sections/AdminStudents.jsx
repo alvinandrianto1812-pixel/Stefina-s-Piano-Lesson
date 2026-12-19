@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import { LuX } from "react-icons/lu";
 
 // ─────────────────────────────────────────────────────────────
 // Helpers
@@ -12,16 +13,16 @@ const fmtTgl = (d) =>
   d ? new Date(d).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-";
 
 const STATUS_Q = {
-  pending: { bg: "rgba(234,179,8,0.1)", color: "#92400e", label: "⏳ Pending" },
+  pending: { bg: "var(--warning-bg)", color: "var(--warning)", label: "Pending" },
   approved: {
-    bg: "rgba(22,163,74,0.08)",
-    color: "#15803d",
-    label: "✅ Approved",
+    bg: "var(--success-bg)",
+    color: "var(--success)",
+    label: "Approved",
   },
   rejected: {
-    bg: "rgba(220,38,38,0.08)",
-    color: "#b91c1c",
-    label: "❌ Rejected",
+    bg: "var(--danger-bg)",
+    color: "var(--danger)",
+    label: "Rejected",
   },
 };
 
@@ -196,8 +197,8 @@ export default function AdminStudents() {
 
       toast.success(
         skipInsert
-          ? `${q.student_full_name} sudah terdaftar — status diperbarui. ✅`
-          : `${q.student_full_name} berhasil dijadikan murid! 🎉`,
+          ? `${q.student_full_name} sudah terdaftar — status diperbarui.`
+          : `${q.student_full_name} berhasil dijadikan murid!`,
       );
       setDetailModal(null);
       await fetchQuestionnaires();
@@ -260,7 +261,7 @@ export default function AdminStudents() {
         },
       ]);
       if (error) throw error;
-      toast.success("Teacher berhasil di-assign! ✅");
+      toast.success("Teacher berhasil di-assign!");
       setAssignModal(null);
       setAssignTeacherId("");
       await fetchStudents();
@@ -339,7 +340,7 @@ export default function AdminStudents() {
         .update(payload)
         .eq("id", editModal.id);
       if (error) throw error;
-      toast.success("Data murid berhasil diperbarui. ✅");
+      toast.success("Data murid berhasil diperbarui.");
       setEditModal(null);
       await fetchStudents();
     } catch (err) {
@@ -386,7 +387,7 @@ export default function AdminStudents() {
       }
 
       toast.success(
-        `Akun ${linkEmail} berhasil di-link & role diset ke student. ✅`,
+        `Akun ${linkEmail} berhasil di-link & role diset ke student.`,
       );
       setLinkModal(null);
       setLinkEmail("");
@@ -401,7 +402,7 @@ export default function AdminStudents() {
   // ── Shared styles ─────────────────────────────────────────
   const pillBtn = (active) => ({
     padding: "0.48rem 1.1rem",
-    fontSize: "0.78rem",
+    fontSize: "var(--fs-xs)",
     fontWeight: 700,
     border: "none",
     cursor: "pointer",
@@ -410,7 +411,7 @@ export default function AdminStudents() {
     background: active
       ? "linear-gradient(135deg, #272925, #50553C)"
       : "transparent",
-    color: active ? "#F8F6ED" : "#94A3B8",
+    color: active ? "#F8F6ED" : "var(--muted)",
     boxShadow: active ? "0 3px 10px rgba(39,41,37,0.22)" : "none",
     transition: "all 0.2s ease",
   });
@@ -434,8 +435,8 @@ export default function AdminStudents() {
         }}
       >
         {[
-          { key: "calon", label: "🧑‍🎓 Calon Murid" },
-          { key: "aktif", label: "✅ Murid Aktif" },
+          { key: "calon", label: "Calon Murid" },
+          { key: "aktif", label: "Murid Aktif" },
         ].map((t) => (
           <button
             key={t.key}
@@ -461,13 +462,13 @@ export default function AdminStudents() {
                 style={{
                   padding: "0.35rem 0.9rem",
                   borderRadius: 999,
-                  fontSize: "0.75rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 700,
                   border: "none",
                   cursor: "pointer",
                   fontFamily: "inherit",
-                  background: filterQStatus === s ? "#272925" : "#F1F5F9",
-                  color: filterQStatus === s ? "#F8F6ED" : "#64748B",
+                  background: filterQStatus === s ? "#272925" : "var(--surface-soft)",
+                  color: filterQStatus === s ? "#F8F6ED" : "var(--muted)",
                 }}
               >
                 {STATUS_Q[s].label}
@@ -479,13 +480,13 @@ export default function AdminStudents() {
                 marginLeft: "auto",
                 padding: "0.35rem 0.9rem",
                 borderRadius: 999,
-                fontSize: "0.75rem",
+                fontSize: "var(--fs-xs)",
                 fontWeight: 600,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "rgba(39,41,37,0.04)",
                 cursor: "pointer",
                 fontFamily: "inherit",
-                color: "#475569",
+                color: "var(--text-soft)",
               }}
             >
               Refresh
@@ -507,7 +508,7 @@ export default function AdminStudents() {
                 style={{
                   padding: "3rem",
                   textAlign: "center",
-                  color: "#94A3B8",
+                  color: "var(--muted)",
                 }}
               >
                 Memuat…
@@ -517,13 +518,10 @@ export default function AdminStudents() {
                 style={{
                   padding: "3rem",
                   textAlign: "center",
-                  color: "#94A3B8",
+                  color: "var(--muted)",
                 }}
               >
-                <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-                  🧑‍🎓
-                </div>
-                <p style={{ margin: 0, fontSize: "0.85rem" }}>
+                <p style={{ margin: 0, fontSize: "var(--fs-sm)" }}>
                   Tidak ada calon murid dengan status "{filterQStatus}".
                 </p>
               </div>
@@ -531,7 +529,7 @@ export default function AdminStudents() {
               <table
                 style={{
                   width: "100%",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   borderCollapse: "collapse",
                   minWidth: 620,
                 }}
@@ -558,7 +556,7 @@ export default function AdminStudents() {
                           fontWeight: 700,
                           color: "#50553C",
                           textAlign: h === "Aksi" ? "center" : "left",
-                          fontSize: "0.72rem",
+                          fontSize: "var(--fs-xs)",
                           letterSpacing: "0.04em",
                           textTransform: "uppercase",
                           whiteSpace: "nowrap",
@@ -586,8 +584,8 @@ export default function AdminStudents() {
                         <td
                           style={{
                             padding: "0.7rem 0.9rem",
-                            color: "#64748B",
-                            fontSize: "0.78rem",
+                            color: "var(--muted)",
+                            fontSize: "var(--fs-xs)",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -604,8 +602,8 @@ export default function AdminStudents() {
                           {q.student_email && (
                             <div
                               style={{
-                                fontSize: "0.72rem",
-                                color: "#94A3B8",
+                                fontSize: "var(--fs-xs)",
+                                color: "var(--muted)",
                                 marginTop: 2,
                               }}
                             >
@@ -623,7 +621,7 @@ export default function AdminStudents() {
                           {q.instrument || "-"}
                         </td>
                         <td
-                          style={{ padding: "0.7rem 0.9rem", color: "#475569" }}
+                          style={{ padding: "0.7rem 0.9rem", color: "var(--text-soft)" }}
                         >
                           {parentName}
                         </td>
@@ -633,7 +631,7 @@ export default function AdminStudents() {
                               display: "inline-block",
                               padding: "0.2rem 0.65rem",
                               borderRadius: 999,
-                              fontSize: "0.72rem",
+                              fontSize: "var(--fs-xs)",
                               fontWeight: 700,
                               background: sq.bg,
                               color: sq.color,
@@ -653,12 +651,12 @@ export default function AdminStudents() {
                             style={{
                               padding: "0.3rem 0.75rem",
                               borderRadius: 7,
-                              fontSize: "0.75rem",
+                              fontSize: "var(--fs-xs)",
                               fontWeight: 700,
                               border: "none",
                               cursor: "pointer",
-                              background: "rgba(59,130,246,0.08)",
-                              color: "#1d4ed8",
+                              background: "var(--info-bg)",
+                              color: "var(--info)",
                               fontFamily: "inherit",
                             }}
                           >
@@ -686,13 +684,13 @@ export default function AdminStudents() {
               style={{
                 padding: "0.35rem 0.9rem",
                 borderRadius: 999,
-                fontSize: "0.75rem",
+                fontSize: "var(--fs-xs)",
                 fontWeight: 600,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "rgba(39,41,37,0.04)",
                 cursor: "pointer",
                 fontFamily: "inherit",
-                color: "#475569",
+                color: "var(--text-soft)",
               }}
             >
               Refresh
@@ -713,7 +711,7 @@ export default function AdminStudents() {
                 style={{
                   padding: "3rem",
                   textAlign: "center",
-                  color: "#94A3B8",
+                  color: "var(--muted)",
                 }}
               >
                 Memuat…
@@ -723,13 +721,10 @@ export default function AdminStudents() {
                 style={{
                   padding: "3rem",
                   textAlign: "center",
-                  color: "#94A3B8",
+                  color: "var(--muted)",
                 }}
               >
-                <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-                  🎹
-                </div>
-                <p style={{ margin: 0, fontSize: "0.85rem" }}>
+                <p style={{ margin: 0, fontSize: "var(--fs-sm)" }}>
                   Belum ada murid aktif.
                 </p>
               </div>
@@ -737,7 +732,7 @@ export default function AdminStudents() {
               <table
                 style={{
                   width: "100%",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   borderCollapse: "collapse",
                   minWidth: 680,
                 }}
@@ -764,7 +759,7 @@ export default function AdminStudents() {
                           fontWeight: 700,
                           color: "#50553C",
                           textAlign: h === "Aksi" ? "center" : "left",
-                          fontSize: "0.72rem",
+                          fontSize: "var(--fs-xs)",
                           letterSpacing: "0.04em",
                           textTransform: "uppercase",
                           whiteSpace: "nowrap",
@@ -796,8 +791,8 @@ export default function AdminStudents() {
                           {s.email && (
                             <div
                               style={{
-                                fontSize: "0.72rem",
-                                color: "#94A3B8",
+                                fontSize: "var(--fs-xs)",
+                                color: "var(--muted)",
                                 marginTop: 2,
                               }}
                             >
@@ -815,22 +810,22 @@ export default function AdminStudents() {
                           {s.instrument || "-"}
                         </td>
                         <td
-                          style={{ padding: "0.7rem 0.9rem", color: "#475569" }}
+                          style={{ padding: "0.7rem 0.9rem", color: "var(--text-soft)" }}
                         >
                           {s.level || (
-                            <span style={{ color: "#CBD5E1" }}>—</span>
+                            <span style={{ color: "var(--muted)" }}>—</span>
                           )}
                         </td>
                         <td style={{ padding: "0.7rem 0.9rem" }}>
                           {linkedTeachers.length === 0 ? (
                             <span
                               style={{
-                                color: "#f59e0b",
-                                fontSize: "0.75rem",
+                                color: "var(--warning)",
+                                fontSize: "var(--fs-xs)",
                                 fontWeight: 600,
                               }}
                             >
-                              ⚠ Belum ada teacher
+                              Belum ada teacher
                             </span>
                           ) : (
                             <div
@@ -849,7 +844,7 @@ export default function AdminStudents() {
                                     gap: "0.25rem",
                                     padding: "0.2rem 0.55rem",
                                     borderRadius: 999,
-                                    fontSize: "0.72rem",
+                                    fontSize: "var(--fs-xs)",
                                     fontWeight: 600,
                                     background: "rgba(80,85,60,0.08)",
                                     color: "#50553C",
@@ -861,17 +856,16 @@ export default function AdminStudents() {
                                       handleUnassign(s.id, t.id, t.name)
                                     }
                                     title={`Lepas ${t.name}`}
+                                    aria-label={`Lepas ${t.name}`}
                                     style={{
                                       background: "none",
                                       border: "none",
                                       cursor: "pointer",
                                       padding: 0,
-                                      color: "#94A3B8",
-                                      fontSize: "0.7rem",
-                                      lineHeight: 1,
+                                      color: "var(--muted)",
                                     }}
                                   >
-                                    ✕
+                                    <LuX size={16} aria-hidden="true" />
                                   </button>
                                 </span>
                               ))}
@@ -890,7 +884,7 @@ export default function AdminStudents() {
                             "Rp " +
                             Number(s.monthly_fee).toLocaleString("id-ID")
                           ) : (
-                            <span style={{ color: "#CBD5E1" }}>—</span>
+                            <span style={{ color: "var(--muted)" }}>—</span>
                           )}
                         </td>
                         <td
@@ -912,16 +906,16 @@ export default function AdminStudents() {
                               style={{
                                 padding: "0.3rem 0.65rem",
                                 borderRadius: 7,
-                                fontSize: "0.75rem",
+                                fontSize: "var(--fs-xs)",
                                 fontWeight: 700,
                                 border: "none",
                                 cursor: "pointer",
-                                background: "rgba(59,130,246,0.08)",
-                                color: "#1d4ed8",
+                                background: "var(--info-bg)",
+                                color: "var(--info)",
                                 fontFamily: "inherit",
                               }}
                             >
-                              ✏️ Edit
+                              Edit
                             </button>
                             <button
                               onClick={() => {
@@ -931,7 +925,7 @@ export default function AdminStudents() {
                               style={{
                                 padding: "0.3rem 0.65rem",
                                 borderRadius: 7,
-                                fontSize: "0.75rem",
+                                fontSize: "var(--fs-xs)",
                                 fontWeight: 700,
                                 border: "none",
                                 cursor: "pointer",
@@ -951,16 +945,16 @@ export default function AdminStudents() {
                                 style={{
                                   padding: "0.3rem 0.65rem",
                                   borderRadius: 7,
-                                  fontSize: "0.75rem",
+                                  fontSize: "var(--fs-xs)",
                                   fontWeight: 700,
                                   border: "none",
                                   cursor: "pointer",
-                                  background: "rgba(234,179,8,0.1)",
-                                  color: "#92400e",
+                                  background: "var(--warning-bg)",
+                                  color: "var(--warning)",
                                   fontFamily: "inherit",
                                 }}
                               >
-                                🔗 Link Akun
+                                Link Akun
                               </button>
                             )}
                           </div>
@@ -993,7 +987,7 @@ export default function AdminStudents() {
             <h3
               style={{
                 margin: 0,
-                fontSize: "1rem",
+                fontSize: "var(--fs-base)",
                 fontWeight: 700,
                 color: "#272925",
               }}
@@ -1002,15 +996,16 @@ export default function AdminStudents() {
             </h3>
             <button
               onClick={() => setDetailModal(null)}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -1032,7 +1027,7 @@ export default function AdminStudents() {
                     style={{
                       padding: "0.3rem 0.85rem",
                       borderRadius: 999,
-                      fontSize: "0.75rem",
+                      fontSize: "var(--fs-xs)",
                       fontWeight: 700,
                       background: sq.bg,
                       color: sq.color,
@@ -1087,9 +1082,9 @@ export default function AdminStudents() {
                 <p
                   style={{
                     margin: "0 0 0.5rem",
-                    fontSize: "0.72rem",
+                    fontSize: "var(--fs-xs)",
                     fontWeight: 800,
-                    color: "#94A3B8",
+                    color: "var(--muted)",
                     textTransform: "uppercase",
                     letterSpacing: "0.08em",
                   }}
@@ -1098,7 +1093,7 @@ export default function AdminStudents() {
                 </p>
                 <div
                   style={{
-                    background: "#F8F9FA",
+                    background: "var(--surface-soft)",
                     borderRadius: 12,
                     overflow: "hidden",
                   }}
@@ -1118,8 +1113,8 @@ export default function AdminStudents() {
                       >
                         <span
                           style={{
-                            fontSize: "0.78rem",
-                            color: "#94A3B8",
+                            fontSize: "var(--fs-xs)",
+                            color: "var(--muted)",
                             minWidth: 130,
                           }}
                         >
@@ -1127,7 +1122,7 @@ export default function AdminStudents() {
                         </span>
                         <span
                           style={{
-                            fontSize: "0.78rem",
+                            fontSize: "var(--fs-xs)",
                             color: "#272925",
                             fontWeight: 500,
                           }}
@@ -1141,7 +1136,7 @@ export default function AdminStudents() {
             ))}
 
             {detailModal.reviewed_at && (
-              <p style={{ margin: 0, fontSize: "0.72rem", color: "#94A3B8" }}>
+              <p style={{ margin: 0, fontSize: "var(--fs-xs)", color: "var(--muted)" }}>
                 Reviewed {fmtTgl(detailModal.reviewed_at)}
               </p>
             )}
@@ -1164,17 +1159,17 @@ export default function AdminStudents() {
                 style={{
                   padding: "0.55rem 1.25rem",
                   borderRadius: 999,
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 700,
-                  border: "1px solid rgba(220,38,38,0.25)",
-                  background: "rgba(220,38,38,0.06)",
-                  color: "#b91c1c",
+                  border: "1px solid var(--danger-line)",
+                  background: "var(--danger-bg)",
+                  color: "var(--danger)",
                   cursor: approveBusy ? "not-allowed" : "pointer",
                   fontFamily: "inherit",
                   opacity: approveBusy ? 0.6 : 1,
                 }}
               >
-                ✕ Tolak
+                Tolak
               </button>
               <button
                 onClick={() => handleApprove(detailModal)}
@@ -1182,18 +1177,18 @@ export default function AdminStudents() {
                 style={{
                   padding: "0.55rem 1.25rem",
                   borderRadius: 999,
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 700,
                   border: "none",
                   background: approveBusy
-                    ? "#94A3B8"
+                    ? "var(--muted)"
                     : "linear-gradient(135deg, #272925, #50553C)",
                   color: "#F8F6ED",
                   cursor: approveBusy ? "not-allowed" : "pointer",
                   fontFamily: "inherit",
                 }}
               >
-                {approveBusy ? "Memproses…" : "✅ Jadikan Murid"}
+                {approveBusy ? "Memproses…" : "Jadikan Murid"}
               </button>
             </div>
           )}
@@ -1218,7 +1213,7 @@ export default function AdminStudents() {
               <h3
                 style={{
                   margin: 0,
-                  fontSize: "1rem",
+                  fontSize: "var(--fs-base)",
                   fontWeight: 700,
                   color: "#272925",
                 }}
@@ -1228,8 +1223,8 @@ export default function AdminStudents() {
               <p
                 style={{
                   margin: "0.2rem 0 0",
-                  fontSize: "0.78rem",
-                  color: "#94A3B8",
+                  fontSize: "var(--fs-xs)",
+                  color: "var(--muted)",
                 }}
               >
                 {assignModal.full_name}
@@ -1240,15 +1235,16 @@ export default function AdminStudents() {
                 setAssignModal(null);
                 setAssignTeacherId("");
               }}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -1268,9 +1264,9 @@ export default function AdminStudents() {
                   <p
                     style={{
                       margin: "0 0 0.5rem",
-                      fontSize: "0.72rem",
+                      fontSize: "var(--fs-xs)",
                       fontWeight: 700,
-                      color: "#94A3B8",
+                      color: "var(--muted)",
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                     }}
@@ -1290,7 +1286,7 @@ export default function AdminStudents() {
                         style={{
                           padding: "0.25rem 0.7rem",
                           borderRadius: 999,
-                          fontSize: "0.75rem",
+                          fontSize: "var(--fs-xs)",
                           fontWeight: 600,
                           background: "rgba(80,85,60,0.08)",
                           color: "#50553C",
@@ -1305,12 +1301,12 @@ export default function AdminStudents() {
                 <p
                   style={{
                     margin: 0,
-                    fontSize: "0.82rem",
-                    color: "#f59e0b",
+                    fontSize: "var(--fs-sm)",
+                    color: "var(--warning)",
                     fontWeight: 600,
                   }}
                 >
-                  ⚠ Belum ada teacher yang di-assign.
+                  Belum ada teacher yang di-assign.
                 </p>
               );
             })()}
@@ -1320,9 +1316,9 @@ export default function AdminStudents() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   marginBottom: "0.4rem",
                 }}
               >
@@ -1336,7 +1332,7 @@ export default function AdminStudents() {
                   padding: "0.6rem 0.9rem",
                   borderRadius: 10,
                   border: "2px solid rgba(39,41,37,0.15)",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontFamily: "inherit",
                   background: "#fff",
                   color: "#272925",
@@ -1370,11 +1366,11 @@ export default function AdminStudents() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "transparent",
-                color: "#475569",
+                color: "var(--text-soft)",
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}
@@ -1387,12 +1383,12 @@ export default function AdminStudents() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "none",
                 background:
                   assignBusy || !assignTeacherId
-                    ? "#94A3B8"
+                    ? "var(--muted)"
                     : "linear-gradient(135deg, #272925, #50553C)",
                 color: "#F8F6ED",
                 cursor:
@@ -1423,7 +1419,7 @@ export default function AdminStudents() {
               <h3
                 style={{
                   margin: 0,
-                  fontSize: "1rem",
+                  fontSize: "var(--fs-base)",
                   fontWeight: 700,
                   color: "#272925",
                 }}
@@ -1433,8 +1429,8 @@ export default function AdminStudents() {
               <p
                 style={{
                   margin: "0.2rem 0 0",
-                  fontSize: "0.78rem",
-                  color: "#94A3B8",
+                  fontSize: "var(--fs-xs)",
+                  color: "var(--muted)",
                 }}
               >
                 {editModal.full_name}
@@ -1442,15 +1438,16 @@ export default function AdminStudents() {
             </div>
             <button
               onClick={() => setEditModal(null)}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -1480,9 +1477,9 @@ export default function AdminStudents() {
                 <label
                   style={{
                     display: "block",
-                    fontSize: "0.78rem",
+                    fontSize: "var(--fs-xs)",
                     fontWeight: 600,
-                    color: "#475569",
+                    color: "var(--text-soft)",
                     marginBottom: "0.3rem",
                   }}
                 >
@@ -1499,7 +1496,7 @@ export default function AdminStudents() {
                     padding: "0.55rem 0.8rem",
                     borderRadius: 10,
                     border: "2px solid rgba(39,41,37,0.15)",
-                    fontSize: "0.82rem",
+                    fontSize: "var(--fs-sm)",
                     fontFamily: "inherit",
                     outline: "none",
                     boxSizing: "border-box",
@@ -1513,9 +1510,9 @@ export default function AdminStudents() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   marginBottom: "0.3rem",
                 }}
               >
@@ -1531,7 +1528,7 @@ export default function AdminStudents() {
                   padding: "0.55rem 0.8rem",
                   borderRadius: 10,
                   border: "2px solid rgba(39,41,37,0.15)",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontFamily: "inherit",
                   background: "#fff",
                   outline: "none",
@@ -1549,9 +1546,9 @@ export default function AdminStudents() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   marginBottom: "0.3rem",
                 }}
               >
@@ -1569,7 +1566,7 @@ export default function AdminStudents() {
                   padding: "0.55rem 0.8rem",
                   borderRadius: 10,
                   border: "2px solid rgba(39,41,37,0.15)",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontFamily: "inherit",
                   outline: "none",
                   boxSizing: "border-box",
@@ -1582,9 +1579,9 @@ export default function AdminStudents() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   marginBottom: "0.3rem",
                 }}
               >
@@ -1603,7 +1600,7 @@ export default function AdminStudents() {
                   padding: "0.55rem 0.8rem",
                   borderRadius: 10,
                   border: "2px solid rgba(39,41,37,0.15)",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontFamily: "inherit",
                   outline: "none",
                   boxSizing: "border-box",
@@ -1631,9 +1628,9 @@ export default function AdminStudents() {
               <label
                 htmlFor="is_active"
                 style={{
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   cursor: "pointer",
                 }}
               >
@@ -1646,9 +1643,9 @@ export default function AdminStudents() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   marginBottom: "0.3rem",
                 }}
               >
@@ -1665,7 +1662,7 @@ export default function AdminStudents() {
                   padding: "0.55rem 0.8rem",
                   borderRadius: 10,
                   border: "2px solid rgba(39,41,37,0.15)",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontFamily: "inherit",
                   outline: "none",
                   resize: "none",
@@ -1689,11 +1686,11 @@ export default function AdminStudents() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "transparent",
-                color: "#475569",
+                color: "var(--text-soft)",
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}
@@ -1706,11 +1703,11 @@ export default function AdminStudents() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "none",
                 background: editBusy
-                  ? "#94A3B8"
+                  ? "var(--muted)"
                   : "linear-gradient(135deg, #272925, #50553C)",
                 color: "#F8F6ED",
                 cursor: editBusy ? "not-allowed" : "pointer",
@@ -1741,18 +1738,18 @@ export default function AdminStudents() {
               <h3
                 style={{
                   margin: 0,
-                  fontSize: "1rem",
+                  fontSize: "var(--fs-base)",
                   fontWeight: 700,
                   color: "#272925",
                 }}
               >
-                🔗 Link Akun
+                Link Akun
               </h3>
               <p
                 style={{
                   margin: "0.2rem 0 0",
-                  fontSize: "0.78rem",
-                  color: "#94A3B8",
+                  fontSize: "var(--fs-xs)",
+                  color: "var(--muted)",
                 }}
               >
                 {linkModal.full_name}
@@ -1763,15 +1760,16 @@ export default function AdminStudents() {
                 setLinkModal(null);
                 setLinkEmail("");
               }}
+              aria-label="Tutup"
               style={{
                 background: "none",
                 border: "none",
                 cursor: "pointer",
-                fontSize: "1.2rem",
-                color: "#94A3B8",
+                padding: "0.25rem",
+                color: "var(--muted)",
               }}
             >
-              ✕
+              <LuX size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -1786,8 +1784,8 @@ export default function AdminStudents() {
             <p
               style={{
                 margin: 0,
-                fontSize: "0.82rem",
-                color: "#475569",
+                fontSize: "var(--fs-sm)",
+                color: "var(--text-soft)",
                 lineHeight: 1.5,
               }}
             >
@@ -1798,9 +1796,9 @@ export default function AdminStudents() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.78rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 600,
-                  color: "#475569",
+                  color: "var(--text-soft)",
                   marginBottom: "0.3rem",
                 }}
               >
@@ -1816,7 +1814,7 @@ export default function AdminStudents() {
                   padding: "0.6rem 0.9rem",
                   borderRadius: 10,
                   border: "2px solid rgba(39,41,37,0.15)",
-                  fontSize: "0.82rem",
+                  fontSize: "var(--fs-sm)",
                   fontFamily: "inherit",
                   outline: "none",
                   boxSizing: "border-box",
@@ -1842,11 +1840,11 @@ export default function AdminStudents() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "1px solid rgba(39,41,37,0.15)",
                 background: "transparent",
-                color: "#475569",
+                color: "var(--text-soft)",
                 cursor: "pointer",
                 fontFamily: "inherit",
               }}
@@ -1859,12 +1857,12 @@ export default function AdminStudents() {
               style={{
                 padding: "0.55rem 1.25rem",
                 borderRadius: 999,
-                fontSize: "0.82rem",
+                fontSize: "var(--fs-sm)",
                 fontWeight: 700,
                 border: "none",
                 background:
                   linkBusy || !linkEmail.trim()
-                    ? "#94A3B8"
+                    ? "var(--muted)"
                     : "linear-gradient(135deg, #272925, #50553C)",
                 color: "#F8F6ED",
                 cursor:

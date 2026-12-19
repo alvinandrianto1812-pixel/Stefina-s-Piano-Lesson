@@ -3,19 +3,26 @@ import { useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+import { LuCheck, LuMusic, LuStar } from "react-icons/lu";
+
 import TypingText from "../../components/TypingText";
 import Footer from "../../components/Footer";
 import ScrollFloat from "../../components/ScrollFloat";
-import MagicRings from "../../components/MagicRings";
+import MagicRings from "../../components/LazyMagicRings";
 import BounceIcons from "../../components/BounceIcons";
 import FeatureExplorer from "../../components/FeatureExplorer";
 import TestimonialSlider from "../../components/TestimonialSlider";
 import useScrollReveal from "../../hooks/useScrollReveal";
+import PolicyFaqLink from "../../components/PolicyFaqLink";
 import { WA_GENERAL } from "../../lib/waLinks";
+import { useAuth } from "../../contexts/AuthProvider";
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isStudent } = useAuth();
+  const registerPath = isStudent ? "/student" : "/questionnaire";
+  const registerLabel = isStudent ? "Go to My Portal" : "Join the Waiting List";
 
   /* Scroll-reveal refs */
   const heroLeftRef = useScrollReveal({
@@ -30,12 +37,6 @@ export default function LandingPage() {
     duration: 0.9,
     ease: "power3.out",
     delay: 0.2,
-  });
-  const faqRef = useScrollReveal({
-    from: { opacity: 0, y: 32 },
-    duration: 0.75,
-    ease: "power3.out",
-    start: "top 88%",
   });
   const ctaPanelsRef = useScrollReveal({
     from: { opacity: 0, y: 40, scale: 0.97 },
@@ -53,7 +54,7 @@ export default function LandingPage() {
     }
   }, [location]);
 
-  const handleBook = () => navigate("/questionnaire");
+  const handleBook = () => navigate(registerPath);
 
   return (
     <div
@@ -72,7 +73,7 @@ export default function LandingPage() {
           1. HERO
       ══════════════════════════════════════════════ */}
       <section
-        className="relative min-h-[92vh] flex items-center overflow-hidden"
+        className="relative min-h-[calc(var(--vh-full)*0.92)] flex items-center overflow-hidden"
         style={{
           marginTop: "-72px",
           paddingTop: "72px",
@@ -145,7 +146,7 @@ export default function LandingPage() {
                   borderRadius: "99px",
                   background: "rgba(209,167,153,0.15)",
                   border: "1px solid rgba(209,167,153,0.35)",
-                  fontSize: "0.72rem",
+                  fontSize: "var(--fs-xs)",
                   fontWeight: 800,
                   letterSpacing: "0.15em",
                   textTransform: "uppercase",
@@ -181,14 +182,14 @@ export default function LandingPage() {
 
               <p
                 style={{
-                  fontSize: "1.05rem",
+                  fontSize: "var(--fs-lg)",
                   lineHeight: 1.8,
-                  color: "#5c5c4a",
+                  color: "var(--text-soft)",
                   maxWidth: "42ch",
                   marginBottom: "2rem",
                 }}
               >
-                From beginner scales to advanced repertoire — personalized
+                From beginner scales to advanced repertoire: personalized
                 curriculum, flexible scheduling, and mentors with 10+ years of
                 teaching experience.
               </p>
@@ -203,7 +204,8 @@ export default function LandingPage() {
                 }}
               >
                 <Link
-                  to="/questionnaire"
+                  to={registerPath}
+                  className="btn-pill"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -211,9 +213,9 @@ export default function LandingPage() {
                     padding: "0.85rem 1.75rem",
                     borderRadius: "99px",
                     background: "var(--blush)",
-                    color: "#fff",
+                    color: "var(--charcoal)",
                     fontWeight: 700,
-                    fontSize: "0.95rem",
+                    fontSize: "var(--fs-base)",
                     boxShadow: "0 4px 16px rgba(209,167,153,0.4)",
                     textDecoration: "none",
                     transition: "transform 0.2s ease, box-shadow 0.2s ease",
@@ -229,10 +231,11 @@ export default function LandingPage() {
                       "0 4px 16px rgba(209,167,153,0.4)";
                   }}
                 >
-                  ♪ &nbsp; Join the Waiting List
+                  ♪ &nbsp; {registerLabel}
                 </Link>
                 <a
                   href="#features"
+                  className="btn-pill"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
@@ -241,7 +244,7 @@ export default function LandingPage() {
                     border: "1.5px solid rgba(80,85,60,0.3)",
                     color: "var(--olive)",
                     fontWeight: 600,
-                    fontSize: "0.95rem",
+                    fontSize: "var(--fs-base)",
                     textDecoration: "none",
                     transition: "border-color 0.2s, background 0.2s",
                   }}
@@ -264,14 +267,14 @@ export default function LandingPage() {
                   display: "flex",
                   flexWrap: "wrap",
                   gap: "1.5rem",
-                  fontSize: "0.82rem",
-                  color: "#7a7a60",
+                  fontSize: "var(--fs-sm)",
+                  color: "var(--muted)",
                 }}
               >
                 {[
-                  { icon: "★", text: "Mentors 10+ yrs exp." },
-                  { icon: "♫", text: "Fun & engaging method" },
-                  { icon: "✓", text: "Flexible schedule" },
+                  { icon: LuStar, text: "Mentors 10+ yrs exp." },
+                  { icon: LuMusic, text: "Fun & engaging method" },
+                  { icon: LuCheck, text: "Flexible schedule" },
                 ].map((b) => (
                   <div
                     key={b.text}
@@ -281,7 +284,12 @@ export default function LandingPage() {
                       gap: "0.45rem",
                     }}
                   >
-                    <span style={{ color: "var(--blush)" }}>{b.icon}</span>
+                    <b.icon
+                      size={15}
+                      aria-hidden="true"
+                      fill={b.icon === LuStar ? "currentColor" : "none"}
+                      style={{ color: "var(--blush-deep)", flexShrink: 0 }}
+                    />
                     {b.text}
                   </div>
                 ))}
@@ -307,7 +315,7 @@ export default function LandingPage() {
                   padding: "2.25rem",
                   width: "100%",
                   maxWidth: "380px",
-                  boxShadow: "0 16px 48px rgba(39,41,37,0.10)",
+                  boxShadow: "0 2px 6px rgba(39,41,37,0.04), 0 18px 52px rgba(39,41,37,0.13)",
                 }}
               >
                 {/* Card header */}
@@ -322,11 +330,11 @@ export default function LandingPage() {
                   <div>
                     <div
                       style={{
-                        fontSize: "0.65rem",
+                        fontSize: "var(--fs-2xs)",
                         fontWeight: 800,
                         letterSpacing: "0.15em",
                         textTransform: "uppercase",
-                        color: "var(--blush)",
+                        color: "var(--blush-deep)",
                         marginBottom: "0.4rem",
                       }}
                     >
@@ -349,7 +357,7 @@ export default function LandingPage() {
                       borderRadius: "99px",
                       background: "rgba(104,55,48,0.1)",
                       color: "var(--brick)",
-                      fontSize: "0.7rem",
+                      fontSize: "var(--fs-2xs)",
                       fontWeight: 700,
                     }}
                   >
@@ -359,14 +367,14 @@ export default function LandingPage() {
 
                 <p
                   style={{
-                    fontSize: "0.87rem",
-                    color: "#666",
+                    fontSize: "var(--fs-sm)",
+                    color: "var(--text-soft)",
                     lineHeight: 1.7,
                     marginBottom: "1.25rem",
                   }}
                 >
                   Basic technique, sight-reading, music theory, and your
-                  favourite repertoire — all in one session.
+                  favourite repertoire, all in one session.
                 </p>
 
                 {/* Tag pills */}
@@ -386,7 +394,7 @@ export default function LandingPage() {
                         borderRadius: "99px",
                         background: "rgba(80,85,60,0.07)",
                         border: "1px solid rgba(80,85,60,0.15)",
-                        fontSize: "0.75rem",
+                        fontSize: "var(--fs-xs)",
                         fontWeight: 600,
                         color: "var(--olive)",
                       }}
@@ -418,8 +426,8 @@ export default function LandingPage() {
                     <div key={r.label}>
                       <div
                         style={{
-                          fontSize: "0.65rem",
-                          color: "var(--blush)",
+                          fontSize: "var(--fs-2xs)",
+                          color: "var(--blush-deep)",
                           fontWeight: 700,
                           textTransform: "uppercase",
                           letterSpacing: "0.1em",
@@ -429,7 +437,7 @@ export default function LandingPage() {
                       </div>
                       <div
                         style={{
-                          fontSize: "0.82rem",
+                          fontSize: "var(--fs-sm)",
                           fontWeight: 600,
                           color: "var(--charcoal)",
                           marginTop: "0.15rem",
@@ -448,10 +456,10 @@ export default function LandingPage() {
                     padding: "0.9rem",
                     borderRadius: "12px",
                     background: "var(--blush)",
-                    color: "#fff",
+                    color: "var(--charcoal)",
                     border: "none",
                     fontWeight: 700,
-                    fontSize: "0.95rem",
+                    fontSize: "var(--fs-base)",
                     cursor: "pointer",
                     boxShadow: "0 4px 16px rgba(209,167,153,0.35)",
                     transition: "opacity 0.2s ease, transform 0.2s ease",
@@ -465,7 +473,7 @@ export default function LandingPage() {
                     e.currentTarget.style.transform = "";
                   }}
                 >
-                  Join the Waiting List →
+                  {registerLabel} →
                 </button>
               </div>
             </div>
@@ -505,8 +513,8 @@ export default function LandingPage() {
           style={{
             marginTop: "0.75rem",
             marginBottom: "2.5rem",
-            color: "#7a7a60",
-            fontSize: "1rem",
+            color: "var(--muted)",
+            fontSize: "var(--fs-base)",
             maxWidth: "48ch",
             margin: "0.75rem auto 0",
           }}
@@ -522,111 +530,7 @@ export default function LandingPage() {
       <TestimonialSlider />
 
       {/* ══════════════════════════════════════════════
-          5. FAQ
-      ══════════════════════════════════════════════ */}
-      <section
-        id="faq"
-        className="scroll-mt-24"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(80,85,60,0.05) 0%, rgba(80,85,60,0.02) 100%)",
-          padding: "6rem 0",
-        }}
-      >
-        <div
-          style={{ maxWidth: "720px", margin: "0 auto", padding: "0 1.5rem" }}
-        >
-          <ScrollFloat
-            animationDuration={1}
-            ease="back.inOut(2)"
-            scrollStart="center bottom+=50%"
-            scrollEnd="bottom bottom-=30%"
-            stagger={0.03}
-            className="faq-heading"
-          >
-            Frequently Asked Questions
-          </ScrollFloat>
-
-          <div
-            ref={faqRef}
-            style={{
-              borderRadius: "20px",
-              border: "1px solid rgba(209,167,153,0.25)",
-              background: "#fff",
-              overflow: "hidden",
-            }}
-          >
-            {[
-              {
-                q: "How do I get started?",
-                a: "Fill out the questionnaire to join our waiting list. No payment is needed when you register. Our studio will contact you to confirm the schedule and number of sessions.",
-              },
-              {
-                q: "Can I reschedule a session?",
-                a: "Yes. Let the admin know at least 3 hours before your session, via portal chat, email, or WhatsApp. Your session is not forfeited and there is no penalty.",
-              },
-              {
-                q: "Do I need to pay when I register?",
-                a: "No. The registration form is a waiting list only, with no payment or proof of transfer required. After the studio confirms your schedule and number of sessions, you will be billed per session through an invoice.",
-              },
-              {
-                q: "Is this for beginners or advanced students?",
-                a: "Both! We welcome students of all levels, from absolute beginners to those preparing for ABRSM or Trinity exams.",
-              },
-            ].map((item, i) => (
-              <details
-                key={i}
-                style={{
-                  borderBottom:
-                    i < 3 ? "1px solid rgba(209,167,153,0.2)" : "none",
-                }}
-              >
-                <summary
-                  style={{
-                    cursor: "pointer",
-                    padding: "1.25rem 1.5rem",
-                    fontWeight: 600,
-                    fontSize: "0.95rem",
-                    color: "var(--charcoal)",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    listStyle: "none",
-                    userSelect: "none",
-                  }}
-                >
-                  {item.q}
-                  <span
-                    style={{
-                      color: "var(--blush)",
-                      fontWeight: 300,
-                      fontSize: "1.3rem",
-                      flexShrink: 0,
-                      marginLeft: "1rem",
-                    }}
-                  >
-                    +
-                  </span>
-                </summary>
-                <p
-                  style={{
-                    margin: 0,
-                    padding: "0 1.5rem 1.25rem",
-                    fontSize: "0.9rem",
-                    color: "#666",
-                    lineHeight: 1.75,
-                  }}
-                >
-                  {item.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════════
-          6. CTA — two-panel
+          5. CTA — two-panel
       ══════════════════════════════════════════════ */}
       <section
         style={{
@@ -651,9 +555,9 @@ export default function LandingPage() {
           <p
             style={{
               textAlign: "center",
-              color: "#7a7a60",
+              color: "var(--muted)",
               marginBottom: "3rem",
-              fontSize: "1rem",
+              fontSize: "var(--fs-base)",
             }}
           >
             Choose the path that fits you best.
@@ -663,17 +567,19 @@ export default function LandingPage() {
             ref={ctaPanelsRef}
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
               gap: "1.5rem",
             }}
           >
             {/* Panel A — Waiting list */}
             <div
+              className="on-dark"
               style={{
                 borderRadius: "24px",
                 overflow: "hidden",
                 position: "relative",
                 minHeight: "360px",
+                boxShadow: "var(--shadow-raised)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "flex-end",
@@ -701,14 +607,15 @@ export default function LandingPage() {
               />
               {/* Layer 3: gradient overlay text legibility */}
               <div
+                className="scrim"
                 style={{
+                  "--scrim": "20,20,18",
+                  "--scrim-a": 0.97,
                   position: "absolute",
                   bottom: 0,
                   left: 0,
                   right: 0,
                   height: "70%",
-                  background:
-                    "linear-gradient(to top, rgba(20,20,18,0.97) 0%, transparent 100%)",
                   zIndex: 2,
                 }}
               />
@@ -717,7 +624,7 @@ export default function LandingPage() {
               <div style={{ position: "relative", zIndex: 3, padding: "2rem" }}>
                 <div
                   style={{
-                    fontSize: "0.65rem",
+                    fontSize: "var(--fs-2xs)",
                     fontWeight: 800,
                     letterSpacing: "0.15em",
                     textTransform: "uppercase",
@@ -730,7 +637,7 @@ export default function LandingPage() {
                 <h3
                   style={{
                     fontFamily: '"Rockdale FREE", serif',
-                    fontSize: "1.6rem",
+                    fontSize: "var(--fs-title)",
                     color: "var(--cream)",
                     marginBottom: "0.5rem",
                   }}
@@ -739,8 +646,8 @@ export default function LandingPage() {
                 </h3>
                 <p
                   style={{
-                    fontSize: "0.85rem",
-                    color: "rgba(248,246,237,0.65)",
+                    fontSize: "var(--fs-sm)",
+                    color: "rgba(248,246,237,0.75)",
                     marginBottom: "1.25rem",
                     lineHeight: 1.6,
                   }}
@@ -749,31 +656,34 @@ export default function LandingPage() {
                   studio will contact you to confirm your schedule.
                 </p>
                 <Link
-                  to="/questionnaire"
+                  to={registerPath}
+                  className="btn-pill"
                   style={{
                     display: "inline-block",
-                    padding: "0.75rem 1.5rem",
+                    padding: "0.75rem clamp(1rem, 5vw, 1.5rem)",
                     borderRadius: "99px",
                     background: "var(--blush)",
-                    color: "#fff",
+                    color: "var(--charcoal)",
                     fontWeight: 700,
-                    fontSize: "0.9rem",
+                    fontSize: "var(--fs-base)",
                     textDecoration: "none",
                     transition: "opacity 0.2s",
                   }}
                 >
-                  Join the Waiting List →
+                  {registerLabel} →
                 </Link>
               </div>
             </div>
 
             {/* Panel B — Regular */}
             <div
+              className="on-dark"
               style={{
                 borderRadius: "24px",
                 overflow: "hidden",
                 position: "relative",
                 minHeight: "360px",
+                boxShadow: "var(--shadow-raised)",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "flex-end",
@@ -801,14 +711,15 @@ export default function LandingPage() {
               />
               {/* Layer 3: gradient overlay text legibility */}
               <div
+                className="scrim"
                 style={{
+                  "--scrim": "40,44,28",
+                  "--scrim-a": 0.97,
                   position: "absolute",
                   bottom: 0,
                   left: 0,
                   right: 0,
                   height: "70%",
-                  background:
-                    "linear-gradient(to top, rgba(40,44,28,0.97) 0%, transparent 100%)",
                   zIndex: 2,
                 }}
               />
@@ -816,11 +727,11 @@ export default function LandingPage() {
               <div style={{ position: "relative", zIndex: 3, padding: "2rem" }}>
                 <div
                   style={{
-                    fontSize: "0.65rem",
+                    fontSize: "var(--fs-2xs)",
                     fontWeight: 800,
                     letterSpacing: "0.15em",
                     textTransform: "uppercase",
-                    color: "rgba(248,246,237,0.6)",
+                    color: "rgba(248,246,237,0.72)",
                     marginBottom: "0.5rem",
                   }}
                 >
@@ -829,7 +740,7 @@ export default function LandingPage() {
                 <h3
                   style={{
                     fontFamily: '"Rockdale FREE", serif',
-                    fontSize: "1.6rem",
+                    fontSize: "var(--fs-title)",
                     color: "var(--cream)",
                     marginBottom: "0.5rem",
                   }}
@@ -838,8 +749,8 @@ export default function LandingPage() {
                 </h3>
                 <p
                   style={{
-                    fontSize: "0.85rem",
-                    color: "rgba(248,246,237,0.65)",
+                    fontSize: "var(--fs-sm)",
+                    color: "rgba(248,246,237,0.75)",
                     marginBottom: "1.25rem",
                     lineHeight: 1.6,
                   }}
@@ -849,16 +760,17 @@ export default function LandingPage() {
                 </p>
                 <a
                   href={WA_GENERAL}
+                  className="btn-pill"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-block",
-                    padding: "0.75rem 1.5rem",
+                    padding: "0.75rem clamp(1rem, 5vw, 1.5rem)",
                     borderRadius: "99px",
                     background: "var(--cream)",
                     color: "var(--olive)",
                     fontWeight: 700,
-                    fontSize: "0.9rem",
+                    fontSize: "var(--fs-base)",
                     textDecoration: "none",
                     transition: "opacity 0.2s",
                   }}
@@ -870,11 +782,12 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+          <PolicyFaqLink />
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════
-          7. FOOTER
+          6. FOOTER
       ══════════════════════════════════════════════ */}
       <Footer />
     </div>

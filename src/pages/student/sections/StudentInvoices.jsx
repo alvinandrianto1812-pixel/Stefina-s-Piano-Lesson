@@ -1,33 +1,42 @@
 // src/pages/student/sections/StudentInvoices.jsx
 import { useEffect, useState, useRef } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import LoadError from "../../../components/LoadError";
 import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
+import {
+  LuCircleCheck,
+  LuExternalLink,
+  LuHourglass,
+  LuMessageSquare,
+  LuSearch,
+  LuTriangleAlert,
+} from "react-icons/lu";
 
 const STATUS_CONFIG = {
   unpaid: {
     label: "Belum Bayar",
-    color: "#DC2626",
-    bg: "rgba(220,38,38,0.08)",
-    icon: "⏳",
+    color: "var(--text-soft)",
+    bg: "var(--neutral-bg)",
+    icon: <LuHourglass size={16} aria-hidden="true" />,
   },
   pending_verification: {
     label: "Menunggu Verifikasi",
-    color: "#92400e",
-    bg: "rgba(234,179,8,0.08)",
-    icon: "🔍",
+    color: "var(--warning)",
+    bg: "var(--warning-bg)",
+    icon: <LuSearch size={16} aria-hidden="true" />,
   },
   paid: {
     label: "Lunas",
-    color: "#15803d",
-    bg: "rgba(22,163,74,0.08)",
-    icon: "✅",
+    color: "var(--success)",
+    bg: "var(--success-bg)",
+    icon: <LuCircleCheck size={16} aria-hidden="true" />,
   },
   overdue: {
     label: "Terlambat",
-    color: "#7c3aed",
-    bg: "rgba(124,58,237,0.08)",
-    icon: "⚠️",
+    color: "var(--danger)",
+    bg: "var(--danger-bg)",
+    icon: <LuTriangleAlert size={16} aria-hidden="true" />,
   },
 };
 
@@ -49,6 +58,7 @@ const MONTH_NAMES = [
 export default function StudentInvoices({ student }) {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [uploading, setUploading] = useState(null); // invoice id yang sedang diupload
   const [proofModal, setProofModal] = useState(null);
   const fileInputRef = useRef(null);
@@ -69,6 +79,7 @@ export default function StudentInvoices({ student }) {
       .order("period_month", { ascending: false });
 
     if (error) console.error("fetch invoices error:", error);
+    setLoadError(!!error);
     setInvoices(data || []);
     setLoading(false);
   };
@@ -133,7 +144,7 @@ export default function StudentInvoices({ student }) {
 
       if (updateErr) throw new Error(updateErr.message);
 
-      toast.success("✅ Bukti pembayaran berhasil diupload!");
+      toast.success("Bukti pembayaran berhasil diupload!");
       fetchInvoices();
     } catch (err) {
       toast.error(err.message);
@@ -176,10 +187,10 @@ export default function StudentInvoices({ student }) {
           // Banner merah — existing code, tidak berubah
           <div
             style={{
-              background: "linear-gradient(135deg, #7f1d1d, #DC2626)",
+              background: "linear-gradient(135deg, #4E201A, #8C3226)",
               borderRadius: 20,
               padding: "1.5rem 2rem",
-              boxShadow: "0 8px 32px rgba(220,38,38,0.2)",
+              boxShadow: "0 8px 32px rgba(140,50,38,0.25)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -191,11 +202,11 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: "0 0 0.25rem",
-                  fontSize: "0.65rem",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 800,
                   letterSpacing: "0.2em",
                   textTransform: "uppercase",
-                  color: "rgba(248,246,237,0.6)",
+                  color: "rgba(248,246,237,0.88)",
                 }}
               >
                 Tagihan Belum Lunas
@@ -203,7 +214,7 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: 0,
-                  fontSize: "1.6rem",
+                  fontSize: "var(--fs-title)",
                   fontWeight: 800,
                   color: "#F8F6ED",
                   lineHeight: 1.2,
@@ -214,23 +225,22 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: "0.25rem 0 0",
-                  fontSize: "0.8rem",
-                  color: "rgba(248,246,237,0.6)",
+                  fontSize: "var(--fs-sm)",
+                  color: "rgba(248,246,237,0.88)",
                 }}
               >
                 {unpaidCount} tagihan menunggu pembayaran
               </p>
             </div>
-            <div style={{ fontSize: "3rem" }}>💳</div>
           </div>
         ) : pendingCount > 0 ? (
           // Banner kuning — menunggu konfirmasi
           <div
             style={{
-              background: "linear-gradient(135deg, #78350f, #d97706)",
+              background: "linear-gradient(135deg, #4D360F, #7A5517)",
               borderRadius: 20,
               padding: "1.5rem 2rem",
-              boxShadow: "0 8px 32px rgba(217,119,6,0.2)",
+              boxShadow: "0 8px 32px rgba(122,85,23,0.25)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -242,11 +252,11 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: "0 0 0.25rem",
-                  fontSize: "0.65rem",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 800,
                   letterSpacing: "0.2em",
                   textTransform: "uppercase",
-                  color: "rgba(248,246,237,0.6)",
+                  color: "rgba(248,246,237,0.88)",
                 }}
               >
                 Menunggu Konfirmasi
@@ -254,33 +264,32 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: 0,
-                  fontSize: "1.2rem",
+                  fontSize: "var(--fs-title-sm)",
                   fontWeight: 800,
                   color: "#F8F6ED",
                 }}
               >
-                Bukti pembayaran sedang diverifikasi 🔍
+                Bukti pembayaran sedang diverifikasi
               </p>
               <p
                 style={{
                   margin: "0.25rem 0 0",
-                  fontSize: "0.8rem",
-                  color: "rgba(248,246,237,0.6)",
+                  fontSize: "var(--fs-sm)",
+                  color: "rgba(248,246,237,0.88)",
                 }}
               >
                 {pendingCount} tagihan menunggu konfirmasi admin
               </p>
             </div>
-            <div style={{ fontSize: "3rem" }}>⏳</div>
           </div>
         ) : (
           // Banner hijau — semua lunas
           <div
             style={{
-              background: "linear-gradient(135deg, #14532d, #15803d)",
+              background: "linear-gradient(135deg, #26402A, #3F6B45)",
               borderRadius: 20,
               padding: "1.5rem 2rem",
-              boxShadow: "0 8px 32px rgba(22,163,74,0.2)",
+              boxShadow: "0 8px 32px rgba(63,107,69,0.25)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -290,11 +299,11 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: "0 0 0.25rem",
-                  fontSize: "0.65rem",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 800,
                   letterSpacing: "0.2em",
                   textTransform: "uppercase",
-                  color: "rgba(248,246,237,0.6)",
+                  color: "rgba(248,246,237,0.88)",
                 }}
               >
                 Status Pembayaran
@@ -302,23 +311,27 @@ export default function StudentInvoices({ student }) {
               <p
                 style={{
                   margin: 0,
-                  fontSize: "1.2rem",
+                  fontSize: "var(--fs-title-sm)",
                   fontWeight: 800,
                   color: "#F8F6ED",
                 }}
               >
-                Semua tagihan lunas! 🎉
+                Semua tagihan lunas!
               </p>
             </div>
-            <div style={{ fontSize: "3rem" }}>✅</div>
           </div>
         ))}
 
       {/* Invoice list */}
       {loading ? (
-        <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
+        <div style={{ padding: "3rem", textAlign: "center", color: "var(--muted)" }}>
           Memuat tagihan…
         </div>
+      ) : loadError ? (
+        <LoadError
+          message="Could not load your invoices. Please try again."
+          onRetry={fetchInvoices}
+        />
       ) : invoices.length === 0 ? (
         <div
           style={{
@@ -329,8 +342,7 @@ export default function StudentInvoices({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🧾</p>
-          <p style={{ color: "#94A3B8", margin: 0 }}>Belum ada tagihan.</p>
+          <p style={{ color: "var(--muted)", margin: 0 }}>Belum ada tagihan.</p>
         </div>
       ) : (
         <div
@@ -351,7 +363,7 @@ export default function StudentInvoices({ student }) {
                 style={{
                   background: "#fff",
                   borderRadius: 16,
-                  border: `1px solid ${isOverdue ? "rgba(220,38,38,0.2)" : "rgba(39,41,37,0.07)"}`,
+                  border: `1px solid ${isOverdue ? "var(--danger-line)" : "rgba(39,41,37,0.07)"}`,
                   boxShadow: "0 2px 8px rgba(39,41,37,0.05)",
                   overflow: "hidden",
                 }}
@@ -372,7 +384,7 @@ export default function StudentInvoices({ student }) {
                       style={{
                         margin: 0,
                         fontWeight: 700,
-                        fontSize: "1rem",
+                        fontSize: "var(--fs-base)",
                         color: "#272925",
                       }}
                     >
@@ -383,8 +395,8 @@ export default function StudentInvoices({ student }) {
                       <p
                         style={{
                           margin: "0.15rem 0 0",
-                          fontSize: "0.78rem",
-                          color: "#64748B",
+                          fontSize: "var(--fs-xs)",
+                          color: "var(--muted)",
                         }}
                       >
                         {invoice.description}
@@ -393,8 +405,8 @@ export default function StudentInvoices({ student }) {
                     <p
                       style={{
                         margin: "0.15rem 0 0",
-                        fontSize: "0.72rem",
-                        color: isOverdue ? "#DC2626" : "#94A3B8",
+                        fontSize: "var(--fs-xs)",
+                        color: isOverdue ? "var(--danger)" : "var(--muted)",
                       }}
                     >
                       Jatuh tempo:{" "}
@@ -411,7 +423,7 @@ export default function StudentInvoices({ student }) {
                     <p
                       style={{
                         margin: "0 0 0.25rem",
-                        fontSize: "1.2rem",
+                        fontSize: "var(--fs-title-sm)",
                         fontWeight: 800,
                         color: "#272925",
                       }}
@@ -420,9 +432,12 @@ export default function StudentInvoices({ student }) {
                     </p>
                     <span
                       style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
                         padding: "3px 10px",
                         borderRadius: "999px",
-                        fontSize: "0.68rem",
+                        fontSize: "var(--fs-2xs)",
                         fontWeight: 700,
                         background: cfg.bg,
                         color: cfg.color,
@@ -438,8 +453,8 @@ export default function StudentInvoices({ student }) {
                   <div
                     style={{
                       padding: "0.85rem 1.25rem",
-                      borderTop: "1px solid #F1F5F9",
-                      background: "#FAFAFA",
+                      borderTop: "1px solid var(--surface-soft)",
+                      background: "var(--surface-soft)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
@@ -452,12 +467,20 @@ export default function StudentInvoices({ student }) {
                       <p
                         style={{
                           margin: 0,
-                          fontSize: "0.78rem",
-                          color: "#64748B",
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "0.35rem",
+                          fontSize: "var(--fs-xs)",
+                          color: "var(--muted)",
                           flex: 1,
                         }}
                       >
-                        💬 {invoice.notes}
+                        <LuMessageSquare
+                          size={16}
+                          aria-hidden="true"
+                          style={{ flexShrink: 0 }}
+                        />
+                        <span>{invoice.notes}</span>
                       </p>
                     )}
 
@@ -475,11 +498,11 @@ export default function StudentInvoices({ student }) {
                           style={{
                             padding: "0.5rem 1rem",
                             borderRadius: 10,
-                            fontSize: "0.75rem",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 600,
-                            background: "rgba(59,130,246,0.08)",
-                            color: "#1e40af",
-                            border: "1px solid rgba(59,130,246,0.2)",
+                            background: "var(--info-bg)",
+                            color: "var(--info)",
+                            border: "1px solid var(--info-line)",
                             cursor: "pointer",
                           }}
                         >
@@ -495,9 +518,9 @@ export default function StudentInvoices({ student }) {
                           style={{
                             padding: "0.5rem 1.25rem",
                             borderRadius: 10,
-                            fontSize: "0.75rem",
+                            fontSize: "var(--fs-xs)",
                             fontWeight: 700,
-                            background: isUploading ? "#94A3B8" : "#272925",
+                            background: isUploading ? "var(--muted)" : "#272925",
                             color: "#F8F6ED",
                             border: "none",
                             cursor: isUploading ? "not-allowed" : "pointer",
@@ -535,7 +558,7 @@ export default function StudentInvoices({ student }) {
               style={{
                 margin: 0,
                 fontWeight: 700,
-                fontSize: "0.95rem",
+                fontSize: "var(--fs-base)",
                 color: "#272925",
               }}
             >
@@ -550,19 +573,16 @@ export default function StudentInvoices({ student }) {
                 style={{
                   width: "100%",
                   borderRadius: 12,
-                  maxHeight: "65vh",
+                  maxHeight: "calc(var(--vh-full) * 0.65)",
                   objectFit: "contain",
                 }}
               />
             ) : (
               <div style={{ textAlign: "center", padding: "2rem 0" }}>
-                <p style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-                  📄
-                </p>
                 <p
                   style={{
-                    color: "#64748B",
-                    fontSize: "0.85rem",
+                    color: "var(--muted)",
+                    fontSize: "var(--fs-sm)",
                     marginBottom: "1rem",
                   }}
                 >
@@ -577,12 +597,12 @@ export default function StudentInvoices({ student }) {
                     borderRadius: 999,
                     background: "#272925",
                     color: "#F8F6ED",
-                    fontSize: "0.8rem",
+                    fontSize: "var(--fs-sm)",
                     fontWeight: 600,
                     textDecoration: "none",
                   }}
                 >
-                  Buka File →
+                  Buka File
                 </a>
               </div>
             )}
@@ -599,12 +619,16 @@ export default function StudentInvoices({ student }) {
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                fontSize: "0.8rem",
-                color: "#64748B",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+                fontSize: "var(--fs-sm)",
+                color: "var(--muted)",
                 textDecoration: "none",
               }}
             >
-              Buka di tab baru ↗
+              Buka di tab baru
+              <LuExternalLink size={16} aria-hidden="true" />
             </a>
           </div>
         </Modal>

@@ -1,6 +1,7 @@
 // src/components/MagicRings.jsx
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { prefersReducedMotion } from "../lib/motion";
 import "./MagicRings.css";
 
 const vertexShader = `
@@ -171,6 +172,9 @@ export default function MagicRings({
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
     scene.add(quad);
 
+    const still = prefersReducedMotion();
+    let drawFrame = () => {};
+
     const resize = () => {
       const w = mount.clientWidth;
       const h = mount.clientHeight;
@@ -178,6 +182,7 @@ export default function MagicRings({
       renderer.setSize(w, h);
       renderer.setPixelRatio(dpr);
       uniforms.uResolution.value.set(w * dpr, h * dpr);
+      if (still) drawFrame();
     };
     resize();
     window.addEventListener("resize", resize);
@@ -218,8 +223,10 @@ export default function MagicRings({
     observer.observe(mount);
 
     const animate = (t) => {
-      frameId = requestAnimationFrame(animate);
-      if (!isVisible) return;
+      if (!still) {
+        frameId = requestAnimationFrame(animate);
+        if (!isVisible) return;
+      }
       const p = propsRef.current;
 
       smoothMouseRef.current[0] +=
@@ -231,7 +238,8 @@ export default function MagicRings({
       burstRef.current *= 0.95;
       if (burstRef.current < 0.001) burstRef.current = 0;
 
-      uniforms.uTime.value = t * 0.001 * p.speed;
+      // Reduced motion: one still frame with the rings faded in.
+      uniforms.uTime.value = still ? 1.5 : t * 0.001 * p.speed;
       uniforms.uAttenuation.value = p.attenuation;
       uniforms.uColor.value.set(p.color);
       uniforms.uColorTwo.value.set(p.colorTwo);
@@ -258,7 +266,9 @@ export default function MagicRings({
 
       renderer.render(scene, camera);
     };
-    frameId = requestAnimationFrame(animate);
+    drawFrame = () => animate(0);
+    if (still) drawFrame();
+    else frameId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(frameId);

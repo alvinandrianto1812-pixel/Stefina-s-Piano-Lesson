@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import AuthCallback from "./pages/AuthCallback";
 import ResetPassword from "./pages/ResetPassword";
@@ -5,10 +6,10 @@ import NotFound from "./pages/NotFound";
 import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import PageTitle from "./components/PageTitle";
+import PageLoader from "./components/PageLoader";
 import LandingPage from "./pages/user/LandingPage";
 import Auth from "./pages/Auth";
 import Questionnaire from "./pages/user/Questionnaire";
-import Admin from "./pages/admin/Admin";
 import Logout from "./pages/Logout";
 import Events from "./pages/user/Events";
 import OurTeachers from "./pages/user/OurTeachers";
@@ -17,18 +18,21 @@ import ContactUs from "./pages/user/ContactUs";
 import OurPolicy from "./pages/user/OurPolicy";
 import OurServices from "./pages/user/OurServices";
 import Media from "./pages/user/Media";
-import MusicCourse from "./pages/user/MusicCourse";
 import PendingApproval from "./pages/user/PendingApproval";
 import EventRSVP from "./pages/user/EventRSVP";
-import StudentPortal from "./pages/student/StudentPortal";
-import TeacherPortal from "./pages/teacher/TeacherPortal";
-import OwnerPortal from "./pages/owner/OwnerPortal";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import OwnerRoute from "./components/OwnerRoute";
 import StudentRoute from "./components/StudentRoute";
+import RegistrationGate from "./components/RegistrationGate";
 import TeacherRoute from "./components/TeacherRoute";
+
+// Portals load on demand, inside their route guards: visitors never download them.
+const Admin = lazy(() => import("./pages/admin/Admin"));
+const StudentPortal = lazy(() => import("./pages/student/StudentPortal"));
+const TeacherPortal = lazy(() => import("./pages/teacher/TeacherPortal"));
+const OwnerPortal = lazy(() => import("./pages/owner/OwnerPortal"));
 
 export default function App() {
   return (
@@ -48,15 +52,15 @@ export default function App() {
           <Route path="/our-teachers" element={<><PageTitle title="Our Teachers" /><OurTeachers /></>} />
           <Route path="/about-us" element={<><PageTitle title="About Us" /><AboutUs /></>} />
           <Route path="/contact-us" element={<><PageTitle title="Contact Us" /><ContactUs /></>} />
-          <Route path="/our-policy" element={<><PageTitle title="Our Policy" /><OurPolicy /></>} />
+          <Route path="/our-policy" element={<><PageTitle title="Policy & FAQ" /><OurPolicy /></>} />
           <Route path="/our-services" element={<><PageTitle title="Our Services" /><OurServices /></>} />
-          <Route path="/music-course" element={<><PageTitle title="Music Course" /><MusicCourse /></>} />
+          <Route path="/music-course" element={<Navigate to="/our-services" replace />} />
 
           {/* ── Pending approval ── */}
           <Route path="/pending-approval" element={<><PageTitle title="Pending Approval" /><PendingApproval /></>} />
 
           {/* ── Protected: semua user login ── */}
-          <Route path="/questionnaire" element={<><PageTitle title="Waiting List Registration" /><Questionnaire /></>} />
+          <Route path="/questionnaire" element={<><PageTitle title="Waiting List Registration" /><RegistrationGate><Questionnaire /></RegistrationGate></>} />
 
           {/* ── Student portal ── */}
           <Route
@@ -64,7 +68,9 @@ export default function App() {
             element={
               <StudentRoute>
                 <PageTitle title="Student Portal" />
-                <StudentPortal />
+                <Suspense fallback={<PageLoader />}>
+                  <StudentPortal />
+                </Suspense>
               </StudentRoute>
             }
           />
@@ -75,7 +81,9 @@ export default function App() {
             element={
               <TeacherRoute>
                 <PageTitle title="Teacher Portal" />
-                <TeacherPortal />
+                <Suspense fallback={<PageLoader />}>
+                  <TeacherPortal />
+                </Suspense>
               </TeacherRoute>
             }
           />
@@ -86,7 +94,9 @@ export default function App() {
             element={
               <AdminRoute>
                 <PageTitle title="Admin Dashboard" />
-                <Admin />
+                <Suspense fallback={<PageLoader />}>
+                  <Admin />
+                </Suspense>
               </AdminRoute>
             }
           />
@@ -97,7 +107,9 @@ export default function App() {
             element={
               <OwnerRoute>
                 <PageTitle title="Owner Dashboard" />
-                <OwnerPortal />
+                <Suspense fallback={<PageLoader />}>
+                  <OwnerPortal />
+                </Suspense>
               </OwnerRoute>
             }
           />

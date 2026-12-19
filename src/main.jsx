@@ -20,9 +20,16 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <BrowserRouter>
           <SmoothScrollProvider>
             <AuthProvider>
-              <Toaster position="top-right" />
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  style: { color: "var(--charcoal)" },
+                  success: { iconTheme: { primary: "var(--success)", secondary: "#fff" } },
+                  error: { iconTheme: { primary: "var(--danger)", secondary: "#fff" } },
+                }}
+              />
               <ClickSpark
-                sparkColor="#fabe23"
+                sparkColor="#B98474"
                 sparkSize={13}
                 sparkRadius={20}
                 sparkCount={8}

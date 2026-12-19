@@ -2,7 +2,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
+import {
+  LuCalendarDays,
+  LuCircleCheck,
+  LuClock,
+  LuCreditCard,
+  LuMapPin,
+  LuMusic,
+  LuPaperclip,
+  LuTriangleAlert,
+} from "react-icons/lu";
 import Footer from "../../components/Footer";
+import LoadError from "../../components/LoadError";
+import SuccessCheck from "../../components/SuccessCheck";
 import {
   ALLOWED_TYPES,
   MAX_SIZE,
@@ -59,6 +71,8 @@ export default function EventRSVP() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped by Retry
 
   // Fetch event detail
   useEffect(() => {
@@ -70,14 +84,24 @@ export default function EventRSVP() {
       .eq("is_published", true)
       .maybeSingle()
       .then(({ data, error }) => {
-        if (error || !data) {
+        // 22P02 = the id in the link is not a valid UUID: no such event.
+        if (error && error.code !== "22P02") {
+          console.error("event fetch error:", error);
+          setLoadError(true);
+        } else if (!data) {
           setError("Event tidak ditemukan.");
         } else {
           setEvent(data);
         }
         setEvLoading(false);
       });
-  }, [id]);
+  }, [id, attempt]);
+
+  const retryLoad = () => {
+    setLoadError(false);
+    setEvLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -168,14 +192,34 @@ export default function EventRSVP() {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           background: "#F8F6ED",
         }}
       >
-        <p style={{ color: "#94A3B8", fontSize: "14px" }}>Memuat event…</p>
+        <p style={{ color: "var(--muted)", fontSize: "var(--fs-sm)" }}>Memuat event…</p>
+      </div>
+    );
+  }
+
+  // ── Gagal memuat (jaringan/server), bukan "tidak ditemukan" ──
+  if (loadError) {
+    return (
+      <div
+        style={{
+          minHeight: "var(--vh-full)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#F8F6ED",
+        }}
+      >
+        <LoadError
+          message="Could not load this event. Please try again."
+          onRetry={retryLoad}
+        />
       </div>
     );
   }
@@ -185,7 +229,7 @@ export default function EventRSVP() {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -194,8 +238,13 @@ export default function EventRSVP() {
           gap: "1rem",
         }}
       >
-        <p style={{ fontSize: "3rem" }}>🎵</p>
-        <p style={{ color: "#64748B" }}>{error}</p>
+        <LuMusic
+          size={44}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          style={{ color: "var(--blush)" }}
+        />
+        <p style={{ color: "var(--text-soft)" }}>{error}</p>
         <Link
           to="/events"
           style={{
@@ -215,7 +264,7 @@ export default function EventRSVP() {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "var(--vh-full)",
           background: "#F8F6ED",
           display: "flex",
           alignItems: "center",
@@ -231,10 +280,10 @@ export default function EventRSVP() {
             borderRadius: "24px",
             padding: "3rem 2rem",
             textAlign: "center",
-            boxShadow: "0 8px 32px rgba(39,41,37,0.1)",
+            boxShadow: "var(--shadow-raised)",
           }}
         >
-          <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🎉</div>
+          <SuccessCheck />
           <h2
             style={{
               fontFamily: '"Rockdale FREE", serif',
@@ -247,8 +296,8 @@ export default function EventRSVP() {
           </h2>
           <p
             style={{
-              color: "#64748B",
-              fontSize: "0.9rem",
+              color: "var(--text-soft)",
+              fontSize: "var(--fs-base)",
               lineHeight: 1.7,
               marginBottom: "0.5rem",
             }}
@@ -259,12 +308,12 @@ export default function EventRSVP() {
           <p
             style={{ color: "#272925", fontWeight: 700, marginBottom: "1rem" }}
           >
-            "{event.title}"
+            &ldquo;{event.title}&rdquo;
           </p>
           <p
             style={{
-              color: "#64748B",
-              fontSize: "0.85rem",
+              color: "var(--text-soft)",
+              fontSize: "var(--fs-sm)",
               lineHeight: 1.7,
               marginBottom: "2rem",
             }}
@@ -283,7 +332,7 @@ export default function EventRSVP() {
               color: "#F8F6ED",
               textDecoration: "none",
               fontWeight: 600,
-              fontSize: "0.9rem",
+              fontSize: "var(--fs-base)",
             }}
           >
             Lihat Events Lainnya
@@ -302,7 +351,7 @@ export default function EventRSVP() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         background: "#F8F6ED",
         fontFamily: '"Creato Display", sans-serif',
       }}
@@ -317,12 +366,13 @@ export default function EventRSVP() {
         {/* Back link */}
         <Link
           to="/events"
+          className="tap"
           style={{
             display: "inline-flex",
             alignItems: "center",
             gap: "6px",
-            color: "#64748B",
-            fontSize: "0.85rem",
+            color: "var(--text-soft)",
+            fontSize: "var(--fs-sm)",
             textDecoration: "none",
             marginBottom: "2rem",
           }}
@@ -342,11 +392,11 @@ export default function EventRSVP() {
         >
           <p
             style={{
-              fontSize: "0.65rem",
+              fontSize: "var(--fs-2xs)",
               fontWeight: 800,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
-              color: "rgba(248,246,237,0.5)",
+              color: "rgba(248,246,237,0.72)",
               marginBottom: "0.5rem",
             }}
           >
@@ -356,6 +406,7 @@ export default function EventRSVP() {
             style={{
               fontFamily: '"Rockdale FREE", serif',
               fontSize: "clamp(1.3rem, 3vw, 1.8rem)",
+              color: "var(--cream)",
               margin: "0 0 0.5rem",
               lineHeight: 1.3,
             }}
@@ -365,8 +416,8 @@ export default function EventRSVP() {
           {event.subtitle && (
             <p
               style={{
-                fontSize: "0.85rem",
-                color: "rgba(248,246,237,0.6)",
+                fontSize: "var(--fs-sm)",
+                color: "rgba(248,246,237,0.72)",
                 marginBottom: "0.75rem",
                 fontStyle: "italic",
               }}
@@ -379,21 +430,55 @@ export default function EventRSVP() {
               display: "flex",
               flexWrap: "wrap",
               gap: "1rem",
-              fontSize: "0.8rem",
+              fontSize: "var(--fs-sm)",
               color: "rgba(248,246,237,0.7)",
               marginTop: "0.75rem",
             }}
           >
-            {event.event_date && <span>📅 {fmtDate(event.event_date)}</span>}
+            {event.event_date && (
+              <span>
+                <LuCalendarDays
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 5,
+                    color: "var(--blush)",
+                  }}
+                />
+                {fmtDate(event.event_date)}
+              </span>
+            )}
             {event.time_start && (
               <span>
-                🕐 {event.time_start}
+                <LuClock
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 5,
+                    color: "var(--blush)",
+                  }}
+                />
+                {event.time_start}
                 {event.time_end && ` – ${event.time_end}`}
               </span>
             )}
             {event.location && (
               <span>
-                📍 {event.location}
+                <LuMapPin
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 5,
+                    color: "var(--blush)",
+                  }}
+                />
+                {event.location}
                 {event.city && `, ${event.city}`}
               </span>
             )}
@@ -408,12 +493,22 @@ export default function EventRSVP() {
             >
               <span
                 style={{
-                  fontSize: "0.85rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 700,
                   color: "#F8F6ED",
                 }}
               >
-                💳 Biaya Pendaftaran: Rp{" "}
+                <LuCreditCard
+                  size={15}
+                  aria-hidden="true"
+                  style={{
+                    display: "inline",
+                    verticalAlign: "-2px",
+                    marginRight: 5,
+                    color: "var(--blush)",
+                  }}
+                />
+                Biaya Pendaftaran: Rp{" "}
                 {Number(event.price).toLocaleString("id-ID")}
               </span>
             </div>
@@ -429,7 +524,7 @@ export default function EventRSVP() {
               textAlign: "center",
               fontWeight: 700,
               color: "#272925",
-              boxShadow: "0 4px 20px rgba(39,41,37,0.06)",
+              boxShadow: "var(--shadow-card)",
             }}
           >
             Pendaftaran ditutup
@@ -443,13 +538,13 @@ export default function EventRSVP() {
             background: "#fff",
             borderRadius: "20px",
             padding: "2rem",
-            boxShadow: "0 4px 20px rgba(39,41,37,0.06)",
+            boxShadow: "var(--shadow-card)",
           }}
         >
           <h2
             style={{
-              fontSize: "1rem",
-              fontWeight: 700,
+              fontSize: "var(--fs-base)",
+              fontWeight: 400,
               color: "#272925",
               marginBottom: "1.5rem",
             }}
@@ -462,18 +557,24 @@ export default function EventRSVP() {
               style={{
                 padding: "0.85rem 1rem",
                 borderRadius: "12px",
-                background: "#FEF2F2",
-                border: "1px solid #FECACA",
-                color: "#DC2626",
-                fontSize: "0.85rem",
+                background: "rgba(104,55,48,0.06)",
+                border: "1px solid rgba(104,55,48,0.25)",
+                color: "var(--brick)",
+                fontSize: "var(--fs-sm)",
                 marginBottom: "1.25rem",
               }}
             >
-              ⚠️ {error}
+              <LuTriangleAlert
+                size={16}
+                aria-hidden="true"
+                style={{ display: "inline", verticalAlign: "-3px", marginRight: 6 }}
+              />
+              {error}
             </div>
           )}
 
           <form
+            className="focus-fields"
             onSubmit={handleSubmit}
             style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
           >
@@ -482,13 +583,13 @@ export default function EventRSVP() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.8rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
-                  color: "#374151",
+                  color: "var(--charcoal)",
                   marginBottom: "0.4rem",
                 }}
               >
-                Nama Lengkap <span style={{ color: "#DC2626" }}>*</span>
+                Nama Lengkap <span style={{ color: "var(--brick)" }}>*</span>
               </label>
               <input
                 required
@@ -501,14 +602,14 @@ export default function EventRSVP() {
                   width: "100%",
                   padding: "0.65rem 0.9rem",
                   borderRadius: "12px",
-                  border: "2px solid #E2E8F0",
-                  fontSize: "0.9rem",
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "var(--fs-base)",
                   outline: "none",
                   boxSizing: "border-box",
                   transition: "border 0.2s",
                 }}
                 onFocus={(e) => (e.target.style.borderColor = "#272925")}
-                onBlur={(e) => (e.target.style.borderColor = "#E2E8F0")}
+                onBlur={(e) => (e.target.style.borderColor = "rgba(39,41,37,0.15)")}
               />
             </div>
 
@@ -517,13 +618,13 @@ export default function EventRSVP() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.8rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
-                  color: "#374151",
+                  color: "var(--charcoal)",
                   marginBottom: "0.4rem",
                 }}
               >
-                Nomor WhatsApp <span style={{ color: "#DC2626" }}>*</span>
+                Nomor WhatsApp <span style={{ color: "var(--brick)" }}>*</span>
               </label>
               <input
                 required
@@ -537,14 +638,14 @@ export default function EventRSVP() {
                   width: "100%",
                   padding: "0.65rem 0.9rem",
                   borderRadius: "12px",
-                  border: "2px solid #E2E8F0",
-                  fontSize: "0.9rem",
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "var(--fs-base)",
                   outline: "none",
                   boxSizing: "border-box",
                   transition: "border 0.2s",
                 }}
                 onFocus={(e) => (e.target.style.borderColor = "#272925")}
-                onBlur={(e) => (e.target.style.borderColor = "#E2E8F0")}
+                onBlur={(e) => (e.target.style.borderColor = "rgba(39,41,37,0.15)")}
               />
             </div>
 
@@ -553,14 +654,14 @@ export default function EventRSVP() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.8rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
-                  color: "#374151",
+                  color: "var(--charcoal)",
                   marginBottom: "0.4rem",
                 }}
               >
                 Email{" "}
-                <span style={{ color: "#94A3B8", fontWeight: 400 }}>
+                <span style={{ color: "var(--muted)", fontWeight: 400 }}>
                   (opsional)
                 </span>
               </label>
@@ -575,14 +676,14 @@ export default function EventRSVP() {
                   width: "100%",
                   padding: "0.65rem 0.9rem",
                   borderRadius: "12px",
-                  border: "2px solid #E2E8F0",
-                  fontSize: "0.9rem",
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "var(--fs-base)",
                   outline: "none",
                   boxSizing: "border-box",
                   transition: "border 0.2s",
                 }}
                 onFocus={(e) => (e.target.style.borderColor = "#272925")}
-                onBlur={(e) => (e.target.style.borderColor = "#E2E8F0")}
+                onBlur={(e) => (e.target.style.borderColor = "rgba(39,41,37,0.15)")}
               />
             </div>
 
@@ -591,14 +692,14 @@ export default function EventRSVP() {
               <label
                 style={{
                   display: "block",
-                  fontSize: "0.8rem",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: 600,
-                  color: "#374151",
+                  color: "var(--charcoal)",
                   marginBottom: "0.4rem",
                 }}
               >
                 Instagram / Sosial Media{" "}
-                <span style={{ color: "#94A3B8", fontWeight: 400 }}>
+                <span style={{ color: "var(--muted)", fontWeight: 400 }}>
                   (opsional)
                 </span>
               </label>
@@ -612,14 +713,14 @@ export default function EventRSVP() {
                   width: "100%",
                   padding: "0.65rem 0.9rem",
                   borderRadius: "12px",
-                  border: "2px solid #E2E8F0",
-                  fontSize: "0.9rem",
+                  border: "2px solid rgba(39,41,37,0.15)",
+                  fontSize: "var(--fs-base)",
                   outline: "none",
                   boxSizing: "border-box",
                   transition: "border 0.2s",
                 }}
                 onFocus={(e) => (e.target.style.borderColor = "#272925")}
-                onBlur={(e) => (e.target.style.borderColor = "#E2E8F0")}
+                onBlur={(e) => (e.target.style.borderColor = "rgba(39,41,37,0.15)")}
               />
             </div>
 
@@ -629,31 +730,31 @@ export default function EventRSVP() {
                 <label
                   style={{
                     display: "block",
-                    fontSize: "0.8rem",
+                    fontSize: "var(--fs-sm)",
                     fontWeight: 600,
-                    color: "#374151",
+                    color: "var(--charcoal)",
                     marginBottom: "0.4rem",
                   }}
                 >
-                  Bukti Pembayaran <span style={{ color: "#DC2626" }}>*</span>
+                  Bukti Pembayaran <span style={{ color: "var(--brick)" }}>*</span>
                 </label>
                 <p
                   style={{
-                    fontSize: "0.75rem",
-                    color: "#94A3B8",
+                    fontSize: "var(--fs-xs)",
+                    color: "var(--muted)",
                     marginBottom: "0.6rem",
                   }}
                 >
-                  Transfer ke rekening BCA 1234567890 a/n Gurunada · Nominal: Rp{" "}
+                  Transfer ke rekening BCA 604 479 1310 a.n. Stefina Priscilla Wibisono · Nominal: Rp{" "}
                   {Number(event.price).toLocaleString("id-ID")}
                 </p>
                 <div
                   style={{
-                    border: "2px dashed #CBD5E1",
+                    border: "2px dashed rgba(209,167,153,0.8)",
                     borderRadius: "12px",
                     padding: "1.5rem",
                     textAlign: "center",
-                    background: proofFile ? "#F0FDF4" : "#F8FAFC",
+                    background: proofFile ? "rgba(80,85,60,0.07)" : "var(--cream)",
                     transition: "all 0.2s",
                     cursor: submitting ? "not-allowed" : "pointer",
                   }}
@@ -673,24 +774,24 @@ export default function EventRSVP() {
                   />
                   {proofFile ? (
                     <div>
-                      <p
-                        style={{ fontSize: "1.5rem", marginBottom: "0.25rem" }}
-                      >
-                        ✅
-                      </p>
+                      <LuCircleCheck
+                        size={24}
+                        aria-hidden="true"
+                        style={{ margin: "0 auto 0.4rem", color: "var(--olive)" }}
+                      />
                       <p
                         style={{
-                          fontSize: "0.8rem",
+                          fontSize: "var(--fs-sm)",
                           fontWeight: 600,
-                          color: "#16A34A",
+                          color: "var(--olive)",
                         }}
                       >
                         {proofFile.name}
                       </p>
                       <p
                         style={{
-                          fontSize: "0.72rem",
-                          color: "#94A3B8",
+                          fontSize: "var(--fs-xs)",
+                          color: "var(--muted)",
                           marginTop: "0.25rem",
                         }}
                       >
@@ -699,24 +800,24 @@ export default function EventRSVP() {
                     </div>
                   ) : (
                     <div>
-                      <p
-                        style={{ fontSize: "1.5rem", marginBottom: "0.25rem" }}
-                      >
-                        📎
-                      </p>
+                      <LuPaperclip
+                        size={24}
+                        aria-hidden="true"
+                        style={{ margin: "0 auto 0.4rem", color: "var(--blush-deep)" }}
+                      />
                       <p
                         style={{
-                          fontSize: "0.8rem",
+                          fontSize: "var(--fs-sm)",
                           fontWeight: 600,
-                          color: "#374151",
+                          color: "var(--charcoal)",
                         }}
                       >
                         Klik untuk upload bukti
                       </p>
                       <p
                         style={{
-                          fontSize: "0.72rem",
-                          color: "#94A3B8",
+                          fontSize: "var(--fs-xs)",
+                          color: "var(--muted)",
                           marginTop: "0.25rem",
                         }}
                       >
@@ -736,10 +837,10 @@ export default function EventRSVP() {
                 marginTop: "0.5rem",
                 padding: "0.85rem",
                 borderRadius: "999px",
-                background: submitting ? "#94A3B8" : "#272925",
+                background: submitting ? "var(--muted)" : "#272925",
                 color: "#F8F6ED",
                 fontWeight: 700,
-                fontSize: "0.95rem",
+                fontSize: "var(--fs-base)",
                 border: "none",
                 cursor: submitting ? "not-allowed" : "pointer",
                 transition: "background 0.2s",

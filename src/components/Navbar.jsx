@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import NavAnimation from "./NavAnimation";
 import { gsap } from "gsap";
+import { prefersReducedMotion } from "../lib/motion";
 import { useAuth } from "../contexts/AuthProvider";
 
 // BARU
@@ -11,32 +12,39 @@ const DROPDOWN_GROUPS = [
     label: "About",
     items: [
       { to: "/about-us", label: "About Us", desc: "Our story & vision" },
-      { to: "/events", label: "Events", desc: "Concerts & workshops" },
-      {
-        to: "/our-services",
-        label: "Our Services",
-        desc: "Lessons, freq & duration",
-      },
-      { to: "/our-policy", label: "Our Policy", desc: "Studio guidelines" },
-    ],
-  },
-  {
-    label: "Programs",
-    items: [
       {
         to: "/our-teachers",
         label: "Our Teachers",
         desc: "Meet the educators",
       },
       {
-        to: "/music-course",
-        label: "Music Course",
-        desc: "Packages, instruments & pricing",
+        to: "/our-services",
+        label: "Our Services",
+        desc: "Lessons, freq & duration",
       },
-      { to: "/media", label: "Media", desc: "Photos & videos gallery" },
+      {
+        to: "/our-policy",
+        label: "Policy & FAQ",
+        desc: "Studio guidelines & answers",
+      },
+    ],
+  },
+  {
+    label: "Media",
+    items: [
+      { to: "/media", label: "Gallery", desc: "Photos & videos gallery" },
+      { to: "/events", label: "Events", desc: "Concerts & workshops" },
     ],
   },
 ];
+
+// /our-policy has two modes; with ?register=1 it belongs to Registration.
+const REGISTER_PATH = "/our-policy?register=1";
+const isRegisterPolicy = (location) =>
+  location.pathname === "/our-policy" &&
+  new URLSearchParams(location.search).get("register") === "1";
+const isActivePath = (location, path) =>
+  location.pathname === path && !isRegisterPolicy(location);
 
 const STANDALONE = [{ to: "/contact-us", label: "Contact Us" }];
 
@@ -44,20 +52,27 @@ function DropdownMenu({ group }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const location = useLocation();
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => isActivePath(location, path);
   const groupActive = group.items.some((i) => isActive(i.to));
 
   useEffect(() => {
     const handler = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   useEffect(() => {
     setOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   return (
     <div ref={ref} style={{ position: "relative" }}>
@@ -73,6 +88,7 @@ function DropdownMenu({ group }) {
           fontWeight: 600,
         }}
         data-active={groupActive}
+        aria-expanded={open}
       >
         {group.label}
         <svg
@@ -115,7 +131,7 @@ function DropdownMenu({ group }) {
           <div
             style={{
               height: "3px",
-              background: "linear-gradient(90deg, #272925, #50553C)",
+              background: "linear-gradient(90deg, var(--charcoal), var(--olive))",
             }}
           />
           <div style={{ padding: "8px" }}>
@@ -145,7 +161,7 @@ function DropdownMenu({ group }) {
                 >
                   <span
                     style={{
-                      fontSize: "13px",
+                      fontSize: "var(--fs-sm)",
                       fontWeight: "600",
                       color: "#272925",
                       lineHeight: 1.3,
@@ -169,8 +185,8 @@ function DropdownMenu({ group }) {
                   </span>
                   <span
                     style={{
-                      fontSize: "11px",
-                      color: "#94A3B8",
+                      fontSize: "var(--fs-2xs)",
+                      color: "var(--muted)",
                       marginTop: "2px",
                     }}
                   >
@@ -239,6 +255,9 @@ export default function Navbar() {
       height: naturalHeight,
       duration: 0.42,
       ease: "power3.out",
+      // Natural height again, so opening "About" grows the panel instead of
+      // clipping it; the panel scrolls by itself on short screens.
+      onComplete: () => gsap.set(panel, { height: "auto", overflowY: "auto" }),
     });
 
     // 2. Stagger items in with bounce
@@ -255,6 +274,7 @@ export default function Navbar() {
       "-=0.18",
     );
 
+    if (prefersReducedMotion()) tl.timeScale(50);
     return tl;
   };
 
@@ -275,12 +295,14 @@ export default function Navbar() {
 
     // Animate hamburger lines → X with back ease
     gsap.to(hamburgerLineTopRef.current, {
+      svgOrigin: "12 7",
       y: 5,
       rotate: 45,
       duration: 0.3,
       ease: "back.out(1.4)",
     });
     gsap.to(hamburgerLineBotRef.current, {
+      svgOrigin: "12 17",
       y: -5,
       rotate: -45,
       duration: 0.3,
@@ -308,6 +330,7 @@ export default function Navbar() {
       ease: "power2.out",
     });
 
+    if (panel) gsap.set(panel, { overflow: "hidden" });
     if (tl) {
       tl.eventCallback("onReverseComplete", () => {
         if (panel) gsap.set(panel, { display: "none" });
@@ -329,11 +352,15 @@ export default function Navbar() {
     mobileNavItemsRef.current[i] = el;
   };
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => isActivePath(location, path);
   const handleLogout = () => navigate("/logout");
   const isHome = location.pathname === "/";
-  const isRegistrationActive =
-    isActive("/our-policy") || isActive("/questionnaire");
+  // A student is already registered, so the Registration button is their portal.
+  const registerPath = isStudent ? "/student" : REGISTER_PATH;
+  const registerLabel = isStudent ? "My Portal" : "Registration";
+  const isRegistrationActive = isStudent
+    ? isActive("/student")
+    : isRegisterPolicy(location) || isActive("/questionnaire");
 
   return (
     <>
@@ -356,8 +383,9 @@ export default function Navbar() {
                 draggable={false}
               />
             </Link>
-            <div className="hidden md:block opacity-70">
-              <NavAnimation className="w-[140px]" />
+            {/* Needs spare room: staff accounts have more menu items */}
+            <div className={isAdmin ? "hidden xl:block" : "hidden lg:block"}>
+              <NavAnimation />
             </div>
           </div>
 
@@ -387,12 +415,13 @@ export default function Navbar() {
             ))}
 
             <Link
-              to="/our-policy"
+              to={registerPath}
               style={{
                 marginLeft: "8px",
+                whiteSpace: "nowrap",
                 padding: "8px 18px",
                 borderRadius: "999px",
-                fontSize: "14px",
+                fontSize: "var(--fs-sm)",
                 fontWeight: "600",
                 textDecoration: "none",
                 border: "1.5px solid #272925",
@@ -415,13 +444,13 @@ export default function Navbar() {
                 }
               }}
             >
-              Registration
+              {registerLabel}
             </Link>
 
             {isAdmin && (
               <Link
                 to="/admin"
-                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/admin") ? "text-olive" : "text-slate-700 hover:text-olive"}`}
+                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/admin") ? "text-olive" : "text-brand-coal hover:text-brand-olive"}`}
               >
                 Admin
                 <span
@@ -434,12 +463,12 @@ export default function Navbar() {
             {isOwner && (
               <Link
                 to="/owner"
-                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/owner") ? "text-[#C0503D]" : "text-slate-700 hover:text-[#C0503D]"}`}
+                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/owner") ? "text-brick" : "text-brand-coal hover:text-brand-wine"}`}
               >
                 Owner
                 <span
                   className={`pointer-events-none absolute left-3 right-3 -bottom-0.5 h-0.5 origin-left rounded-full transition-transform ${isActive("/owner") ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
-                  style={{ background: "#C0503D" }}
+                  style={{ background: "#683730" }}
                 />
               </Link>
             )}
@@ -447,24 +476,11 @@ export default function Navbar() {
             {isTeacher && (
               <Link
                 to="/teacher"
-                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/teacher") ? "text-olive" : "text-slate-700 hover:text-olive"}`}
+                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/teacher") ? "text-olive" : "text-brand-coal hover:text-brand-olive"}`}
               >
                 My Portal
                 <span
                   className={`pointer-events-none absolute left-3 right-3 -bottom-0.5 h-0.5 origin-left rounded-full transition-transform ${isActive("/teacher") ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
-                  style={{ background: "#272925" }}
-                />
-              </Link>
-            )}
-
-            {isStudent && (
-              <Link
-                to="/student"
-                className={`group relative px-3 py-2 text-[13px] lg:text-[15px] transition-colors ${isActive("/student") ? "text-olive" : "text-slate-700 hover:text-olive"}`}
-              >
-                My Portal
-                <span
-                  className={`pointer-events-none absolute left-3 right-3 -bottom-0.5 h-0.5 origin-left rounded-full transition-transform ${isActive("/student") ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
                   style={{ background: "#272925" }}
                 />
               </Link>
@@ -475,9 +491,10 @@ export default function Navbar() {
                 onClick={handleLogout}
                 style={{
                   marginLeft: "4px",
+                  whiteSpace: "nowrap",
                   padding: "8px 18px",
                   borderRadius: "999px",
-                  fontSize: "14px",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: "500",
                   background: "transparent",
                   color: "#272925",
@@ -502,9 +519,10 @@ export default function Navbar() {
                 to="/auth"
                 style={{
                   marginLeft: "4px",
+                  whiteSpace: "nowrap",
                   padding: "8px 18px",
                   borderRadius: "999px",
-                  fontSize: "14px",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: "500",
                   background: "#272925",
                   color: "#F8F6ED",
@@ -529,9 +547,10 @@ export default function Navbar() {
 
           {/* Hamburger — GSAP animated */}
           <button
-            className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-slate-700 hover:text-olive"
+            className="tap md:hidden inline-flex items-center justify-center p-2 rounded-md text-brand-coal hover:text-brand-olive"
             onClick={toggleMenu}
             aria-label={menuOpen ? "Close Menu" : "Open Menu"}
+            aria-expanded={menuOpen}
           >
             <svg
               width="24"
@@ -550,7 +569,6 @@ export default function Navbar() {
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinecap="round"
-                style={{ transformOrigin: "12px 7px" }}
               />
               <line
                 ref={hamburgerLineBotRef}
@@ -561,7 +579,6 @@ export default function Navbar() {
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinecap="round"
-                style={{ transformOrigin: "12px 17px" }}
               />
             </svg>
           </button>
@@ -570,14 +587,15 @@ export default function Navbar() {
         {/* Mobile menu — always rendered, shown/hidden via GSAP */}
         <div
           ref={mobileMenuRef}
-          className="md:hidden bg-white/97 backdrop-blur-sm px-4 pb-5 pt-2 space-y-1 border-t border-[#E8E0CC]"
+          data-lenis-prevent
+          className="md:hidden mobile-menu bg-[#F8F6ED]/95 backdrop-blur-sm px-4 pb-5 pt-2 space-y-1 border-t border-[#E8E0CC]"
           style={{ display: "none", overflow: "hidden" }}
         >
           <Link
             ref={setMobileItemRef(0)}
             to="/"
             onClick={() => closeMenu()}
-            className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/") ? "bg-[#ECEAE2] font-semibold" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
+            className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/") ? "bg-[#ECEAE2] font-semibold" : "text-brand-coal hover:bg-[#F8F6ED]"}`}
             style={isActive("/") ? { color: "#272925" } : {}}
           >
             Home
@@ -587,7 +605,8 @@ export default function Navbar() {
             <div key={group.label} ref={setMobileItemRef(gi + 1)}>
               <button
                 onClick={() => setMobileOpen(mobileOpen === gi ? null : gi)}
-                className="w-full flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-[#F8F6ED] transition"
+                aria-expanded={mobileOpen === gi}
+                className="w-full flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-brand-coal hover:bg-[#F8F6ED] transition"
                 style={{
                   background: "none",
                   border: "none",
@@ -621,11 +640,11 @@ export default function Navbar() {
                       key={item.to}
                       to={item.to}
                       onClick={() => closeMenu()}
-                      className={`flex flex-col rounded-xl px-4 py-2.5 text-sm transition ${isActive(item.to) ? "bg-[#ECEAE2]" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
+                      className={`flex flex-col rounded-xl px-4 py-2.5 text-sm transition ${isActive(item.to) ? "bg-[#ECEAE2]" : "text-brand-coal hover:bg-[#F8F6ED]"}`}
                       style={isActive(item.to) ? { color: "#272925" } : {}}
                     >
                       <span className="font-medium">{item.label}</span>
-                      <span className="text-xs text-slate-400 mt-0.5">
+                      <span className="text-xs text-[color:var(--muted)] mt-0.5">
                         {item.desc}
                       </span>
                     </Link>
@@ -641,7 +660,7 @@ export default function Navbar() {
               ref={setMobileItemRef(DROPDOWN_GROUPS.length + 1 + si)}
               to={item.to}
               onClick={() => closeMenu()}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive(item.to) ? "bg-[#ECEAE2] font-semibold" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive(item.to) ? "bg-[#ECEAE2] font-semibold" : "text-brand-coal hover:bg-[#F8F6ED]"}`}
               style={isActive(item.to) ? { color: "#272925" } : {}}
             >
               {item.label}
@@ -650,7 +669,7 @@ export default function Navbar() {
 
           <Link
             ref={setMobileItemRef(DROPDOWN_GROUPS.length + 2)}
-            to="/our-policy"
+            to={registerPath}
             onClick={() => closeMenu()}
             style={{
               display: "flex",
@@ -658,7 +677,7 @@ export default function Navbar() {
               justifyContent: "center",
               borderRadius: "12px",
               padding: "12px 16px",
-              fontSize: "14px",
+              fontSize: "var(--fs-sm)",
               fontWeight: "600",
               textDecoration: "none",
               marginTop: "8px",
@@ -669,7 +688,7 @@ export default function Navbar() {
                 : { background: "#F8F6ED", color: "#272925" }),
             }}
           >
-            Registration
+            {registerLabel}
           </Link>
 
           {isAdmin && (
@@ -677,7 +696,7 @@ export default function Navbar() {
               ref={setMobileItemRef(DROPDOWN_GROUPS.length + 3)}
               to="/admin"
               onClick={() => closeMenu()}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/admin") ? "bg-[#ECEAE2]" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/admin") ? "bg-[#ECEAE2]" : "text-brand-coal hover:bg-[#F8F6ED]"}`}
               style={isActive("/admin") ? { color: "#272925" } : {}}
             >
               Admin
@@ -689,8 +708,8 @@ export default function Navbar() {
               ref={setMobileItemRef(DROPDOWN_GROUPS.length + 4)}
               to="/owner"
               onClick={() => closeMenu()}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/owner") ? "bg-[#FCECE9]" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
-              style={isActive("/owner") ? { color: "#C0503D" } : {}}
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/owner") ? "bg-[#ECEAE2]" : "text-brand-coal hover:bg-[#F8F6ED]"}`}
+              style={isActive("/owner") ? { color: "#683730" } : {}}
             >
               Owner
             </Link>
@@ -701,20 +720,8 @@ export default function Navbar() {
               ref={setMobileItemRef(DROPDOWN_GROUPS.length + 5)}
               to="/teacher"
               onClick={() => closeMenu()}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/teacher") ? "bg-[#ECEAE2]" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
+              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/teacher") ? "bg-[#ECEAE2]" : "text-brand-coal hover:bg-[#F8F6ED]"}`}
               style={isActive("/teacher") ? { color: "#272925" } : {}}
-            >
-              My Portal
-            </Link>
-          )}
-
-          {isStudent && (
-            <Link
-              ref={setMobileItemRef(DROPDOWN_GROUPS.length + 6)}
-              to="/student"
-              onClick={() => closeMenu()}
-              className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition ${isActive("/student") ? "bg-[#ECEAE2]" : "text-slate-700 hover:bg-[#F8F6ED]"}`}
-              style={isActive("/student") ? { color: "#272925" } : {}}
             >
               My Portal
             </Link>
@@ -734,7 +741,7 @@ export default function Navbar() {
                   width: "100%",
                   borderRadius: "999px",
                   padding: "10px 16px",
-                  fontSize: "14px",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: "500",
                   background: "transparent",
                   color: "#272925",
@@ -754,7 +761,7 @@ export default function Navbar() {
                   textAlign: "center",
                   borderRadius: "999px",
                   padding: "10px 16px",
-                  fontSize: "14px",
+                  fontSize: "var(--fs-sm)",
                   fontWeight: "500",
                   background: "#272925",
                   color: "#F8F6ED",

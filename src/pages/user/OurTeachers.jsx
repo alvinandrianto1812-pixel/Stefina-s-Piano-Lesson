@@ -1,42 +1,55 @@
 // src/pages/user/OurTeachers.jsx
 import { useEffect, useState } from "react";
+import {
+  LuGraduationCap,
+  LuLayers,
+  LuMicVocal,
+  LuMusic,
+  LuTarget,
+  LuTrendingUp,
+  LuUndo2,
+  LuUsers,
+} from "react-icons/lu";
 import Footer from "../../components/Footer";
+import LoadError from "../../components/LoadError";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
+import useMaskReveal from "../../hooks/useMaskReveal";
 import useScrollReveal from "../../hooks/useScrollReveal";
 import { Link } from "react-router-dom";
 import use3DTilt from "../../hooks/use3DTilt";
+import { useAuth } from "../../contexts/AuthProvider";
 import { supabase } from "../../lib/supabaseClient";
 
 /* ─── Philosophy Values ─────────────────────────────────── */
 const VALUES = [
   {
-    icon: "♩",
+    icon: LuTarget,
     title: "Personalized Learning",
     desc: "Each student receives a curriculum tailored to their goals, pace, and musical taste.",
   },
   {
-    icon: "♪",
+    icon: LuMicVocal,
     title: "Performance Mindset",
     desc: "We train students not just to play, but to perform - with presence and confidence.",
   },
   {
-    icon: "◈",
+    icon: LuLayers,
     title: "Strong Fundamentals",
     desc: "Solid technique and theory from day one, building a foundation that lasts a lifetime.",
   },
   {
-    icon: "↑",
+    icon: LuTrendingUp,
     title: "Progress Tracking",
     desc: "Measurable milestones and lesson notes after every session keep growth visible.",
   },
   {
-    icon: "♫",
+    icon: LuMusic,
     title: "Creative Exploration",
     desc: "Beyond the syllabus - improvisation, composition, and musical curiosity are always welcome.",
   },
   {
-    icon: "◉",
+    icon: LuUsers,
     title: "Supportive Community",
     desc: "An inclusive environment where every student feels seen, heard, and inspired.",
   },
@@ -45,6 +58,7 @@ const VALUES = [
 /* ─── 3D Flip Teacher Card ──────────────────────────────── */
 function TeacherCard({ t }) {
   const [flipped, setFlipped] = useState(false);
+  const photoRef = useMaskReveal();
   const tilt = use3DTilt({ max: 7, scale: 1.02, speed: 600 });
 
   const handleMouseMove = (e) => {
@@ -60,6 +74,15 @@ function TeacherCard({ t }) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={() => setFlipped((f) => !f)}
+      role="button"
+      tabIndex={0}
+      aria-pressed={flipped}
+      aria-label={`${t.name}, ${flipped ? "show photo" : "read quote"}`}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        setFlipped((f) => !f);
+      }}
       style={{
         perspective: "1200px",
         WebkitPerspective: "1200px",
@@ -94,13 +117,14 @@ function TeacherCard({ t }) {
             overflow: "hidden",
             background: "#fff",
             border: "1px solid rgba(209,167,153,0.3)",
-            boxShadow: "0 8px 32px rgba(39,41,37,0.09)",
+            boxShadow: "var(--shadow-raised)",
             display: "flex",
             flexDirection: "column",
           }}
         >
           {/* Photo */}
           <div
+            ref={photoRef}
             style={{
               position: "relative",
               flex: "0 0 66%",
@@ -112,6 +136,9 @@ function TeacherCard({ t }) {
               <img
                 src={t.photo_url}
                 alt={t.name}
+                loading="lazy"
+                decoding="async"
+                className="mask-reveal"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -145,14 +172,15 @@ function TeacherCard({ t }) {
             </div>
             {/* Gradient overlay */}
             <div
+              className="scrim"
               style={{
+                "--scrim": "39,41,37",
+                "--scrim-a": 0.5,
                 position: "absolute",
                 bottom: 0,
                 left: 0,
                 right: 0,
                 height: "50%",
-                background:
-                  "linear-gradient(to top, rgba(39,41,37,0.5) 0%, transparent 100%)",
               }}
             />
             {/* Instrument badge */}
@@ -163,7 +191,7 @@ function TeacherCard({ t }) {
                 right: 12,
                 padding: "4px 12px",
                 borderRadius: "999px",
-                fontSize: "10px",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 700,
                 background: "rgba(39,41,37,0.82)",
                 color: "var(--cream)",
@@ -187,8 +215,8 @@ function TeacherCard({ t }) {
             <div>
               <h3
                 style={{
-                  fontSize: "1.05rem",
-                  fontWeight: 700,
+                  fontSize: "var(--fs-lg)",
+                  fontWeight: 400,
                   color: "var(--charcoal)",
                   margin: "0 0 2px",
                 }}
@@ -197,7 +225,7 @@ function TeacherCard({ t }) {
               </h3>
               <p
                 style={{
-                  fontSize: "0.68rem",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 700,
                   color: "var(--olive)",
                   textTransform: "uppercase",
@@ -210,8 +238,8 @@ function TeacherCard({ t }) {
             </div>
             <p
               style={{
-                fontSize: "0.72rem",
-                color: "var(--blush)",
+                fontSize: "var(--fs-xs)",
+                color: "var(--blush-deep)",
                 fontWeight: 600,
                 margin: 0,
               }}
@@ -223,6 +251,7 @@ function TeacherCard({ t }) {
 
         {/* ── BACK ── */}
         <div
+          data-lenis-prevent
           style={{
             position: "absolute",
             inset: 0,
@@ -230,7 +259,11 @@ function TeacherCard({ t }) {
             WebkitBackfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
             borderRadius: "20px",
-            overflow: "hidden",
+            // Long quotes scroll inside the card instead of being cut off
+            overflowX: "hidden",
+            overflowY: "auto",
+            scrollbarWidth: "thin",
+            scrollbarColor: "rgba(209,167,153,0.5) transparent",
             background: "var(--charcoal)",
             border: "1px solid rgba(209,167,153,0.18)",
             boxShadow: "0 8px 32px rgba(39,41,37,0.18)",
@@ -242,7 +275,7 @@ function TeacherCard({ t }) {
           <div style={{ marginBottom: "1.25rem" }}>
             <p
               style={{
-                fontSize: "0.65rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 800,
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
@@ -266,17 +299,18 @@ function TeacherCard({ t }) {
 
           <blockquote
             style={{
-              flex: 1,
-              fontSize: "0.9rem",
+              flex: "1 0 auto",
+              fontSize: "var(--fs-base)",
               lineHeight: 1.75,
               fontStyle: "italic",
               color: "rgba(248,246,237,0.82)",
               borderLeft: "2px solid var(--blush)",
               paddingLeft: "1rem",
+              textIndent: "-0.42em", // opening quote mark hangs outside the text
               margin: "0 0 1.25rem",
             }}
           >
-            "{t.quote}"
+            &ldquo;{t.quote}&rdquo;
           </blockquote>
 
           <div
@@ -291,8 +325,8 @@ function TeacherCard({ t }) {
               <p
                 key={i}
                 style={{
-                  fontSize: "0.75rem",
-                  color: "rgba(248,246,237,0.5)",
+                  fontSize: "var(--fs-xs)",
+                  color: "rgba(248,246,237,0.72)",
                   margin: 0,
                 }}
               >
@@ -308,7 +342,7 @@ function TeacherCard({ t }) {
                 style={{
                   padding: "3px 10px",
                   borderRadius: "8px",
-                  fontSize: "10px",
+                  fontSize: "var(--fs-2xs)",
                   fontWeight: 600,
                   background: "rgba(209,167,153,0.12)",
                   color: "var(--blush)",
@@ -326,8 +360,8 @@ function TeacherCard({ t }) {
                 <p
                   key={i}
                   style={{
-                    fontSize: "10px",
-                    color: "rgba(248,246,237,0.3)",
+                    fontSize: "var(--fs-2xs)",
+                    color: "rgba(248,246,237,0.72)",
                     margin: "2px 0",
                   }}
                 >
@@ -338,12 +372,17 @@ function TeacherCard({ t }) {
           )}
           <p
             style={{
-              fontSize: "0.7rem",
-              color: "rgba(209,167,153,0.5)",
+              fontSize: "var(--fs-2xs)",
+              color: "var(--blush)",
               marginTop: "1rem",
             }}
           >
-            ↩ Tap to flip back
+            <LuUndo2
+              size={13}
+              aria-hidden="true"
+              style={{ display: "inline", marginRight: 5, verticalAlign: "-2px" }}
+            />
+            Tap to flip back
           </p>
         </div>
       </div>
@@ -353,6 +392,7 @@ function TeacherCard({ t }) {
 
 /* ─── Values Tilt Card ──────────────────────────────────── */
 function ValueCard({ icon, title, desc }) {
+  const Icon = icon;
   const tilt = use3DTilt({ max: 10, scale: 1.03 });
   return (
     <div
@@ -364,23 +404,22 @@ function ValueCard({ icon, title, desc }) {
         padding: "1.75rem",
         background: "#fff",
         border: "1px solid rgba(209,167,153,0.25)",
-        boxShadow: "0 4px 16px rgba(39,41,37,0.06)",
+        boxShadow: "var(--shadow-card)",
         willChange: "transform",
       }}
     >
       <div
         style={{
-          fontSize: "1.5rem",
           color: "var(--blush)",
           marginBottom: "0.85rem",
         }}
       >
-        {icon}
+        <Icon size={26} strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3
         style={{
-          fontSize: "0.95rem",
-          fontWeight: 700,
+          fontSize: "var(--fs-base)",
+          fontWeight: 400,
           color: "var(--charcoal)",
           marginBottom: "0.5rem",
         }}
@@ -389,9 +428,9 @@ function ValueCard({ icon, title, desc }) {
       </h3>
       <p
         style={{
-          fontSize: "0.85rem",
+          fontSize: "var(--fs-sm)",
           lineHeight: 1.7,
-          color: "#5a5a4a",
+          color: "var(--text-soft)",
           margin: 0,
         }}
       >
@@ -403,8 +442,11 @@ function ValueCard({ icon, title, desc }) {
 
 /* ─── Main Page ──────────────────────────────────────────── */
 export default function OurTeachers() {
+  const { isStudent } = useAuth();
   const [teachers, setTeachers] = useState([]);
   const [teachersLoading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0); // bumped by Retry
 
   useEffect(() => {
     (async () => {
@@ -414,10 +456,16 @@ export default function OurTeachers() {
         .eq("is_published", true)
         .order("sort_order", { ascending: true });
       if (error) console.error("Failed to fetch teachers:", error);
+      setLoadError(!!error);
       setTeachers(data || []);
       setLoading(false);
     })();
-  }, []);
+  }, [attempt]);
+
+  const retry = () => {
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  };
 
   const gridRef = useScrollReveal({
     from: { opacity: 0, y: 40, scale: 0.97 },
@@ -434,7 +482,6 @@ export default function OurTeachers() {
 
   return (
     <div
-      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{
         fontFamily: '"Creato Display", sans-serif',
         background: "var(--cream)",
@@ -468,10 +515,10 @@ export default function OurTeachers() {
           </ScrollFloat>
           <p
             style={{
-              color: "#7a7a60",
+              color: "var(--muted)",
               marginBottom: "3rem",
               marginTop: "0.5rem",
-              fontSize: "0.88rem",
+              fontSize: "var(--fs-sm)",
             }}
           >
             Click any card to read their personal teaching philosophy.
@@ -497,15 +544,25 @@ export default function OurTeachers() {
                 />
               ))}
             </div>
+          ) : loadError ? (
+            <LoadError
+              message="Could not load the teachers. Please try again."
+              onRetry={retry}
+            />
           ) : teachers.length === 0 ? (
             <div
               style={{
                 textAlign: "center",
                 padding: "4rem 0",
-                color: "#94A3B8",
+                color: "var(--muted)",
               }}
             >
-              <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>👩‍🏫</div>
+              <LuGraduationCap
+                size={44}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                style={{ margin: "0 auto 1rem", color: "var(--blush)" }}
+              />
               <p>Belum ada teacher yang dipublikasikan.</p>
             </div>
           ) : (
@@ -540,7 +597,7 @@ export default function OurTeachers() {
           <div style={{ textAlign: "center", marginBottom: "3rem" }}>
             <p
               style={{
-                fontSize: "0.68rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
@@ -576,8 +633,10 @@ export default function OurTeachers() {
 
       {/* ── 4. CTA ── */}
       <section
+        className="on-dark wave-top"
         style={{
-          padding: "5rem 0",
+          "--wave-color": "#F0EEE4", // end colour of the gradient above
+          padding: "7.5rem 0 5rem",
           textAlign: "center",
           background: "var(--charcoal)",
         }}
@@ -607,37 +666,38 @@ export default function OurTeachers() {
           </h3>
           <p
             style={{
-              color: "rgba(248,246,237,0.55)",
-              fontSize: "0.95rem",
+              color: "rgba(248,246,237,0.72)",
+              fontSize: "var(--fs-base)",
               marginBottom: "2rem",
             }}
           >
             Join our waiting list and the studio will match you with the right teacher.
           </p>
           <Link
-            to="/questionnaire"
+            to={isStudent ? "/student" : "/questionnaire"}
+            className="btn-pill"
             style={{
               display: "inline-block",
               padding: "0.85rem 2.25rem",
               borderRadius: "999px",
               fontWeight: 700,
-              fontSize: "0.95rem",
+              fontSize: "var(--fs-base)",
               background: "var(--cream)",
               color: "var(--charcoal)",
               textDecoration: "none",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+              boxShadow: "var(--shadow-on-dark)",
               transition: "transform 0.2s ease, box-shadow 0.2s ease",
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 8px 28px rgba(0,0,0,0.25)";
+              e.currentTarget.style.boxShadow = "var(--shadow-on-dark-hover)";
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = "";
-              e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.2)";
+              e.currentTarget.style.boxShadow = "var(--shadow-on-dark)";
             }}
           >
-            Join the Waiting List
+            {isStudent ? "Go to My Portal" : "Join the Waiting List"}
           </Link>
         </div>
       </section>

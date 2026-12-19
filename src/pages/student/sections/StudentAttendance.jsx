@@ -1,32 +1,33 @@
 // src/pages/student/sections/StudentAttendance.jsx
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuCircleCheck, LuCircleX, LuClipboardList, LuThermometer } from "react-icons/lu";
 import toast from "react-hot-toast";
 
 const STATUS_CONFIG = {
   hadir: {
     label: "Hadir",
-    color: "#15803d",
-    bg: "rgba(22,163,74,0.08)",
-    icon: "✅",
+    color: "var(--success)",
+    bg: "var(--success-bg)",
+    icon: <LuCircleCheck size={16} aria-hidden="true" />,
   },
   izin: {
     label: "Izin",
-    color: "#1e40af",
-    bg: "rgba(59,130,246,0.08)",
-    icon: "📋",
+    color: "var(--info)",
+    bg: "var(--info-bg)",
+    icon: <LuClipboardList size={16} aria-hidden="true" />,
   },
   sakit: {
     label: "Sakit",
-    color: "#92400e",
-    bg: "rgba(234,179,8,0.08)",
-    icon: "🤒",
+    color: "var(--warning)",
+    bg: "var(--warning-bg)",
+    icon: <LuThermometer size={16} aria-hidden="true" />,
   },
   alpha: {
     label: "Alpha",
-    color: "#DC2626",
-    bg: "rgba(220,38,38,0.08)",
-    icon: "❌",
+    color: "var(--danger)",
+    bg: "var(--danger-bg)",
+    icon: <LuCircleX size={16} aria-hidden="true" />,
   },
 };
 
@@ -140,7 +141,7 @@ export default function StudentAttendance({ student }) {
     if (error) {
       toast.error("Gagal check-in: " + error.message);
     } else {
-      toast.success("✅ Check-in berhasil! Selamat belajar!");
+      toast.success("Check-in berhasil! Selamat belajar!");
       fetchAttendance();
     }
     setCheckingIn(false);
@@ -182,11 +183,11 @@ export default function StudentAttendance({ student }) {
                 padding: "0.5rem 1.25rem",
                 borderRadius: "999px",
                 border: "2px solid",
-                borderColor: selectedTeacherId === t.id ? "#50553C" : "#E2E8F0",
+                borderColor: selectedTeacherId === t.id ? "#50553C" : "var(--line)",
                 background: selectedTeacherId === t.id ? "#50553C" : "#fff",
-                color: selectedTeacherId === t.id ? "#F8F6ED" : "#64748B",
+                color: selectedTeacherId === t.id ? "#F8F6ED" : "var(--muted)",
                 fontWeight: 700,
-                fontSize: "0.8rem",
+                fontSize: "var(--fs-sm)",
                 cursor: "pointer",
                 transition: "all 0.15s",
               }}
@@ -201,7 +202,7 @@ export default function StudentAttendance({ student }) {
       <div
         style={{
           background: todayRecord
-            ? "linear-gradient(135deg, #14532d, #15803d)"
+            ? "linear-gradient(135deg, #26402A, #3F6B45)"
             : "linear-gradient(135deg, #272925, #50553C)",
           borderRadius: 20,
           padding: "2rem",
@@ -224,7 +225,7 @@ export default function StudentAttendance({ student }) {
           <p
             style={{
               margin: "0 0 0.5rem",
-              fontSize: "0.65rem",
+              fontSize: "var(--fs-2xs)",
               fontWeight: 800,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
@@ -242,13 +243,13 @@ export default function StudentAttendance({ student }) {
 
           {todayRecord ? (
             <>
-              <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>✅</div>
+              <LuCircleCheck size={32} aria-hidden="true" style={{ color: "#F8F6ED", margin: "0 auto 0.5rem" }} />
               <h2
                 style={{
                   margin: "0 0 0.5rem",
                   color: "#F8F6ED",
                   fontFamily: '"Rockdale FREE", serif',
-                  fontSize: "1.5rem",
+                  fontSize: "var(--fs-title)",
                 }}
               >
                 Sudah Check-in!
@@ -257,7 +258,7 @@ export default function StudentAttendance({ student }) {
                 style={{
                   margin: 0,
                   color: "rgba(248,246,237,0.6)",
-                  fontSize: "0.85rem",
+                  fontSize: "var(--fs-sm)",
                 }}
               >
                 Check-in oleh:{" "}
@@ -268,13 +269,12 @@ export default function StudentAttendance({ student }) {
             </>
           ) : (
             <>
-              <div style={{ fontSize: "3rem", marginBottom: "0.5rem" }}>🎵</div>
               <h2
                 style={{
                   margin: "0 0 0.5rem",
                   color: "#F8F6ED",
                   fontFamily: '"Rockdale FREE", serif',
-                  fontSize: "1.5rem",
+                  fontSize: "var(--fs-title)",
                 }}
               >
                 Belum Check-in
@@ -283,7 +283,7 @@ export default function StudentAttendance({ student }) {
                 style={{
                   margin: "0 0 1.5rem",
                   color: "rgba(248,246,237,0.6)",
-                  fontSize: "0.85rem",
+                  fontSize: "var(--fs-sm)",
                 }}
               >
                 Klik tombol di bawah saat kamu tiba di studio
@@ -300,14 +300,14 @@ export default function StudentAttendance({ student }) {
                       : "#F8F6ED",
                   color: "#272925",
                   fontWeight: 800,
-                  fontSize: "1rem",
+                  fontSize: "var(--fs-base)",
                   border: "none",
                   cursor:
                     checkingIn || !selectedTeacherId
                       ? "not-allowed"
                       : "pointer",
                   transition: "all 0.2s",
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
+                  boxShadow: "var(--shadow-on-dark)",
                 }}
                 onMouseEnter={(e) => {
                   if (!checkingIn && selectedTeacherId)
@@ -317,7 +317,7 @@ export default function StudentAttendance({ student }) {
                   e.currentTarget.style.transform = "";
                 }}
               >
-                {checkingIn ? "Memproses…" : "✋ Check-in Sekarang"}
+                {checkingIn ? "Memproses…" : "Check-in Sekarang"}
               </button>
             </>
           )}
@@ -344,9 +344,17 @@ export default function StudentAttendance({ student }) {
               boxShadow: "0 2px 8px rgba(39,41,37,0.05)",
             }}
           >
-            <p style={{ margin: "0 0 0.25rem", fontSize: "1.5rem" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "center",
+                margin: "0 0 0.25rem",
+                fontSize: "var(--fs-title)",
+                color: STATUS_CONFIG[key].color,
+              }}
+            >
               {STATUS_CONFIG[key].icon}
-            </p>
+            </div>
             <p
               style={{
                 margin: 0,
@@ -360,9 +368,9 @@ export default function StudentAttendance({ student }) {
             <p
               style={{
                 margin: "0.1rem 0 0",
-                fontSize: "0.65rem",
+                fontSize: "var(--fs-2xs)",
                 fontWeight: 700,
-                color: "#94A3B8",
+                color: "var(--muted)",
                 textTransform: "uppercase",
                 letterSpacing: "0.08em",
               }}
@@ -386,11 +394,11 @@ export default function StudentAttendance({ student }) {
         <p
           style={{
             margin: 0,
-            fontSize: "0.65rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 800,
             letterSpacing: "0.15em",
             textTransform: "uppercase",
-            color: "#94A3B8",
+            color: "var(--muted)",
           }}
         >
           Histori Absensi {selectedTeacher ? `· ${selectedTeacher.name}` : ""}
@@ -401,8 +409,8 @@ export default function StudentAttendance({ student }) {
           style={{
             padding: "0.5rem 0.75rem",
             borderRadius: 10,
-            border: "2px solid #E2E8F0",
-            fontSize: "0.8rem",
+            border: "2px solid var(--line)",
+            fontSize: "var(--fs-sm)",
             background: "#fff",
             outline: "none",
             cursor: "pointer",
@@ -418,7 +426,7 @@ export default function StudentAttendance({ student }) {
 
       {/* Histori list */}
       {loading ? (
-        <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
+        <div style={{ padding: "3rem", textAlign: "center", color: "var(--muted)" }}>
           Memuat absensi…
         </div>
       ) : records.length === 0 ? (
@@ -431,8 +439,7 @@ export default function StudentAttendance({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📅</p>
-          <p style={{ color: "#94A3B8", margin: 0 }}>
+          <p style={{ color: "var(--muted)", margin: 0 }}>
             Belum ada data absensi bulan ini.
           </p>
         </div>
@@ -458,7 +465,7 @@ export default function StudentAttendance({ student }) {
                   justifyContent: "space-between",
                   padding: "0.9rem 1.25rem",
                   borderBottom:
-                    i < records.length - 1 ? "1px solid #F1F5F9" : "none",
+                    i < records.length - 1 ? "1px solid var(--surface-soft)" : "none",
                 }}
               >
                 <div
@@ -468,13 +475,13 @@ export default function StudentAttendance({ student }) {
                     gap: "0.75rem",
                   }}
                 >
-                  <span style={{ fontSize: "1.2rem" }}>{cfg.icon}</span>
+                  <span style={{ color: cfg.color }}>{cfg.icon}</span>
                   <div>
                     <p
                       style={{
                         margin: 0,
                         fontWeight: 600,
-                        fontSize: "0.9rem",
+                        fontSize: "var(--fs-base)",
                         color: "#272925",
                       }}
                     >
@@ -489,14 +496,14 @@ export default function StudentAttendance({ student }) {
                     <p
                       style={{
                         margin: "0.1rem 0 0",
-                        fontSize: "0.72rem",
-                        color: "#94A3B8",
+                        fontSize: "var(--fs-xs)",
+                        color: "var(--muted)",
                       }}
                     >
                       {rec.checked_in_by === "teacher"
                         ? "Diinput teacher"
                         : "Self check-in"}
-                      {locked ? " · 🔒 Terkunci" : " · Bisa diubah teacher"}
+                      {locked ? " · Terkunci" : " · Bisa diubah teacher"}
                     </p>
                   </div>
                 </div>
@@ -504,7 +511,7 @@ export default function StudentAttendance({ student }) {
                   style={{
                     padding: "4px 12px",
                     borderRadius: "999px",
-                    fontSize: "0.72rem",
+                    fontSize: "var(--fs-xs)",
                     fontWeight: 700,
                     background: cfg.bg,
                     color: cfg.color,

@@ -1,6 +1,7 @@
 // src/pages/student/sections/StudentNotes.jsx
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "../../../lib/supabaseClient";
+import { LuUser } from "react-icons/lu";
 
 export default function StudentNotes({ student }) {
   const [notes, setNotes] = useState([]);
@@ -59,17 +60,17 @@ export default function StudentNotes({ student }) {
   }, [notes, selectedTeacherId]);
 
   const MOOD_CONFIG = {
-    great: { label: "Great! 🔥", color: "#15803d", bg: "rgba(22,163,74,0.08)" },
-    good: { label: "Good 😊", color: "#1e40af", bg: "rgba(59,130,246,0.08)" },
+    great: { label: "Great!", color: "var(--success)", bg: "var(--success-bg)" },
+    good: { label: "Good", color: "var(--info)", bg: "var(--info-bg)" },
     neutral: {
-      label: "Neutral 😐",
-      color: "#92400e",
-      bg: "rgba(234,179,8,0.08)",
+      label: "Neutral",
+      color: "var(--warning)",
+      bg: "var(--warning-bg)",
     },
     struggling: {
-      label: "Struggling 💪",
-      color: "#DC2626",
-      bg: "rgba(220,38,38,0.08)",
+      label: "Struggling",
+      color: "var(--danger)",
+      bg: "var(--danger-bg)",
     },
   };
 
@@ -88,16 +89,16 @@ export default function StudentNotes({ student }) {
         <p
           style={{
             margin: "0 0 0.25rem",
-            fontSize: "0.65rem",
+            fontSize: "var(--fs-2xs)",
             fontWeight: 800,
             letterSpacing: "0.15em",
             textTransform: "uppercase",
-            color: "#94A3B8",
+            color: "var(--muted)",
           }}
         >
           Catatan dari Teacher
         </p>
-        <p style={{ margin: 0, fontSize: "0.85rem", color: "#64748B" }}>
+        <p style={{ margin: 0, fontSize: "var(--fs-sm)", color: "var(--muted)" }}>
           Baca catatan perkembangan dan rekap sesi belajar kamu. Catatan
           bersifat read-only.
         </p>
@@ -116,8 +117,8 @@ export default function StudentNotes({ student }) {
         }}
       >
         {[
-          { key: "teacher", label: "📌 General Notes" },
-          { key: "lesson", label: "📖 Lesson Notes" },
+          { key: "teacher", label: "General Notes" },
+          { key: "lesson", label: "Lesson Notes" },
         ].map((t) => (
           <button
             key={t.key}
@@ -128,7 +129,7 @@ export default function StudentNotes({ student }) {
             style={{
               flex: 1,
               padding: "0.5rem 1rem",
-              fontSize: "0.8rem",
+              fontSize: "var(--fs-sm)",
               fontWeight: 700,
               border: "none",
               cursor: "pointer",
@@ -138,7 +139,7 @@ export default function StudentNotes({ student }) {
                 activeTab === t.key
                   ? "linear-gradient(135deg, #272925, #50553C)"
                   : "transparent",
-              color: activeTab === t.key ? "#F8F6ED" : "#94A3B8",
+              color: activeTab === t.key ? "#F8F6ED" : "var(--muted)",
               transition: "all 0.2s",
             }}
           >
@@ -159,11 +160,11 @@ export default function StudentNotes({ student }) {
         >
           <span
             style={{
-              fontSize: "0.65rem",
+              fontSize: "var(--fs-2xs)",
               fontWeight: 800,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "#94A3B8",
+              color: "var(--muted)",
             }}
           >
             Filter:
@@ -179,11 +180,11 @@ export default function StudentNotes({ student }) {
                 padding: "0.4rem 1rem",
                 borderRadius: "999px",
                 border: "2px solid",
-                borderColor: selectedTeacherId === t.id ? "#50553C" : "#E2E8F0",
+                borderColor: selectedTeacherId === t.id ? "#50553C" : "var(--line)",
                 background: selectedTeacherId === t.id ? "#50553C" : "#fff",
-                color: selectedTeacherId === t.id ? "#F8F6ED" : "#64748B",
+                color: selectedTeacherId === t.id ? "#F8F6ED" : "var(--muted)",
                 fontWeight: 700,
-                fontSize: "0.78rem",
+                fontSize: "var(--fs-xs)",
                 cursor: "pointer",
                 transition: "all 0.15s",
               }}
@@ -196,7 +197,7 @@ export default function StudentNotes({ student }) {
 
       {/* Content */}
       {loading ? (
-        <div style={{ padding: "3rem", textAlign: "center", color: "#94A3B8" }}>
+        <div style={{ padding: "3rem", textAlign: "center", color: "var(--muted)" }}>
           Memuat catatan…
         </div>
       ) : filteredNotes.length === 0 ? (
@@ -209,8 +210,7 @@ export default function StudentNotes({ student }) {
             border: "1px solid rgba(39,41,37,0.07)",
           }}
         >
-          <p style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>📝</p>
-          <p style={{ color: "#94A3B8", margin: 0 }}>
+          <p style={{ color: "var(--muted)", margin: 0 }}>
             Belum ada{" "}
             {activeTab === "teacher" ? "catatan umum" : "catatan sesi"} dari
             teacher.
@@ -272,7 +272,7 @@ export default function StudentNotes({ student }) {
                           borderRadius: "50%",
                           objectFit: "cover",
                           flexShrink: 0,
-                          border: "2px solid #E2E8F0",
+                          border: "2px solid var(--line)",
                         }}
                       />
                     ) : (
@@ -286,11 +286,11 @@ export default function StudentNotes({ student }) {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontSize: "0.9rem",
+                          color: "#F8F6ED",
                           flexShrink: 0,
                         }}
                       >
-                        👩‍🏫
+                        <LuUser size={18} aria-hidden="true" />
                       </div>
                     )}
 
@@ -300,7 +300,7 @@ export default function StudentNotes({ student }) {
                           style={{
                             margin: 0,
                             fontWeight: 700,
-                            fontSize: "0.9rem",
+                            fontSize: "var(--fs-base)",
                             color: "#272925",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
@@ -314,7 +314,7 @@ export default function StudentNotes({ student }) {
                           style={{
                             margin: 0,
                             fontWeight: 700,
-                            fontSize: "0.9rem",
+                            fontSize: "var(--fs-base)",
                             color: "#272925",
                           }}
                         >
@@ -331,8 +331,8 @@ export default function StudentNotes({ student }) {
                       <p
                         style={{
                           margin: "0.1rem 0 0",
-                          fontSize: "0.72rem",
-                          color: "#94A3B8",
+                          fontSize: "var(--fs-xs)",
+                          color: "var(--muted)",
                         }}
                       >
                         {note.teacher?.name || "Teacher"}
@@ -356,7 +356,7 @@ export default function StudentNotes({ student }) {
                     style={{
                       width: 14,
                       height: 14,
-                      color: "#94A3B8",
+                      color: "var(--muted)",
                       transition: "transform 0.2s",
                       transform: isExpanded ? "rotate(180deg)" : "",
                       flexShrink: 0,
@@ -371,15 +371,15 @@ export default function StudentNotes({ student }) {
                   <div
                     style={{
                       padding: "0 1.25rem 1.25rem",
-                      borderTop: "1px solid #F1F5F9",
+                      borderTop: "1px solid var(--surface-soft)",
                     }}
                   >
                     {activeTab === "teacher" ? (
                       <p
                         style={{
                           margin: "1rem 0 0",
-                          fontSize: "0.9rem",
-                          color: "#475569",
+                          fontSize: "var(--fs-base)",
+                          color: "var(--text-soft)",
                           lineHeight: 1.8,
                           whiteSpace: "pre-wrap",
                         }}
@@ -400,18 +400,18 @@ export default function StudentNotes({ student }) {
                             style={{
                               padding: "0.75rem 1rem",
                               borderRadius: 10,
-                              background: "#F8FAFC",
-                              border: "1px solid #E2E8F0",
+                              background: "var(--surface-soft)",
+                              border: "1px solid var(--line)",
                             }}
                           >
                             <p
                               style={{
                                 margin: "0 0 0.35rem",
-                                fontSize: "0.65rem",
+                                fontSize: "var(--fs-2xs)",
                                 fontWeight: 800,
                                 textTransform: "uppercase",
                                 letterSpacing: "0.1em",
-                                color: "#94A3B8",
+                                color: "var(--muted)",
                               }}
                             >
                               Materi
@@ -419,7 +419,7 @@ export default function StudentNotes({ student }) {
                             <p
                               style={{
                                 margin: 0,
-                                fontSize: "0.88rem",
+                                fontSize: "var(--fs-sm)",
                                 color: "#272925",
                                 lineHeight: 1.7,
                               }}
@@ -433,26 +433,26 @@ export default function StudentNotes({ student }) {
                             style={{
                               padding: "0.75rem 1rem",
                               borderRadius: 10,
-                              background: "rgba(234,179,8,0.05)",
-                              border: "1px solid rgba(234,179,8,0.2)",
+                              background: "var(--warning-bg)",
+                              border: "1px solid var(--warning-line)",
                             }}
                           >
                             <p
                               style={{
                                 margin: "0 0 0.35rem",
-                                fontSize: "0.65rem",
+                                fontSize: "var(--fs-2xs)",
                                 fontWeight: 800,
                                 textTransform: "uppercase",
                                 letterSpacing: "0.1em",
-                                color: "#92400e",
+                                color: "var(--warning)",
                               }}
                             >
-                              📌 PR / Latihan
+                              PR / Latihan
                             </p>
                             <p
                               style={{
                                 margin: 0,
-                                fontSize: "0.88rem",
+                                fontSize: "var(--fs-sm)",
                                 color: "#272925",
                                 lineHeight: 1.7,
                               }}
@@ -466,18 +466,18 @@ export default function StudentNotes({ student }) {
                             style={{
                               padding: "0.75rem 1rem",
                               borderRadius: 10,
-                              background: "#F8FAFC",
-                              border: "1px solid #E2E8F0",
+                              background: "var(--surface-soft)",
+                              border: "1px solid var(--line)",
                             }}
                           >
                             <p
                               style={{
                                 margin: "0 0 0.35rem",
-                                fontSize: "0.65rem",
+                                fontSize: "var(--fs-2xs)",
                                 fontWeight: 800,
                                 textTransform: "uppercase",
                                 letterSpacing: "0.1em",
-                                color: "#94A3B8",
+                                color: "var(--muted)",
                               }}
                             >
                               Catatan Tambahan
@@ -485,7 +485,7 @@ export default function StudentNotes({ student }) {
                             <p
                               style={{
                                 margin: 0,
-                                fontSize: "0.88rem",
+                                fontSize: "var(--fs-sm)",
                                 color: "#272925",
                                 lineHeight: 1.7,
                               }}
@@ -499,8 +499,8 @@ export default function StudentNotes({ student }) {
                     <p
                       style={{
                         margin: "0.75rem 0 0",
-                        fontSize: "0.7rem",
-                        color: "#CBD5E1",
+                        fontSize: "var(--fs-2xs)",
+                        color: "var(--muted)",
                       }}
                     >
                       {new Date(note.created_at).toLocaleDateString("id-ID", {

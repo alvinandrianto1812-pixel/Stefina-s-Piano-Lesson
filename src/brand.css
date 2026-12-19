@@ -29,10 +29,53 @@
   --brick:    #683730;  /* accent kedua (hover/cta-strong) */
   --charcoal: #272925;  /* teks utama kontras tinggi */
 
+  /* Turunan palet untuk teks: blush terlalu pucat di latar terang */
+  --blush-deep: #8F6056; /* campuran blush + brick, teks kecil di cream/putih */
+  --muted:      #66665A; /* teks sekunder hangat di cream/putih */
+  --text-soft:  #5C5C4A; /* teks isi */
+
+  /* Garis dan permukaan netral, satu suhu hangat */
+  --line:         #E6E1D3;
+  --surface-soft: #F6F3EA;
+
+  /* Status: dipakai sebagai teks (AA di atas putih, cream, dan -bg-nya) */
+  --success: #3F6B45; --success-bg: rgba(63,107,69,.10);  --success-line: rgba(63,107,69,.28);
+  --warning: #7A5517; --warning-bg: rgba(190,138,44,.14); --warning-line: rgba(190,138,44,.38);
+  --danger:  #A13A2C; --danger-bg:  rgba(161,58,44,.09);  --danger-line:  rgba(161,58,44,.28);
+  --info:    #3F5F73; --info-bg:    rgba(63,95,115,.10);  --info-line:    rgba(63,95,115,.26);
+  --plum:    #6F4A63; --plum-bg:    rgba(111,74,99,.10);  --plum-line:    rgba(111,74,99,.26);
+  --neutral-bg: rgba(80,85,60,.10);
+
+  /* Skala huruf: lima ukuran teks + mikro, dua judul kartu, judul section, hero */
+  --fs-2xs:  .7rem;    /* label huruf besar, badge */
+  --fs-xs:   .75rem;
+  --fs-sm:   .85rem;
+  --fs-base: .95rem;
+  --fs-lg:   1.05rem;
+  --fs-title-sm: 1.2rem;
+  --fs-title:    1.55rem;
+  --fs-h3: clamp(1.5rem, 3vw, 2rem);
+  --fs-h2: clamp(1.8rem, 3.5vw, 2.75rem);
+  --fs-h1: clamp(2.4rem, 6vw, 4rem);
+
+  /* Tinggi layar penuh: svh supaya halaman tidak melompat di HP */
+  --vh-full: 100vh;
+
+  --ease-reveal: cubic-bezier(.22,1,.36,1);
+
   /* casing/utility */
-  --ring: rgba(16,24,40,.08);
-  --shadow-lg: 0 8px 24px rgba(16,24,40,.10);
-  --shadow-sm: 0 1px 2px rgba(16,24,40,.06);
+  --ring: rgba(39,41,37,.08);
+  --shadow-lg: 0 8px 24px rgba(39,41,37,.10);
+  --shadow-sm: 0 1px 2px rgba(39,41,37,.06);
+  /* Kedalaman kartu: bayangan berlapis bernada charcoal */
+  --shadow-card:   0 1px 2px rgba(39,41,37,.05), 0 6px 20px rgba(39,41,37,.07);
+  --shadow-raised: 0 2px 4px rgba(39,41,37,.05), 0 14px 40px rgba(39,41,37,.11);
+  /* Tombol terang di atas panel gelap: bayangan ikut warna panel */
+  --shadow-on-dark:       0 4px 20px rgba(20,21,16,.32);
+  --shadow-on-dark-hover: 0 8px 28px rgba(20,21,16,.45);
+}
+@supports (height: 100svh) {
+  :root { --vh-full: 100svh; }
 }
 
 /* ========= 3) BASE ========= */
@@ -80,11 +123,11 @@ h1, h2, h3, .headline {
 .btn-brand{
   display:inline-flex; align-items:center; justify-content:center;
   padding:.75rem 1.25rem; border-radius:9999px;
-  background: var(--blush); color:#fff; font-weight:700;
+  background: var(--blush); color: var(--charcoal); font-weight:700;
   box-shadow: var(--shadow-sm);
   transition: .2s ease;
 }
-.btn-brand:hover{ filter: saturate(105%); transform: translateY(-1px); background: var(--brick); }
+.btn-brand:hover{ filter: saturate(105%); transform: translateY(-1px); background: var(--brick); color: var(--cream); }
 
 .btn-ghost{
   display:inline-flex; align-items:center; justify-content:center;
@@ -123,7 +166,7 @@ h1, h2, h3, .headline {
 
 /* link menu */
 .nav-link{
-  position:relative; padding:.25rem .5rem; font-weight:600;
+  position:relative; padding:.25rem .5rem; font-weight:600; white-space:nowrap;
   color: var(--charcoal); transition: color .2s ease;
 }
 .nav-link:hover{ color: var(--olive); }
@@ -145,6 +188,7 @@ h1, h2, h3, .headline {
   font-family: 'Rockdale FREE', serif;
   font-size: clamp(2rem, 4vw, 3rem);
   color: var(--olive);
+  line-height: 1.2;
   text-align: center;
   margin-bottom: 0.75rem;
   display: block;
@@ -153,8 +197,9 @@ h1, h2, h3, .headline {
 .scroll-float.faq-heading,
 .scroll-float.faq-heading .scroll-float-text {
   font-family: 'Rockdale FREE', serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-size: var(--fs-h2);
   color: var(--olive);
+  line-height: 1.2;
   text-align: center;
   margin-bottom: 2.5rem;
   display: block;
@@ -163,8 +208,9 @@ h1, h2, h3, .headline {
 .scroll-float.cta-heading,
 .scroll-float.cta-heading .scroll-float-text {
   font-family: 'Rockdale FREE', serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+  font-size: var(--fs-h2);
   color: var(--olive);
+  line-height: 1.2;
   text-align: center;
   margin-bottom: 0.5rem;
   display: block;
@@ -176,6 +222,7 @@ h1, h2, h3, .headline {
   font-family: 'Rockdale FREE', serif;
   font-size: clamp(1.6rem, 3.5vw, 2.4rem);
   color: var(--olive);
+  line-height: 1.2;
   margin: 0 0 0.25rem;
   display: block;
 }
@@ -184,8 +231,9 @@ h1, h2, h3, .headline {
 .scroll-float.policy-cta-heading,
 .scroll-float.policy-cta-heading .scroll-float-text {
   font-family: 'Rockdale FREE', serif;
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: var(--fs-h3);
   color: var(--cream);
+  line-height: 1.2;
   margin-bottom: 0;
   display: block;
 }
@@ -194,4 +242,154 @@ h1, h2, h3, .headline {
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
+}
+
+/* ── Tepi gelombang: lengkung yang sama dengan hero, untuk section gelap ──
+   --wave-color = warna section di atasnya. */
+.wave-top { position: relative; }
+.wave-top::before {
+  content: "";
+  position: absolute; top: -1px; left: 0; right: 0; height: 64px;
+  pointer-events: none;
+  background: var(--wave-color, var(--cream));
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath d='M0,32 C360,-8 1080,72 1440,32 L1440,0 L0,0 Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--wave) 0 0 / 100% 100% no-repeat;
+  mask: var(--wave) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── Dua ikon bertukar di tempat: crossfade dengan sedikit blur ── */
+.icon-swap { display: inline-grid; flex-shrink: 0; vertical-align: middle; }
+.icon-swap > span {
+  grid-area: 1 / 1; display: inline-flex;
+  transition: opacity .2s ease, filter .2s ease, transform .2s ease;
+}
+.icon-swap[data-on="false"] .icon-swap__on,
+.icon-swap[data-on="true"] .icon-swap__off,
+details:not([open]) > summary .faq-plus .icon-swap__on,
+details[open] > summary .faq-plus .icon-swap__off {
+  opacity: 0; filter: blur(3px); transform: scale(.8);
+}
+
+/* ── Gambar terbuka dari balik masker (hooks/useMaskReveal) ── */
+[data-mask="wait"] .mask-reveal { clip-path: inset(100% 0 0 0); }
+[data-mask="show"] .mask-reveal { animation: mask-reveal .9s var(--ease-reveal) backwards; }
+@keyframes mask-reveal {
+  from { clip-path: inset(100% 0 0 0); }
+  to   { clip-path: inset(0); }
+}
+
+/* ── Pudar gelap di bawah gambar/panel: berhenti halus, tanpa garis ──
+   --scrim = warna r,g,b; --scrim-a = pekat di dasar. */
+.scrim {
+  background: linear-gradient(to top,
+    rgba(var(--scrim), var(--scrim-a)) 0%,
+    rgba(var(--scrim), calc(var(--scrim-a) * .92)) 15%,
+    rgba(var(--scrim), calc(var(--scrim-a) * .74)) 34%,
+    rgba(var(--scrim), calc(var(--scrim-a) * .48)) 53%,
+    rgba(var(--scrim), calc(var(--scrim-a) * .22)) 72%,
+    rgba(var(--scrim), calc(var(--scrim-a) * .06)) 88%,
+    rgba(var(--scrim), 0) 100%);
+}
+
+/* ── Latar mundur saat modal/lightbox terbuka: satu nilai untuk semua ── */
+.stage-backdrop {
+  background: rgba(39,41,37,.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: stage-in .22s ease-out;
+}
+.stage-backdrop--deep { background: rgba(26,27,24,.93); } /* foto dan video */
+@keyframes stage-in { from { opacity: 0; } }
+
+/* ── Memuat dan gagal memuat ── */
+.page-loader {
+  min-height: calc(var(--vh-full) * .6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .5rem; color: var(--olive); font-weight: 600; font-size: var(--fs-sm);
+}
+.page-loader__note {
+  font-size: var(--fs-title); line-height: 1; color: var(--blush-deep);
+  animation: noteSway 2.4s ease-in-out infinite;
+}
+.load-error {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+  padding: 3rem 1.5rem; text-align: center; color: var(--danger);
+}
+.load-error p { margin: 0; }
+.load-error--compact {
+  flex-flow: row wrap; justify-content: space-between; gap: .75rem;
+  margin-bottom: 1.25rem; padding: .75rem 1rem; text-align: left; font-size: var(--fs-sm);
+  background: var(--danger-bg); border: 1px solid var(--danger-line); border-radius: 12px;
+}
+
+/* ── Menu mobile: bergulir sendiri di layar pendek ── */
+.mobile-menu {
+  max-height: calc(100vh - 3.5rem);
+  max-height: calc(100dvh - 3.5rem);
+  overscroll-behavior: contain;
+}
+
+/* ── 404, ErrorBoundary ── */
+.status-page {
+  min-height: calc(var(--vh-full) - 72px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; padding: 3rem 1.5rem; text-align: center;
+}
+.status-page h1 { margin: 0; font-size: var(--fs-h1); line-height: 1.1; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .75rem 1.75rem; border-radius: 9999px; font-weight: 700;
+  transition: background-color .2s ease, transform .2s ease;
+}
+.btn, .btn-brand, .btn-ghost, .btn-pill, .portal-ui button { white-space: nowrap; }
+.btn--primary { background: var(--charcoal); color: var(--cream); box-shadow: var(--shadow-sm); }
+.btn--primary:hover { background: var(--olive); transform: translateY(-1px); }
+
+.btn-brand:disabled { opacity: .65; cursor: not-allowed; pointer-events: none; }
+
+/* Ditekan: langsung terasa, sebelum label "loading" muncul */
+:is(button, .btn, .btn-pill):not(:disabled):active { scale: .975; }
+
+/* Area sentuh 44px tanpa mengubah tampilan */
+.tap { position: relative; }
+.tap::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  width: max(100%, 44px); height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+/* Portal di HP: tombol kecil di tabel dan form dibuat setinggi 44px */
+@media (max-width: 767px) {
+  .portal-ui :is(button, select, input:not([type="checkbox"], [type="radio"], [type="file"])) {
+    min-height: 44px;
+  }
+  .portal-ui button[aria-label] { min-width: 44px; } /* tombol ikon */
+}
+
+/* ── Fokus keyboard yang terlihat ── */
+:is(a, button, summary, [role="button"], [tabindex], input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 3px;
+}
+/* Di dalam kotak yang memotong isinya, garis fokus digambar ke dalam */
+summary:focus-visible { outline-offset: -3px !important; }
+/* Field memakai outline:none (inline atau Tailwind): selalu kembalikan */
+:is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  outline: 2px solid var(--olive) !important;
+  outline-offset: 1px;
+}
+/* Panel gelap: olive tidak terlihat. Harus setelah aturan di atas. */
+:is(.page-hero, .ts-section, .brand-footer, .on-dark) :is(a, button, [role="button"], input):focus-visible {
+  outline-color: var(--cream);
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  :is(button, .btn, .btn-pill):not(:disabled):active { scale: none; opacity: .8; }
+  .marquee-loop { animation: none !important; }
 }

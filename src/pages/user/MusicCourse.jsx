@@ -1,6 +1,11 @@
 // src/pages/user/MusicCourse.jsx
-import { useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  GiGrandPiano,
+  GiGuitar,
+  GiTrumpet,
+  GiViolin,
+} from "react-icons/gi"; // lu has no violin, cello or trumpet
 import Footer from "../../components/Footer";
 import PageHero from "../../components/PageHero";
 import ScrollFloat from "../../components/ScrollFloat";
@@ -10,11 +15,11 @@ import use3DTilt from "../../hooks/use3DTilt";
 /* ─── HARDCODE DATA — ganti sebelum publish, belum final ──
    TODO(Keane): update harga & instrument sesuai data asli    */
 const INSTRUMENTS = [
-  { icon: "🎹", name: "Piano" },
-  { icon: "🎻", name: "Violin" },
-  { icon: "🎻", name: "Cello" },
-  { icon: "🎺", name: "Trumpet" },
-  { icon: "🎸", name: "Gitar" },
+  { icon: GiGrandPiano, name: "Piano" },
+  { icon: GiViolin, name: "Violin" },
+  { icon: GiViolin, name: "Cello" },
+  { icon: GiTrumpet, name: "Trumpet" },
+  { icon: GiGuitar, name: "Gitar" },
 ];
 
 const PACKAGES = [
@@ -36,7 +41,7 @@ const PACKAGES = [
     freq: "4x",
     label: "4x / Minggu",
     price: 1400000,
-    desc: "Intensif — buat yang serius kejar target atau persiapan ujian.",
+    desc: "Intensif, buat yang serius kejar target atau persiapan ujian.",
     highlight: false,
   },
 ];
@@ -64,7 +69,7 @@ function PackageCard({ pkg }) {
           : "1px solid rgba(209,167,153,0.25)",
         boxShadow: pkg.highlight
           ? "0 12px 40px rgba(39,41,37,0.22)"
-          : "0 4px 16px rgba(39,41,37,0.06)",
+          : "var(--shadow-card)",
         display: "flex",
         flexDirection: "column",
         position: "relative",
@@ -119,7 +124,7 @@ function PackageCard({ pkg }) {
       <p
         style={{
           fontSize: "0.78rem",
-          color: pkg.highlight ? "rgba(248,246,237,0.55)" : "#94A3B8",
+          color: pkg.highlight ? "rgba(248,246,237,0.55)" : "var(--muted)",
           margin: "0 0 1.25rem",
         }}
       >
@@ -167,6 +172,7 @@ function PackageCard({ pkg }) {
 
 /* ─── Instrument Pill ───────────────────────────────────── */
 function InstrumentPill({ icon, name }) {
+  const Icon = icon;
   const tilt = use3DTilt({ max: 10, scale: 1.05 });
   return (
     <div
@@ -178,12 +184,16 @@ function InstrumentPill({ icon, name }) {
         padding: "1.75rem 1rem",
         background: "#fff",
         border: "1px solid rgba(209,167,153,0.25)",
-        boxShadow: "0 4px 16px rgba(39,41,37,0.06)",
+        boxShadow: "var(--shadow-card)",
         textAlign: "center",
         willChange: "transform",
       }}
     >
-      <div style={{ fontSize: "2.25rem", marginBottom: "0.6rem" }}>{icon}</div>
+      <Icon
+        size={40}
+        aria-hidden="true"
+        style={{ margin: "0 auto 0.75rem", color: "var(--blush-deep)" }}
+      />
       <p
         style={{
           fontSize: "0.9rem",
@@ -215,7 +225,6 @@ export default function MusicCourse() {
 
   return (
     <div
-      className="-mt-[6.5rem] md:-mt-28 lg:-mt-[7.5rem]"
       style={{
         fontFamily: '"Creato Display", sans-serif',
         background: "var(--cream)",
@@ -226,7 +235,7 @@ export default function MusicCourse() {
       <PageHero
         eyebrow="Music Course"
         title="Find Your Perfect Package"
-        subtitle="Pilih instrument dan frekuensi belajar yang sesuai dengan tujuan musikmu — semua paket dibimbing langsung oleh guru profesional."
+        subtitle="Pilih instrument dan frekuensi belajar yang sesuai dengan tujuan musikmu. Semua paket dibimbing langsung oleh guru profesional."
         stats={[
           { num: "5", label: "Instruments" },
           { num: "3", label: "Paket Frekuensi" },
@@ -249,13 +258,13 @@ export default function MusicCourse() {
           </ScrollFloat>
           <p
             style={{
-              color: "#7a7a60",
+              color: "var(--muted)",
               marginBottom: "2.5rem",
               marginTop: "0.5rem",
               fontSize: "0.88rem",
             }}
           >
-            Lima instrument, satu pendekatan yang sama — personal & terarah.
+            Lima instrument, satu pendekatan yang sama: personal & terarah.
           </p>
 
           <div
@@ -307,7 +316,7 @@ export default function MusicCourse() {
             </ScrollFloat>
             <p
               style={{
-                color: "#7a7a60",
+                color: "var(--muted)",
                 marginTop: "0.75rem",
                 fontSize: "0.85rem",
               }}
@@ -334,8 +343,10 @@ export default function MusicCourse() {
 
       {/* ── 4. CTA ── */}
       <section
+        className="on-dark wave-top"
         style={{
-          padding: "5rem 0",
+          "--wave-color": "#F0EEE4", // end colour of the gradient above
+          padding: "7.5rem 0 5rem",
           textAlign: "center",
           background: "var(--charcoal)",
         }}
@@ -365,7 +376,7 @@ export default function MusicCourse() {
           </h3>
           <p
             style={{
-              color: "rgba(248,246,237,0.55)",
+              color: "rgba(248,246,237,0.72)",
               fontSize: "0.95rem",
               marginBottom: "2rem",
             }}

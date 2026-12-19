@@ -29,6 +29,6 @@
 
 /* Highlight saat select text */
 ::selection {
-  background: #d4af37; /* brand.gold */
-  color: white;
+  background: var(--blush);
+  color: var(--charcoal);
 }

@@ -5,33 +5,34 @@ import Modal from "../../../components/Modal";
 import toast from "react-hot-toast";
 import { resolveAdminProof } from "../../../lib/proofs";
 import { WA_NUMBER } from "../../../lib/waLinks";
+import { LuExternalLink } from "react-icons/lu";
 
 const STATUS_STYLES = {
-  pending: { bg: "rgba(234,179,8,0.1)", color: "#92400e", label: "⏳ Pending" },
+  pending: { bg: "var(--warning-bg)", color: "var(--warning)", label: "Pending" },
   verified: {
-    bg: "rgba(22,163,74,0.08)",
-    color: "#15803d",
-    label: "✅ Verified",
+    bg: "var(--success-bg)",
+    color: "var(--success)",
+    label: "Verified",
   },
   rejected: {
-    bg: "rgba(220,38,38,0.08)",
-    color: "#DC2626",
-    label: "❌ Rejected",
+    bg: "var(--danger-bg)",
+    color: "var(--danger)",
+    label: "Rejected",
   },
 };
 
 // Payment state shown to admin/owner. Paid event: status verified = Lunas,
 // pending = Menunggu Verifikasi, rejected = Ditolak. Free event: Gratis.
 const PAYMENT_STYLES = {
-  lunas: { bg: "rgba(22,163,74,0.08)", color: "#15803d", label: "Lunas" },
+  lunas: { bg: "var(--success-bg)", color: "var(--success)", label: "Lunas" },
   menunggu: {
-    bg: "rgba(234,179,8,0.1)",
-    color: "#92400e",
+    bg: "var(--warning-bg)",
+    color: "var(--warning)",
     label: "Menunggu Verifikasi",
   },
-  ditolak: { bg: "rgba(220,38,38,0.08)", color: "#DC2626", label: "Ditolak" },
-  gratis: { bg: "#F1F5F9", color: "#64748B", label: "Gratis" },
-  unknown: { bg: "#F1F5F9", color: "#64748B", label: "—" },
+  ditolak: { bg: "var(--danger-bg)", color: "var(--danger)", label: "Ditolak" },
+  gratis: { bg: "var(--surface-soft)", color: "var(--muted)", label: "Gratis" },
+  unknown: { bg: "var(--surface-soft)", color: "var(--muted)", label: "—" },
 };
 
 const PAID_STATUS_KEY = {
@@ -158,20 +159,20 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
       return;
     }
 
-    // ✅ Kirim email notifikasi
+    // Kirim email notifikasi
     const reg = registrations.find((r) => r.id === id);
     if (reg?.email) {
       await sendEmail(reg, newStatus);
       toast.success(
         newStatus === "verified"
-          ? "✅ Diverifikasi! Email konfirmasi terkirim."
-          : "❌ Ditolak. Email notifikasi terkirim.",
+          ? "Diverifikasi! Email konfirmasi terkirim."
+          : "Ditolak. Email notifikasi terkirim.",
       );
     } else {
       toast.success(
         newStatus === "verified"
-          ? "✅ Berhasil diverifikasi! (Pendaftar tidak punya email)"
-          : "❌ Pendaftaran ditolak.",
+          ? "Berhasil diverifikasi! (Pendaftar tidak punya email)"
+          : "Pendaftaran ditolak.",
       );
     }
 
@@ -216,8 +217,8 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
     if (key !== "gratis" && key !== "unknown") return PAYMENT_STYLES[key];
     return (
       STATUS_STYLES[reg.status] || {
-        bg: "#F1F5F9",
-        color: "#64748B",
+        bg: "var(--surface-soft)",
+        color: "var(--muted)",
         label: reg.status,
       }
     );
@@ -251,21 +252,21 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
     const isVerified = newStatus === "verified";
 
     const subject = isVerified
-      ? `Pendaftaran Event ${eventTitle} Dikonfirmasi! 🎉`
+      ? `Pendaftaran Event ${eventTitle} Dikonfirmasi!`
       : `Update Pendaftaran Event ${eventTitle}`;
 
     const html = isVerified
       ? `
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #F8F6ED; padding: 2rem; border-radius: 16px;">
         <div style="background: #272925; border-radius: 12px; padding: 1.5rem; text-align: center; margin-bottom: 1.5rem;">
-          <h1 style="color: #F8F6ED; margin: 0; font-size: 1.4rem;">🎉 Pendaftaran Dikonfirmasi!</h1>
+          <h1 style="color: #F8F6ED; margin: 0; font-size: 1.4rem;">Pendaftaran Dikonfirmasi!</h1>
         </div>
         <p style="color: #272925; font-size: 1rem;">Halo <strong>${reg.full_name}</strong>,</p>
         <p style="color: #475569;">Pendaftaran kamu untuk event berikut sudah <strong style="color: #15803d;">diverifikasi</strong>:</p>
         <div style="background: #fff; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; border: 1px solid #E2E8F0;">
           <p style="margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; color: #272925;">${eventTitle}</p>
-          ${eventDate ? `<p style="margin: 0; color: #64748B; font-size: 0.9rem;">📅 ${eventDate}</p>` : ""}
-          ${reg.event?.location ? `<p style="margin: 0.25rem 0 0; color: #64748B; font-size: 0.9rem;">📍 ${reg.event.location}</p>` : ""}
+          ${eventDate ? `<p style="margin: 0; color: #64748B; font-size: 0.9rem;">${eventDate}</p>` : ""}
+          ${reg.event?.location ? `<p style="margin: 0.25rem 0 0; color: #64748B; font-size: 0.9rem;">${reg.event.location}</p>` : ""}
         </div>
         <p style="color: #475569;">Sampai jumpa di event! Jika ada pertanyaan, hubungi kami via WhatsApp.</p>
         <div style="text-align: center; margin-top: 1.5rem;">
@@ -315,7 +316,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
           </h2>
           {pendingCount > 0 && (
             <p className="text-xs text-amber-600 font-medium mt-0.5">
-              ⏳ {pendingCount} pendaftaran menunggu verifikasi
+              {pendingCount} pendaftaran menunggu verifikasi
             </p>
           )}
         </div>
@@ -337,7 +338,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
           <option value="all">Semua Event</option>
           {events.map((ev) => (
             <option key={ev.id} value={ev.id}>
-              {ev.title} {ev.is_paid ? "💳" : "🎟️"}
+              {ev.title} {ev.is_paid ? "(Berbayar)" : "(Gratis)"}
             </option>
           ))}
         </select>
@@ -349,8 +350,8 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               onClick={() => setFilterStatus(s)}
               className="px-3 py-1.5 rounded-full text-xs font-semibold transition"
               style={{
-                background: filterStatus === s ? "#272925" : "#F1F5F9",
-                color: filterStatus === s ? "#F8F6ED" : "#64748B",
+                background: filterStatus === s ? "#272925" : "var(--surface-soft)",
+                color: filterStatus === s ? "#F8F6ED" : "var(--muted)",
               }}
             >
               {filterLabel(s)}
@@ -363,7 +364,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
       {!loading && !fetchError && (
         <div className="flex gap-2 flex-wrap items-center text-xs">
           {countChip("Total pendaftar", registrations.length, {
-            bg: "#F1F5F9",
+            bg: "var(--surface-soft)",
             color: "#272925",
           })}
           {showPaidCounts && (
@@ -382,7 +383,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               {countChip("Ditolak", summary.ditolak, PAYMENT_STYLES.ditolak)}
               {countChip("Belum ada bukti", summary.noProof, {
                 bg: "#fff",
-                color: "#DC2626",
+                color: "var(--danger)",
               })}
             </>
           )}
@@ -414,7 +415,6 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
         </div>
       ) : visibleRegistrations.length === 0 ? (
         <div className="p-12 text-center text-slate-400">
-          <div className="text-4xl mb-3">📋</div>
           <p>
             Belum ada pendaftaran
             {filterStatus !== "all" ? " dengan status ini" : ""}.
@@ -461,13 +461,13 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                         {reg.event?.title || "—"}
                       </p>
                       {reg.event?.is_paid && (
-                        <span className="text-[10px] text-blue-600 font-semibold">
-                          💳 Rp{" "}
+                        <span className="text-2xs text-blue-600 font-semibold">
+                          Rp{" "}
                           {Number(reg.event.price).toLocaleString("id-ID")}
                         </span>
                       )}
                       {reg.event?.is_paid === false && (
-                        <span className="text-[10px] text-slate-500 font-semibold">
+                        <span className="text-2xs text-slate-500 font-semibold">
                           Gratis
                         </span>
                       )}
@@ -489,7 +489,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                           Lihat Bukti
                         </button>
                       ) : reg.event?.is_paid ? (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold text-red-600 border border-red-200 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-2xs font-semibold text-red-600 border border-red-200 whitespace-nowrap">
                           Belum ada bukti
                         </span>
                       ) : (
@@ -524,13 +524,13 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                             onClick={() => updateStatus(reg.id, "verified")}
                             className="px-3 py-1.5 rounded text-xs font-medium bg-green-50 text-green-700 hover:bg-green-100 transition"
                           >
-                            ✓ Verify
+                            Verify
                           </button>
                           <button
                             onClick={() => updateStatus(reg.id, "rejected")}
                             className="px-3 py-1.5 rounded text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition"
                           >
-                            ✕ Tolak
+                            Tolak
                           </button>
                         </div>
                       ) : (
@@ -568,7 +568,7 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 style={{
                   margin: 0,
                   fontWeight: 700,
-                  fontSize: "0.95rem",
+                  fontSize: "var(--fs-base)",
                   color: "#272925",
                 }}
               >
@@ -577,8 +577,8 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               <p
                 style={{
                   margin: "0.2rem 0 0",
-                  fontSize: "0.8rem",
-                  color: "#64748B",
+                  fontSize: "var(--fs-sm)",
+                  color: "var(--muted)",
                   wordBreak: "break-word",
                 }}
               >
@@ -591,8 +591,8 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
               <div style={{ padding: "1rem 0" }}>
                 <p
                   style={{
-                    color: "#DC2626",
-                    fontSize: "0.85rem",
+                    color: "var(--danger)",
+                    fontSize: "var(--fs-sm)",
                     fontWeight: 600,
                     marginBottom: "0.75rem",
                   }}
@@ -601,8 +601,8 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 </p>
                 <p
                   style={{
-                    color: "#64748B",
-                    fontSize: "0.8rem",
+                    color: "var(--muted)",
+                    fontSize: "var(--fs-sm)",
                     wordBreak: "break-all",
                   }}
                 >
@@ -616,19 +616,16 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 style={{
                   width: "100%",
                   borderRadius: 12,
-                  maxHeight: "65vh",
+                  maxHeight: "calc(var(--vh-full) * 0.65)",
                   objectFit: "contain",
                 }}
               />
             ) : (
               <div style={{ textAlign: "center", padding: "2rem 0" }}>
-                <p style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>
-                  📄
-                </p>
                 <p
                   style={{
-                    color: "#64748B",
-                    fontSize: "0.85rem",
+                    color: "var(--muted)",
+                    fontSize: "var(--fs-sm)",
                     marginBottom: "1rem",
                   }}
                 >
@@ -643,12 +640,12 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                     borderRadius: 999,
                     background: "#272925",
                     color: "#F8F6ED",
-                    fontSize: "0.8rem",
+                    fontSize: "var(--fs-sm)",
                     fontWeight: 600,
                     textDecoration: "none",
                   }}
                 >
-                  Buka File →
+                  Buka File
                 </a>
               </div>
             )}
@@ -666,12 +663,16 @@ export default function AdminEventRegistrations({ onCountUpdate }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  fontSize: "0.8rem",
-                  color: "#64748B",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem",
+                  fontSize: "var(--fs-sm)",
+                  color: "var(--muted)",
                   textDecoration: "none",
                 }}
               >
-                Buka di tab baru ↗
+                Buka di tab baru
+                <LuExternalLink size={16} aria-hidden="true" />
               </a>
             </div>
           )}

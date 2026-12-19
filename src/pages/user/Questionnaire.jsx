@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { mapRpcError } from "../../lib/proofs";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import PageHero from "../../components/PageHero";
+import SuccessCheck from "../../components/SuccessCheck";
+import { getLenis } from "../../lib/lenisRef";
 import toast from "react-hot-toast";
 import { WA_NUMBER } from "../../lib/waLinks";
+import { useAuth } from "../../contexts/AuthProvider";
 
 const POLICY_KEY = "gurunada_policy_accepted";
 
@@ -22,7 +26,7 @@ const fieldInputStyle = {
   background: "#fff",
   border: "1.5px solid rgba(39,41,37,0.15)",
   padding: "0.7rem 1rem",
-  fontSize: "0.9rem",
+  fontSize: "var(--fs-base)",
   color: "var(--charcoal)",
   outline: "none",
   transition: "border-color 0.2s, box-shadow 0.2s",
@@ -39,12 +43,12 @@ const panelStyle = {
   borderRadius: 20,
   background: "#fff",
   border: "1px solid rgba(209,167,153,0.22)",
-  boxShadow: "0 4px 20px rgba(39,41,37,0.07)",
+  boxShadow: "var(--shadow-card)",
   padding: "1.75rem 2rem",
 };
 const labelStyle = {
   display: "block",
-  fontSize: "0.78rem",
+  fontSize: "var(--fs-xs)",
   fontWeight: 700,
   color: "var(--olive)",
   marginBottom: "0.4rem",
@@ -84,7 +88,17 @@ const EXAM_GRADES = ["Preparatory", "1", "2", "3", "4", "5", "6", "7", "8", "Dip
 
 export default function Questionnaire() {
   const navigate = useNavigate();
+  const { user, isStudent } = useAuth();
   const [submitting, setSubmitting] = useState(false);
+  const [sentWaUrl, setSentWaUrl] = useState(null); // set once the registration is saved
+  const sentHeadingRef = useRef(null);
+
+  useEffect(() => {
+    if (!sentWaUrl) return;
+    getLenis()?.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo(0, 0);
+    sentHeadingRef.current?.focus({ preventScroll: true });
+  }, [sentWaUrl]);
 
   const [form, setForm] = useState({
     student_full_name: "",
@@ -115,7 +129,7 @@ export default function Questionnaire() {
 
   useEffect(() => {
     if (sessionStorage.getItem(POLICY_KEY) !== "true") {
-      navigate("/our-policy", { replace: true });
+      navigate("/our-policy?register=1", { replace: true });
     }
   }, [navigate]);
 
@@ -189,6 +203,7 @@ export default function Questionnaire() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (submitting) return;
+    if (user && isStudent) return toast.error("You are already registered.");
     if (!isValid)
       return toast.error("Please complete all required fields.");
     const waWindow = window.open("", "_blank");
@@ -255,17 +270,12 @@ export default function Questionnaire() {
         `Thank you.`;
 
       const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+      // The registration is saved: never unlock this form again.
+      keepLocked = true;
       // window.open can return null (popup blocked / in-app browser); the
-      // registration is already saved, so fall back to same-tab navigation.
-      if (waWindow && !waWindow.closed) {
-        waWindow.location.href = waUrl;
-        navigate("/", { replace: true });
-      } else {
-        // Keep the button disabled (no reset in finally) so Back/bfcache
-        // cannot resubmit an already-saved registration.
-        keepLocked = true;
-        window.location.replace(waUrl);
-      }
+      // success screen carries a button with the same message.
+      if (waWindow && !waWindow.closed) waWindow.location.href = waUrl;
+      setSentWaUrl(waUrl);
     } catch (err) {
       waWindow?.close();
       toast.error(mapRpcError(err, RPC_MESSAGES));
@@ -274,77 +284,92 @@ export default function Questionnaire() {
     }
   }
 
+  if (sentWaUrl) {
+    return (
+      <div
+        style={{
+          minHeight: "var(--vh-full)",
+          background: "var(--cream)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "2rem 1.25rem",
+          fontFamily: '"Creato Display", sans-serif',
+        }}
+      >
+        <div
+          style={{
+            ...panelStyle,
+            maxWidth: 480,
+            width: "100%",
+            borderRadius: 24,
+            padding: "3rem clamp(1.25rem, 6vw, 2rem) 2.25rem",
+            textAlign: "center",
+          }}
+        >
+          <SuccessCheck />
+          <h1
+            ref={sentHeadingRef}
+            tabIndex={-1}
+            style={{
+              fontFamily: '"Rockdale FREE", serif',
+              fontSize: "var(--fs-h3)",
+              color: "var(--charcoal)",
+              margin: "0.75rem 0",
+              outline: "none",
+            }}
+          >
+            Registration sent
+          </h1>
+          <p
+            style={{
+              color: "var(--text-soft)",
+              fontSize: "var(--fs-base)",
+              lineHeight: 1.7,
+              margin: "0 0 2rem",
+            }}
+          >
+            <strong>{form.student_full_name}</strong> is on our waiting list. The
+            studio will contact you to confirm the schedule.
+          </p>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "0.75rem",
+            }}
+          >
+            <a
+              href={sentWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--primary"
+            >
+              Open WhatsApp
+            </a>
+            <Link to="/" replace className="btn" style={{ color: "var(--olive)" }}>
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
         background: "var(--cream)",
-        minHeight: "100vh",
+        minHeight: "var(--vh-full)",
         fontFamily: '"Creato Display", sans-serif',
       }}
     >
-      {/* Hero header strip */}
-      <div
-        style={{
-          background:
-            "linear-gradient(135deg, var(--charcoal) 0%, var(--olive) 100%)",
-          padding: "7rem 2rem 3rem",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundImage:
-              "repeating-linear-gradient(-14deg, transparent 0px, transparent 28px, rgba(209,167,153,0.05) 28px, rgba(209,167,153,0.05) 29px)",
-          }}
-        />
-        <div
-          style={{
-            maxWidth: 760,
-            margin: "0 auto",
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
-          <p
-            style={{
-              fontSize: "0.68rem",
-              fontWeight: 800,
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
-              color: "var(--blush)",
-              margin: "0 0 0.5rem",
-            }}
-          >
-            Step 2 of 2
-          </p>
-          <h1
-            style={{
-              fontFamily: '"Rockdale FREE", serif',
-              fontSize: "clamp(1.75rem,4vw,2.5rem)",
-              color: "var(--cream)",
-              margin: "0 0 0.75rem",
-            }}
-          >
-            Student Registration
-          </h1>
-          <p
-            style={{
-              fontSize: "0.95rem",
-              color: "rgba(248,246,237,0.6)",
-              maxWidth: "50ch",
-              margin: 0,
-              lineHeight: 1.7,
-            }}
-          >
-            Fill in the information below to join our waiting list. The studio
-            will contact you to confirm the schedule and number of sessions.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        eyebrow="Step 2 of 2"
+        title="Student Registration"
+        subtitle="Fill in the information below to join our waiting list. The studio will contact you to confirm the schedule and number of sessions."
+      />
 
       <div
         style={{
@@ -354,6 +379,7 @@ export default function Questionnaire() {
         }}
       >
         <form
+          className="focus-fields"
           onSubmit={handleSubmit}
           style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
         >
@@ -362,7 +388,7 @@ export default function Questionnaire() {
             <h2
               style={{
                 fontFamily: '"Rockdale FREE", serif',
-                fontSize: "1.15rem",
+                fontSize: "var(--fs-title-sm)",
                 color: "var(--olive)",
                 margin: "0 0 1.25rem",
                 borderBottom: "1px solid rgba(209,167,153,0.2)",
@@ -505,7 +531,7 @@ export default function Questionnaire() {
             <h2
               style={{
                 fontFamily: '"Rockdale FREE", serif',
-                fontSize: "1.15rem",
+                fontSize: "var(--fs-title-sm)",
                 color: "var(--olive)",
                 margin: "0 0 1.25rem",
                 borderBottom: "1px solid rgba(209,167,153,0.2)",
@@ -608,7 +634,7 @@ export default function Questionnaire() {
             <h2
               style={{
                 fontFamily: '"Rockdale FREE", serif',
-                fontSize: "1.15rem",
+                fontSize: "var(--fs-title-sm)",
                 color: "var(--olive)",
                 margin: "0 0 1.25rem",
                 borderBottom: "1px solid rgba(209,167,153,0.2)",
@@ -677,8 +703,8 @@ export default function Questionnaire() {
                 </select>
                 <p
                   style={{
-                    fontSize: "0.72rem",
-                    color: "#94A3B8",
+                    fontSize: "var(--fs-xs)",
+                    color: "var(--muted)",
                     marginTop: "0.3rem",
                   }}
                 >
@@ -822,7 +848,7 @@ export default function Questionnaire() {
                 border: "none",
                 fontFamily: '"Creato Display", sans-serif',
                 fontWeight: 700,
-                fontSize: "0.95rem",
+                fontSize: "var(--fs-base)",
                 cursor: submitting ? "not-allowed" : "pointer",
                 boxShadow: submitting
                   ? "none"
@@ -861,8 +887,8 @@ export default function Questionnaire() {
             </button>
             <p
               style={{
-                fontSize: "0.75rem",
-                color: "#94A3B8",
+                fontSize: "var(--fs-xs)",
+                color: "var(--muted)",
                 textAlign: "center",
               }}
             >
